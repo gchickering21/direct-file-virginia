@@ -82,7 +82,7 @@ publish: ## build the demo site under the hosted prefix, run the checks into the
 	stack/publish-pages.sh
 
 bootstrap: ## native, once (make dev runs it for you): publish the two IRS libraries, npm installs, vendor assets
-	$(TOOLCHAIN) npm --prefix taxpert/packages/ui install
+	$(TOOLCHAIN) npm --prefix taxpert/packages/ui ci   # ci, not install: install rewrites the IRS's package-lock.json, and the IRS trees stay at their pins
 	$(TOOLCHAIN) $(MAKE) -C $(PORT) bootstrap
 	@touch $(STAMP)
 

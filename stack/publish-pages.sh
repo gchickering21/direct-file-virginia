@@ -37,6 +37,15 @@ DIRTY=$(git status --porcelain --untracked-files=no | grep -q . && echo " (with 
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 cp -R "$OUT"/. "$TMP"/
+# Three things the build leaves in out/ that do not belong on a public site:
+#  - source maps (the Fact Graph's is 4.8 MB of file:// paths into the home folder of whoever built it);
+#  - the <noscript> Google Tag Manager iframe the scaffold's page.html carries (the IRS's container; the
+#    script half is already gone, through the app's own templates/fragments/head.html);
+#  - and, as a guard, anything else that names this machine's home folder stops the publish.
+find "$TMP" -type f -name '*.map' -delete
+grep -rl --null --include='*.html' 'googletagmanager.com' "$TMP" | xargs -0 perl -0pi -e 's{\s*<!-- Google Tag Manager \(noscript\) -->.*?<!-- End Google Tag Manager \(noscript\) -->}{}s' 2>/dev/null || true
+if grep -rIl 'googletagmanager.com' "$TMP" | grep -q .; then echo "==> a page still loads Google Tag Manager; not publishing"; grep -rIl 'googletagmanager.com' "$TMP" | head -5; exit 1; fi
+if grep -rIl -e "$HOME" -e "file:///Users/" "$TMP" | grep -q .; then echo "==> a file names this machine's home folder; not publishing"; grep -rIl -e "$HOME" -e "file:///Users/" "$TMP" | head -5; exit 1; fi
 # The poster's QR code opens /poster/ at the root of the Pages site: the prototype's pages and the
 # bibliography. Its links are relative (../app/direct-file/...), so it sits beside app/, not under it.
 if [ -f poster/links/index.html ]; then
