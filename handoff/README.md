@@ -12,7 +12,7 @@ single or joint, in tax year 2024, built as prototype rules on the IRS's own por
 File onto its maintained Fact Graph and Form Builder stack. It is:
 
 - **Ten fact modules** of XML rules (`facts/virginia*.xml`, one per section of the return),
-  178 facts, each citing its section of Va. Code Title 58.1 and its line of the 2024 Form 760
+  180 facts, each citing its section of Va. Code Title 58.1 and its line of the 2024 Form 760
   instructions, with every tax-year figure in one of them, `virginiaConstants.xml`: the deductions and exemptions for both filers, the rate schedule, the
   unemployment and military subtractions, the Commonwealth Savers deduction, the three
   low-income credits weighed against the deductions they bar, withholding from the W-2s

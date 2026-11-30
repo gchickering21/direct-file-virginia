@@ -39,7 +39,7 @@ gets a $505 refund.
   the start page's cards are drawn from it.
 - **The Virginia layer** is the whole of what was written for this project inside the site:
   ten rule modules ([facts/virginia*.xml](../virginia/direct-file/src/main/resources/direct-file/facts/),
-  178 facts, every tax-year figure in `virginiaConstants.xml` with its tax year and the section
+  180 facts, every tax-year figure in `virginiaConstants.xml` with its tax year and the section
   of the Code of Virginia it comes from), fourteen screens in
   [flow/your-taxes-virginia.xml](../virginia/direct-file/src/main/resources/direct-file/flow/your-taxes-virginia.xml),
   the Spanish in `locales/virginia_es.yaml`, and a dozen browser scripts under

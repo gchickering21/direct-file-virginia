@@ -32,7 +32,7 @@ the return, signed under the usual declaration.
 
 **What it proves.**
 
-- The federal rules, engine and screens carry over untouched; Virginia is 178 facts beside
+- The federal rules, engine and screens carry over untouched; Virginia is 180 facts beside
   the IRS's 3,030, and every tax-year figure sits in one file a policy analyst can read.
 - Virginia reads only what the federal return already exports to states, enforced by a
   test, so the same module would be fed by the federal state API if it returned.

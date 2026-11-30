@@ -275,7 +275,7 @@ index 00000000..9e607ef0
 +Virginia. A second saved scenario of an elderly single filer exercises the age deduction.
 diff --git a/docs/adr/002-virginia-scope-extended.md b/docs/adr/002-virginia-scope-extended.md
 new file mode 100644
-index 00000000..ddb2a6e8
+index 00000000..27b9786f
 --- /dev/null
 +++ b/docs/adr/002-virginia-scope-extended.md
 @@ -0,0 +1,166 @@
@@ -414,7 +414,7 @@ index 00000000..ddb2a6e8
 +From cheap to dear, each one a Makefile target at the repository root:
 +
 +1. **Fast checks, no JVM** (`make check`): the Virginia XML modules against the IRS schemas;
-+   the export rule (`check-virginia-exports.py`, 17 federal facts read, and the workbench's
++   the export rule (`check-virginia-exports.py`, 19 federal facts read, and the workbench's
 +   stand-ins kept in step); the constants module and the locality listing
 +   (`check-virginia-constants.py`); the Spanish keys (`merge-virginia-es.py --check`); the
 +   counts and demo results in the prose (`virginia-stats.py --check`); the fact paths the docs
@@ -437,7 +437,7 @@ index 00000000..ddb2a6e8
 +
 +- The Virginia screens ask four questions; everything else on the return is federal, from
 +  a document, from Virginia's records, or arithmetic.
-+- The Virginia modules other than the localities are 169 facts and `virginiaLocalities.xml` 9. Half of the first are
++- The Virginia modules other than the localities are 171 facts and `virginiaLocalities.xml` 9. Half of the first are
 +  the both-ways computation; a state that accepted a cycle-free engine could not avoid it.
 +- Two readings of the law are flagged for Virginia Tax rather than settled here: the
 +  joint-return phase-out of the age deduction (decision 5) and the subdivision for the
@@ -633,10 +633,10 @@ index 00000000..8c487761
 +  `virginia/direct-file/` that differ from the IRS application at the pin".
 diff --git a/docs/virginia/README.md b/docs/virginia/README.md
 new file mode 100644
-index 00000000..ccbbcf35
+index 00000000..fb55adee
 --- /dev/null
 +++ b/docs/virginia/README.md
-@@ -0,0 +1,362 @@
+@@ -0,0 +1,363 @@
 +# The Virginia return on this port
 +
 +A Virginia resident return computed from the federal return, as a few prototype rules.
@@ -656,7 +656,7 @@ index 00000000..ccbbcf35
 +
 +### `facts/virginia*.xml`: the rules
 +
-+Ten modules, 178 facts, one module per section of the return, loaded as one dictionary with the federal modules. Nine of them hold the return (169 facts): `virginiaConstants` (every tax-year figure), `virginiaFiler` (the gate, the filing status, the spouse), `virginiaIncome` (Lines 1 to 9), `virginiaDeductions` (11 to 15), `virginiaTax` (16), `virginiaCredits` (23), `virginiaPayments` (19a to 28), `virginiaResult` (33, 35, 36), `virginiaScreens` (what the screens need and the return does not); the tenth, `virginiaLocalities`, is the next section; a dependency into another module names it with `module="…"` ([ADR-003](../adr/003-the-layout-for-growth.md)). Together: Form 760 from Line 1 to Line 36 for a W-2 filer, single or joint, tax year 2024: the deductions and exemptions for both filers (the spouse's 65-or-older, blind and date-of-birth items on a joint return, found from the exported `isPrimaryFiler` because `/secondaryFiler` is not exported), the age deduction in two halves, the rate schedule, withholding from the W-2s whose MeF state code names Virginia, the payments Virginia Tax holds, the unemployment and military subtractions, the Commonwealth Savers deduction, **the low-income credits** (Schedule ADJ Lines 10 to 17), the use tax, the amount owed or refunded, and the few facts the screens need (`/vaDeclarationSigned`, `/vaRecordsKey`, `/vaRecordsMatched`, the correction target). Lines 4 to 16 are computed twice, keeping the deductions the credits bar and giving them up, and the Form 760 line facts are Switches over the two, so the return claims whichever leaves less tax and Line 9 is Line 1 minus Line 8 either way (see "The low-income credits"). Every fact names its section of Va. Code Title 58.1 and its line of the 2024 Form 760 instructions. Every tax-year figure, date and rate-schedule amount sits in `virginiaConstants.xml`, and no other module may carry a date or a dollar literal (see "Two rules of shape").
++Ten modules, 180 facts, one module per section of the return, loaded as one dictionary with the federal modules. Nine of them hold the return (171 facts): `virginiaConstants` (every tax-year figure), `virginiaFiler` (the gate, the filing status, the spouse), `virginiaIncome` (Lines 1 to 9), `virginiaDeductions` (11 to 15), `virginiaTax` (16), `virginiaCredits` (23), `virginiaPayments` (19a to 28), `virginiaResult` (33, 35, 36), `virginiaScreens` (what the screens need and the return does not); the tenth, `virginiaLocalities`, is the next section; a dependency into another module names it with `module="…"` ([ADR-003](../adr/003-the-layout-for-growth.md)). Together: Form 760 from Line 1 to Line 36 for a W-2 filer, single or joint, tax year 2024: the deductions and exemptions for both filers (the spouse's 65-or-older, blind and date-of-birth items on a joint return, found from the exported `isPrimaryFiler` because `/secondaryFiler` is not exported), the age deduction in two halves, the rate schedule, withholding from the W-2s whose MeF state code names Virginia, the payments Virginia Tax holds, the unemployment and military subtractions, the Commonwealth Savers deduction, **the low-income credits** (Schedule ADJ Lines 10 to 17), the use tax, the amount owed or refunded, and the few facts the screens need (`/vaDeclarationSigned`, `/vaRecordsKey`, `/vaRecordsMatched`, the correction target). Lines 4 to 16 are computed twice, keeping the deductions the credits bar and giving them up, and the Form 760 line facts are Switches over the two, so the return claims whichever leaves less tax and Line 9 is Line 1 minus Line 8 either way (see "The low-income credits"). Every fact names its section of Va. Code Title 58.1 and its line of the 2024 Form 760 instructions. Every tax-year figure, date and rate-schedule amount sits in `virginiaConstants.xml`, and no other module may carry a date or a dollar literal (see "Two rules of shape").
 +
 +### `facts/virginiaLocalities.xml`: the localities
 +
@@ -838,7 +838,9 @@ index 00000000..ccbbcf35
 +
 +Two Schedule ADJ amounts come straight from exported federal documents:
 +
-+- **Withholding, Line 19a.** The sum of box 17 across the W-2s whose box 15 names Virginia. The
++- **Withholding, Line 19a.** The sum of box 17 across the W-2s whose box 15 names Virginia, plus
++  the state tax withheld on each 1099-R (box 14) and each 1099-G for unemployment (box 11), which
++  the instructions put on the same line ("W-2, 1099 and VK-1 form(s)"). For the W-2s: the
 +  box 15 answer itself (`/formW2s/*/state`) is not exported, but the W-2's MeF state code
 +  (`/formW2s/*/xmlStateCd`, the StateAbbreviationCd a state receives) is, and Direct File sets it
 +  from the residence answer whenever box 15 is filled in, knocking the return out when a W-2 is
@@ -892,7 +894,7 @@ index 00000000..ccbbcf35
 +facts only from those two sets, so the same module would be fed by the export unchanged
 +if the federal service returned; today, inside this port, it reads them from the federal
 +graph directly. The residency answer is the one exception: it gates the screens and
-+computes nothing. `python3 scripts/check-virginia-exports.py` enforces this (17 exported
++computes nothing. `python3 scripts/check-virginia-exports.py` enforces this (19 exported
 +federal paths read today); it caught the federal `/claimedDependentsCount`, which is derived
 +internally and never exported, so Virginia counts dependents from the exported
 +per-dependent facts instead, and it is why the spouse is found rather than pointed to and
@@ -971,8 +973,7 @@ index 00000000..ccbbcf35
 +   is exported); Line 2, the additions; the Schedule CR credits and the credit for tax paid to
 +   another state; Line 17, the spouse tax adjustment; Line 19b, the spouse's share of withholding,
 +   which needs a per-filer W-2 link the export does not carry (a state would match each W-2's
-+   `/formW2s/*/usedTin` to the filers' TINs); Virginia tax withheld on a 1099-R or 1099-G, which
-+   the federal return carries and Line 19a here leaves out; married filing separately, which the
++   `/formW2s/*/usedTin` to the filers' TINs); Schedule VK-1 withholding; married filing separately, which the
 +   first screen turns away because its age deduction and low-income credit need the other
 +   spouse's income;
 +   part-year (760PY) and nonresident (763) returns; the carryforward of excess 529 contributions;
@@ -1591,10 +1592,10 @@ index 00000000..3325429f
 +    return out
 diff --git a/scripts/lib/virginia-model.cjs b/scripts/lib/virginia-model.cjs
 new file mode 100644
-index 00000000..93e6f540
+index 00000000..23d99679
 --- /dev/null
 +++ b/scripts/lib/virginia-model.cjs
-@@ -0,0 +1,108 @@
+@@ -0,0 +1,111 @@
 +// An independent model of the Virginia resident return, tax year 2024, written from the Code of
 +// Virginia and the 2024 Form 760 instructions rather than from the facts/virginia*.xml modules, so that the two
 +// can disagree. scripts/virginia-cases.cjs runs it against the engine; the workbench's seed examples
@@ -1620,6 +1621,7 @@ index 00000000..93e6f540
 +//   w2s           [{ withheld, state }]: box 17 and the box 15 state code ('VA', another code, or null)
 +//   unemployment  [{ amount, repaid }]: each 1099-G's box 1 and what was repaid in the same year
 +//   retirement1099R  sum of box 2a over the household's 1099-Rs
++//   withheld1099  [dollars]: state tax withheld on each 1099-R (box 14) and 1099-G (box 11)
 +//   basicPay      null when not on extended active duty, else military basic pay received
 +//   retirement    military retirement and survivor benefits received (0 when none)
 +//   savers        Commonwealth Savers contributions
@@ -1693,8 +1695,10 @@ index 00000000..93e6f540
 +  const credit = claims ? best : 0; const adj = unemployment + benefits + (claims ? 0 : basicAllowed);
 +  const subtractions = ageDed + m.ss + adj;
 +
-+  // Line 19a: box 17 of the W-2s whose box 15 is Virginia
-+  const withheld = (m.w2s || []).reduce((s, w) => s + (w.state === 'VA' ? (w.withheld || 0) : 0), 0);
++  // Line 19a, "W-2, 1099 and VK-1 form(s)": box 17 of the W-2s whose box 15 is Virginia, and the state
++  // tax withheld on each 1099 (1099-R box 14, 1099-G box 11), each a whole-dollar entry
++  const withheld = (m.w2s || []).reduce((s, w) => s + (w.state === 'VA' ? (w.withheld || 0) : 0), 0) +
++    (m.withheld1099 || []).reduce((s, x) => s + Math.round(x || 0), 0);
 +  const payments = withheld + (m.estimated || 0) + (m.prior || 0) + (m.extension || 0) + credit;
 +  const owe = Math.max(0, tax - payments); const overpayment = Math.max(0, payments - tax);
 +  const useTax = m.untaxed ? Math.round(m.untaxed * useTaxRate(m.locality)) : 0;
@@ -1944,10 +1948,10 @@ index 00000000..2bfe9145
 +})().catch(e => { console.error('FAILED', e.message.slice(0,300)); process.exit(1); });
 diff --git a/scripts/virginia-cases.py b/scripts/virginia-cases.py
 new file mode 100755
-index 00000000..6bbe86a1
+index 00000000..afca66fc
 --- /dev/null
 +++ b/scripts/virginia-cases.py
-@@ -0,0 +1,169 @@
+@@ -0,0 +1,173 @@
 +#!/usr/bin/env python3
 +"""Builds the Virginia acceptance households from the IRS's saved scenarios.
 +
@@ -1976,7 +1980,7 @@ index 00000000..6bbe86a1
 +def day(v): return {"$type": "gov.irs.factgraph.persisters.DayWrapper", "item": {"date": v}}
 +def w2_ids(f): return f["/formW2s"]["item"]["items"]
 +def mod(d, *, state="va", wages=None, dob=None, blind=None, claimable=None, locality=None, untaxed=None, estimated=None,
-+        basic_pay=None, retirement=None, savers=None, spouse_dob=None, spouse_blind=None, extra_w2=None):
++        basic_pay=None, retirement=None, savers=None, spouse_dob=None, spouse_blind=None, extra_w2=None, g_withheld=None):
 +    f = facts(d); pid, others = filer_ids(f)
 +    f["/filerResidenceAndIncomeState"]["item"]["value"] = state
 +    # Box 15 of every W-2 names the residence state unless a case says otherwise: a few IRS fixtures
@@ -2013,6 +2017,8 @@ index 00000000..6bbe86a1
 +        f[f"/formW2s/#{new}/writableStateWithholding"] = dollar(extra_w2["withheld"])
 +        if extra_w2.get("state"): f[f"/formW2s/#{new}/writableState"] = enum(extra_w2["state"], "/incomeFormStateOptions")
 +        else: f.pop(f"/formW2s/#{new}/writableState", None)
++    if g_withheld is not None:  # Virginia tax withheld from unemployment, box 11 of the household's one 1099-G
++        (g,) = f["/form1099Gs"]["item"]["items"]; f[f"/form1099Gs/#{g}/writableStateTaxWithheld"] = dollar(g_withheld)
 +    if dob: f[f"/filers/#{pid}/dateOfBirth"]["item"]["date"] = dob
 +    if blind is not None: f[f"/filers/#{pid}/isBlind"]["item"] = blind
 +    if claimable is not None: f[f"/filers/#{pid}/canBeClaimed"]["item"] = claimable
@@ -2072,7 +2078,7 @@ index 00000000..6bbe86a1
 +    "AM_blind_and_65": mod(load(S33), dob="1955-05-05", blind=True),
 +    # the federal forms Virginia reads
 +    "AN_w2_without_virginia_in_box_15": mod(load(S33), extra_w2=dict(wages=5000, withheld=100, state=None)),
-+    "AO_unemployment_1099g": mod(load("single_45k.json")),
++    "AO_unemployment_1099g": mod(load("single_45k.json"), g_withheld=120),
 +    "AP_military_benefits_capped_by_1099r": mod(load("1099_r_optional_state_local_tax_group.json"), retirement=40000),
 +}
 +# the four demo households, from the manifest (website-static/data/virginia-demos.json)
@@ -2097,6 +2103,8 @@ index 00000000..6bbe86a1
 +        # box 17, and box 15 as the state receives it in the MeF W-2: the residence state's code when box 15 is filled in
 +        w2s=[dict(withheld=money(f, f"/formW2s/#{w}/writableStateWithholding"), state=state.upper() if f"/formW2s/#{w}/writableState" in f else None) for w in w2_ids(f)],
 +        unemployment=[dict(amount=money(f, f"/form1099Gs/#{g}/amount"), repaid=money(f, f"/form1099Gs/#{g}/writableAmountPaidBackForBenefitsInTaxYear")) for g in f.get("/form1099Gs", {"item": {"items": []}})["item"]["items"]],
++        withheld1099=[money(f, f"/form1099Rs/#{r}/writableStateTaxWithheld") for r in f.get("/form1099Rs", {"item": {"items": []}})["item"]["items"]]
++                     + [money(f, f"/form1099Gs/#{g}/writableStateTaxWithheld") for g in f.get("/form1099Gs", {"item": {"items": []}})["item"]["items"]],
 +        retirement1099R=sum(round(money(f, f"/form1099Rs/#{r}/writableTaxableAmount")) for r in f.get("/form1099Rs", {"item": {"items": []}})["item"]["items"]),
 +        locality=(f.get("/vaLocality") or {}).get("item", {}).get("value"),
 +        savers=money(f, "/vaCommonwealthSaversContributions") if f.get("/vaHasCommonwealthSaversContributions", {}).get("item") else 0,
@@ -5058,10 +5066,10 @@ index 00000000..72957b2b
 +</FactDictionaryModule>
 diff --git a/src/main/resources/direct-file/facts/virginiaPayments.xml b/src/main/resources/direct-file/facts/virginiaPayments.xml
 new file mode 100644
-index 00000000..95008e2d
+index 00000000..c7405adb
 --- /dev/null
 +++ b/src/main/resources/direct-file/facts/virginiaPayments.xml
-@@ -0,0 +1,154 @@
+@@ -0,0 +1,206 @@
 +<?xml-model href="./FactDictionaryModule.rng"?>
 +<!--
 +  Virginia resident return, tax year 2024: prototype rules, not a return. One of the Virginia
@@ -5120,18 +5128,70 @@ index 00000000..95008e2d
 +      </Derived>
 +    </Fact>
 +
++    <Fact path="/form1099Rs/*/vaWithholding">
++      <Name>This 1099-R's Virginia income tax withheld</Name>
++      <Description>Box 14 (/form1099Rs/*/stateTaxWithheld, exported to MeF in each 1099-R, rounded
++        there) when the 1099-R carries one; otherwise $0. Direct File knocks a return out when a
++        1099-R's box 15 names another state, so on a Virginia resident return box 14 is Virginia's.
++        2024 Form 760 instructions, Line 19a: "W-2, 1099 and VK-1 form(s)".</Description>
++      <Derived>
++        <Switch>
++          <Case>
++            <When><IsComplete><Dependency module="form1099Rs" path="../stateTaxWithheld" /></IsComplete></When>
++            <Then><Dependency module="form1099Rs" path="../stateTaxWithheld" /></Then>
++          </Case>
++          <Case>
++            <When><True /></When>
++            <Then><Dollar>0</Dollar></Then>
++          </Case>
++        </Switch>
++      </Derived>
++    </Fact>
++
++    <Fact path="/form1099Gs/*/vaWithholding">
++      <Name>This 1099-G's Virginia income tax withheld</Name>
++      <Description>Box 11 of a 1099-G for unemployment compensation (/form1099Gs/*/stateTaxWithheld,
++        exported to states), rounded to the dollar as the instructions require of every entry;
++        $0 when the form carries none. Direct File knocks a return out when unemployment was paid
++        by another state, so on a Virginia resident return the withholding is Virginia's. 2024
++        Form 760 instructions, Line 19a.</Description>
++      <Derived>
++        <Switch>
++          <Case>
++            <When><IsComplete><Dependency module="unemployment" path="../stateTaxWithheld" /></IsComplete></When>
++            <Then><Round><Dependency module="unemployment" path="../stateTaxWithheld" /></Round></Then>
++          </Case>
++          <Case>
++            <When><True /></When>
++            <Then><Dollar>0</Dollar></Then>
++          </Case>
++        </Switch>
++      </Derived>
++    </Fact>
++
 +    <Fact path="/vaWithholding">
 +      <Name>Form 760 Line 19a, Virginia income tax withheld</Name>
-+      <Description>The sum of box 17 across the W-2s on the federal return whose box 15 names
-+        Virginia. The employer files the same W-2 with Virginia. Line 19b (the spouse's share on a
-+        joint return) is folded in here: which filer a W-2 belongs to (/formW2s/*/filer,
-+        /formW2s/*/belongsToPrimaryFiler) is not exported to states, so the split cannot be made
-+        from the export; a state would match each W-2's employee TIN (/formW2s/*/usedTin, exported)
-+        against the filers' TINs instead. Line 19 (19a + 19b) is unchanged by the split.</Description>
++      <Description>2024 Form 760 instructions, Line 19a, "W-2, 1099 and VK-1 form(s)": the sum of
++        box 17 across the W-2s on the federal return whose box 15 names Virginia, plus the state
++        tax withheld on its 1099-Rs (box 14) and its 1099-Gs for unemployment (box 11). The payer
++        files the same form with Virginia. Schedule VK-1 (a pass-through entity's withholding) is
++        out of scope. Line 19b (the spouse's share on a joint return) is folded in here: which
++        filer a form belongs to (/formW2s/*/filer, /formW2s/*/belongsToPrimaryFiler) is not
++        exported to states, so the split cannot be made from the export; a state would match each
++        W-2's employee TIN (/formW2s/*/usedTin, exported) against the filers' TINs instead. Line 19
++        (19a + 19b) is unchanged by the split.</Description>
 +      <Derived>
-+        <CollectionSum>
-+          <Dependency path="/formW2s/*/vaWithholding" />
-+        </CollectionSum>
++        <Add>
++          <CollectionSum>
++            <Dependency path="/formW2s/*/vaWithholding" />
++          </CollectionSum>
++          <CollectionSum>
++            <Dependency path="/form1099Rs/*/vaWithholding" />
++          </CollectionSum>
++          <CollectionSum>
++            <Dependency path="/form1099Gs/*/vaWithholding" />
++          </CollectionSum>
++        </Add>
 +      </Derived>
 +    </Fact>
 +
@@ -6237,7 +6297,7 @@ index b6f860ad..f096240b 100644
              <option value="wy">Wyoming</option>
 diff --git a/src/main/resources/direct-file/flow/your-taxes-virginia.xml b/src/main/resources/direct-file/flow/your-taxes-virginia.xml
 new file mode 100644
-index 00000000..5c66679f
+index 00000000..fdbdf8ca
 --- /dev/null
 +++ b/src/main/resources/direct-file/flow/your-taxes-virginia.xml
 @@ -0,0 +1,624 @@
@@ -6275,7 +6335,7 @@ index 00000000..5c66679f
 +        <p class="va-fineprint"><strong>Demonstration only.</strong> This is a class project showing how a state return could be computed from the federal return on the IRS's published code. It is not an IRS or Virginia Tax service and files nothing.</p>
 +        <fg-detail heading-tag="h3" class="va-scope">
 +          <summary>What this prototype covers, and what it leaves out</summary>
-+          <p>What this prototype covers: the standard deduction, exemptions, the age deduction, the filing threshold, the rate schedule, withholding, four Schedule ADJ items (unemployment benefits, military basic pay, military benefits and Commonwealth Savers contributions), the Credit for Low-Income Individuals and both Virginia Earned Income Credits, the locality code and the consumer's use tax (Va. Code §§ 58.1-320, 58.1-321, 58.1-322.02, 58.1-322.03, 58.1-339.8). What it leaves out: itemized deductions, the other additions and subtractions, the other credits, part-year and nonresident returns, married filing separately, the spouse tax adjustment, Virginia tax withheld on anything but a W-2, and a spouse's own military pay or Commonwealth Savers contributions.</p>
++          <p>What this prototype covers: the standard deduction, exemptions, the age deduction, the filing threshold, the rate schedule, withholding, four Schedule ADJ items (unemployment benefits, military basic pay, military benefits and Commonwealth Savers contributions), the Credit for Low-Income Individuals and both Virginia Earned Income Credits, the locality code and the consumer's use tax (Va. Code §§ 58.1-320, 58.1-321, 58.1-322.02, 58.1-322.03, 58.1-339.8). What it leaves out: itemized deductions, the other additions and subtractions, the other credits, part-year and nonresident returns, married filing separately, the spouse tax adjustment, and a spouse's own military pay or Commonwealth Savers contributions.</p>
 +        </fg-detail>
 +        <fg-detail heading-tag="h3" class="va-resume">
 +          <summary>Started on another device?</summary>
@@ -6307,7 +6367,7 @@ index 00000000..5c66679f
 +        <table class="va-source va-source--employer">
 +          <caption><span class="va-source__title">Your employer</span> <span class="va-source__sub">From the W-2s they filed with Virginia and the IRS</span></caption>
 +          <tr><th scope="row">Wages, all W-2s <span class="va-line">box 1</span></th><td><fg-show path="/wages"/></td></tr>
-+          <tr><th scope="row">Virginia tax withheld, all W-2s <span class="va-line">box 17, Line 19a</span></th><td><fg-show path="/vaWithholding"/></td></tr>
++          <tr><th scope="row">Virginia tax withheld, all W-2s and 1099s <span class="va-line">Line 19a</span></th><td><fg-show path="/vaWithholding"/></td></tr>
 +        </table>
 +        <table class="va-source va-source--federal">
 +          <caption><span class="va-source__title">Your federal return</span> <span class="va-source__sub">The answers you gave in the federal sections</span></caption>
@@ -6751,7 +6811,7 @@ index 00000000..5c66679f
 +          <caption>How Virginia got there</caption>
 +          <tr><th scope="row">Virginia income tax <span class="va-line">Line 16, § 58.1-320</span></th><td><fg-show path="/vaTax"/></td></tr>
 +          <tr><th scope="row">Credit for low-income workers and families <span class="va-line">Line 23, § 58.1-339.8</span></th><td><span class="va-op va-op--minus"><span class="usa-sr-only">minus </span></span><fg-show path="/vaLowIncomeCredit"/></td></tr>
-+          <tr><th scope="row">Withheld from your pay and already paid to Virginia <span class="va-line">Lines 19a to 22, your W-2 and Virginia Tax's records</span></th><td><span class="va-op va-op--minus"><span class="usa-sr-only">minus </span></span><fg-show path="/vaPaymentsMade"/></td></tr>
++          <tr><th scope="row">Withheld and already paid to Virginia <span class="va-line">Lines 19a to 22, your W-2s and 1099s and Virginia Tax's records</span></th><td><span class="va-op va-op--minus"><span class="usa-sr-only">minus </span></span><fg-show path="/vaPaymentsMade"/></td></tr>
 +          <tr><th scope="row">Use tax on untaxed purchases <span class="va-line">Line 33, the rate where you live</span></th><td><span class="va-op va-op--plus"><span class="usa-sr-only">plus </span></span><fg-show path="/vaUseTax"/></td></tr>
 +        </table>
 +        <p class="va-math__total" condition="/vaOwesVirginia" operator="isTrue"><span class="va-math__label">Amount you owe <span class="va-line">Line 35</span></span> <strong><fg-show path="/vaAmountYouOwe"/></strong></p>
@@ -6783,7 +6843,7 @@ index 00000000..5c66679f
 +          <tr><th scope="row">Line 13, Commonwealth Savers deduction (§ 58.1-322.03(7))</th><td><fg-show path="/vaCommonwealthSaversDeduction"/></td></tr>
 +          <tr><th scope="row">Line 15, Virginia taxable income</th><td><fg-show path="/vaTaxableIncome"/></td></tr>
 +          <tr><th scope="row">Line 16, Virginia income tax (§ 58.1-320)</th><td><strong><fg-show path="/vaTax"/></strong></td></tr>
-+          <tr><th scope="row">Line 19a, Virginia tax withheld (W-2 box 17)</th><td><fg-show path="/vaWithholding"/></td></tr>
++          <tr><th scope="row">Line 19a, Virginia tax withheld (W-2 box 17, and any 1099)</th><td><fg-show path="/vaWithholding"/></td></tr>
 +          <tr><th scope="row">Lines 20 to 22, payments Virginia Tax has on record</th><td><fg-show path="/vaEstimatedPayments"/> + <fg-show path="/vaPriorYearOverpaymentApplied"/> + <fg-show path="/vaExtensionPayments"/></td></tr>
 +          <tr><th scope="row">Line 23, Credit for Low-Income Individuals or Virginia Earned Income Credit (§ 58.1-339.8)</th><td><fg-show path="/vaLowIncomeCredit"/></td></tr>
 +          <tr><th scope="row">Line 27, tax you owe before use tax</th><td><fg-show path="/vaTaxYouOwe"/></td></tr>
@@ -7096,7 +7156,7 @@ index 012ed9c2..82e5ea50 100644
 +      filename: respuestas-declaracion-virginia.json
 +      resume-error: Ese archivo no es un archivo de respuestas de este prototipo. Descargue uno desde la pantalla de revisión y elíjalo aquí.
 diff --git a/src/main/resources/direct-file/locales/flow_en.yaml b/src/main/resources/direct-file/locales/flow_en.yaml
-index 0069a8d6..f0d87206 100644
+index 0069a8d6..2b8edcd7 100644
 --- a/src/main/resources/direct-file/locales/flow_en.yaml
 +++ b/src/main/resources/direct-file/locales/flow_en.yaml
 @@ -314,6 +314,8 @@
@@ -7145,7 +7205,7 @@ index 0069a8d6..f0d87206 100644
 +    code. It is not an IRS or Virginia Tax service and files nothing.
 +  fg-detail-32e52d:
 +    summary: What this prototype covers, and what it leaves out
-+    p-4b03c9: 'What this prototype covers: the standard deduction, exemptions, the
++    p-f8ba4d: 'What this prototype covers: the standard deduction, exemptions, the
 +      age deduction, the filing threshold, the rate schedule, withholding, four Schedule
 +      ADJ items (unemployment benefits, military basic pay, military benefits and
 +      Commonwealth Savers contributions), the Credit for Low-Income Individuals and
@@ -7153,8 +7213,8 @@ index 0069a8d6..f0d87206 100644
 +      tax (Va. Code §§ 58.1-320, 58.1-321, 58.1-322.02, 58.1-322.03, 58.1-339.8).
 +      What it leaves out: itemized deductions, the other additions and subtractions,
 +      the other credits, part-year and nonresident returns, married filing separately,
-+      the spouse tax adjustment, Virginia tax withheld on anything but a W-2, and
-+      a spouse''s own military pay or Commonwealth Savers contributions.'
++      the spouse tax adjustment, and a spouse''s own military pay or Commonwealth
++      Savers contributions.'
 +  fg-detail-019666:
 +    summary: Started on another device?
 +    p-e48b80: Choose the answers file you downloaded from the review screen. It replaces
@@ -7194,7 +7254,7 @@ index 0069a8d6..f0d87206 100644
 +      th-c5c3ae: Wages, all W-2s <span class="va-line">box 1</span>
 +      td-1a2421: <fg-show path="/wages"/>
 +    tr-1:
-+      th-7f7b1c: Virginia tax withheld, all W-2s <span class="va-line">box 17, Line
++      th-572e8f: Virginia tax withheld, all W-2s and 1099s <span class="va-line">Line
 +        19a</span>
 +      td-7490ed: <fg-show path="/vaWithholding"/>
 +  table-2:
@@ -7788,8 +7848,8 @@ index 0069a8d6..f0d87206 100644
 +      td-e0e532: <span class="va-op va-op--minus"><span class="usa-sr-only">minus
 +        </span></span><fg-show path="/vaLowIncomeCredit"/>
 +    tr-2:
-+      th-0d35a3: Withheld from your pay and already paid to Virginia <span class="va-line">Lines
-+        19a to 22, your W-2 and Virginia Tax's records</span>
++      th-f8ae72: Withheld and already paid to Virginia <span class="va-line">Lines
++        19a to 22, your W-2s and 1099s and Virginia Tax's records</span>
 +      td-8d9b8f: <span class="va-op va-op--minus"><span class="usa-sr-only">minus
 +        </span></span><fg-show path="/vaPaymentsMade"/>
 +    tr-3:
@@ -7871,7 +7931,7 @@ index 0069a8d6..f0d87206 100644
 +      th-c1e615: Line 16, Virginia income tax (§ 58.1-320)
 +      td-436298: <strong><fg-show path="/vaTax"/></strong>
 +    tr-10:
-+      th-0e3156: Line 19a, Virginia tax withheld (W-2 box 17)
++      th-ffe327: Line 19a, Virginia tax withheld (W-2 box 17, and any 1099)
 +      td-7490ed: <fg-show path="/vaWithholding"/>
 +    tr-11:
 +      th-ae6105: Lines 20 to 22, payments Virginia Tax has on record
@@ -8008,7 +8068,7 @@ index 0069a8d6..f0d87206 100644
    title: Review and confirm
    h2-7a347d: Review and confirm
 diff --git a/src/main/resources/direct-file/locales/flow_es.yaml b/src/main/resources/direct-file/locales/flow_es.yaml
-index bbf9bb85..c36a52c2 100644
+index bbf9bb85..1aff01cd 100644
 --- a/src/main/resources/direct-file/locales/flow_es.yaml
 +++ b/src/main/resources/direct-file/locales/flow_es.yaml
 @@ -22,8 +22,11 @@
@@ -24575,7 +24635,7 @@ index bbf9bb85..c36a52c2 100644
  /complete/submit/sign-return-mfj-submit:
    title: Es tiempo de enviar tu declaración de impuestos federales
    h2-9dbcef: Es tiempo de enviar tu declaración de impuestos federales
-@@ -10496,55 +14766,928 @@
+@@ -10496,55 +14766,927 @@
    p-5a8443: <strong><fg-show path="/balanceDue"/></strong>
    p-4c2be7: <strong><fg-show path="/overpayment"/></strong>
    ul-0:
@@ -24726,14 +24786,13 @@ index bbf9bb85..c36a52c2 100644
 +    Tax y no presenta nada.
 +  fg-detail-32e52d:
 +    summary: Lo que cubre este prototipo y lo que deja fuera
-+    p-4b03c9: 'Lo que cubre este prototipo: la deducción estándar, las exenciones, la deducción por edad, el umbral de presentación,
++    p-f8ba4d: 'Lo que cubre este prototipo: la deducción estándar, las exenciones, la deducción por edad, el umbral de presentación,
 +      la tabla de tasas, la retención, cuatro partidas del Anexo ADJ (beneficios por desempleo, sueldo básico militar, beneficios
 +      militares y aportes a Commonwealth Savers), el Crédito para Personas de Bajos Ingresos y los dos Créditos por Ingreso
 +      del Trabajo de Virginia, el código de localidad y el impuesto sobre el uso (Código de Virginia §§ 58.1-320, 58.1-321,
 +      58.1-322.02, 58.1-322.03, 58.1-339.8). Lo que deja fuera: deducciones detalladas, las demás adiciones y sustracciones,
 +      los demás créditos, declaraciones de residente parcial y de no residente, casados que presentan por separado, el ajuste
-+      tributario del cónyuge, el impuesto de Virginia retenido en cualquier cosa que no sea un W-2, y el sueldo militar o
-+      los aportes a Commonwealth Savers propios de un cónyuge.'
++      tributario del cónyuge, y el sueldo militar o los aportes a Commonwealth Savers propios de un cónyuge.'
 +  fg-detail-019666:
 +    summary: ¿Empezó en otro dispositivo?
 +    p-e48b80: Elija el archivo de respuestas que descargó desde la pantalla de revisión. Reemplaza todo lo ingresado aquí
@@ -24790,8 +24849,8 @@ index bbf9bb85..c36a52c2 100644
 +      th-6b845b: Crédito para trabajadores y familias de bajos ingresos <span class="va-line">Línea 23, § 58.1-339.8</span>
 +      td-e0e532: <span class="va-op va-op--minus"><span class="usa-sr-only">menos </span></span><fg-show path="/vaLowIncomeCredit"/>
 +    tr-2:
-+      th-0d35a3: Retenido de su salario y ya pagado a Virginia <span class="va-line">Líneas 19a a 22, su W-2 y los registros
-+        de Virginia Tax</span>
++      th-f8ae72: Retenido y ya pagado a Virginia <span class="va-line">Líneas 19a a 22, sus W-2 y 1099 y los registros de
++        Virginia Tax</span>
 +      td-8d9b8f: <span class="va-op va-op--minus"><span class="usa-sr-only">menos </span></span><fg-show path="/vaPaymentsMade"/>
 +    tr-3:
 +      th-dec47d: Impuesto sobre el uso de compras sin impuesto <span class="va-line">Línea 33, la tasa donde usted vive</span>
@@ -24869,7 +24928,7 @@ index bbf9bb85..c36a52c2 100644
 +      th-c1e615: Línea 16, impuesto sobre la renta de Virginia (§ 58.1-320)
 +      td-436298: <strong><fg-show path="/vaTax"/></strong>
 +    tr-10:
-+      th-0e3156: Línea 19a, impuesto de Virginia retenido (casilla 17 del W-2)
++      th-ffe327: Línea 19a, impuesto de Virginia retenido (casilla 17 del W-2, y cualquier 1099)
 +      td-7490ed: <fg-show path="/vaWithholding"/>
 +    tr-11:
 +      th-ae6105: Líneas 20 a 22, pagos que Virginia Tax tiene registrados
@@ -24995,7 +25054,7 @@ index bbf9bb85..c36a52c2 100644
 +      th-c5c3ae: Salarios, todos los W-2 <span class="va-line">casilla 1</span>
 +      td-1a2421: <fg-show path="/wages"/>
 +    tr-1:
-+      th-7f7b1c: Impuesto de Virginia retenido, todos los W-2 <span class="va-line">casilla 17, Línea 19a</span>
++      th-572e8f: Impuesto de Virginia retenido, todos los W-2 y 1099 <span class="va-line">Línea 19a</span>
 +      td-7490ed: <fg-show path="/vaWithholding"/>
 +  table-2:
 +    caption-2b8de5: <span class="va-source__title">Su declaración federal</span> <span class="va-source__sub">Las respuestas
@@ -25535,7 +25594,7 @@ index bbf9bb85..c36a52c2 100644
 +    hint: Lo que pagó con una solicitud de prórroga (Formulario 760IP).
 diff --git a/src/main/resources/direct-file/locales/virginia_es.yaml b/src/main/resources/direct-file/locales/virginia_es.yaml
 new file mode 100644
-index 00000000..4ed8dce6
+index 00000000..7f842dab
 --- /dev/null
 +++ b/src/main/resources/direct-file/locales/virginia_es.yaml
 @@ -0,0 +1,830 @@
@@ -25580,13 +25639,13 @@ index 00000000..4ed8dce6
 +    Tax y no presenta nada.
 +  fg-detail-32e52d:
 +    summary: Lo que cubre este prototipo y lo que deja fuera
-+    p-4b03c9: 'Lo que cubre este prototipo: la deducción estándar, las exenciones, la deducción por edad, el umbral de presentación,
++    p-f8ba4d: 'Lo que cubre este prototipo: la deducción estándar, las exenciones, la deducción por edad, el umbral de presentación,
 +      la tabla de tasas, la retención, cuatro partidas del Anexo ADJ (beneficios por desempleo, sueldo básico militar, beneficios
 +      militares y aportes a Commonwealth Savers), el Crédito para Personas de Bajos Ingresos y los dos Créditos por Ingreso
 +      del Trabajo de Virginia, el código de localidad y el impuesto sobre el uso (Código de Virginia §§ 58.1-320, 58.1-321,
 +      58.1-322.02, 58.1-322.03, 58.1-339.8). Lo que deja fuera: deducciones detalladas, las demás adiciones y sustracciones,
 +      los demás créditos, declaraciones de residente parcial y de no residente, casados que presentan por separado,
-+      el ajuste tributario del cónyuge, el impuesto de Virginia retenido en cualquier cosa que no sea un W-2, y el sueldo
++      el ajuste tributario del cónyuge, y el sueldo
 +      militar o los aportes a Commonwealth Savers propios de un cónyuge.'
 +  fg-detail-019666:
 +    summary: ¿Empezó en otro dispositivo?
@@ -25623,7 +25682,7 @@ index 00000000..4ed8dce6
 +      th-c5c3ae: Salarios, todos los W-2 <span class="va-line">casilla 1</span>
 +      td-1a2421: <fg-show path="/wages"/>
 +    tr-1:
-+      th-7f7b1c: Impuesto de Virginia retenido, todos los W-2 <span class="va-line">casilla 17, Línea 19a</span>
++      th-572e8f: Impuesto de Virginia retenido, todos los W-2 y 1099 <span class="va-line">Línea 19a</span>
 +      td-7490ed: <fg-show path="/vaWithholding"/>
 +  table-2:
 +    caption-2b8de5: <span class="va-source__title">Su declaración federal</span> <span class="va-source__sub">Las respuestas
@@ -26176,7 +26235,7 @@ index 00000000..4ed8dce6
 +      th-6b845b: Crédito para trabajadores y familias de bajos ingresos <span class="va-line">Línea 23, § 58.1-339.8</span>
 +      td-e0e532: <span class="va-op va-op--minus"><span class="usa-sr-only">menos </span></span><fg-show path="/vaLowIncomeCredit"/>
 +    tr-2:
-+      th-0d35a3: Retenido de su salario y ya pagado a Virginia <span class="va-line">Líneas 19a a 22, su W-2 y los registros
++      th-f8ae72: Retenido y ya pagado a Virginia <span class="va-line">Líneas 19a a 22, sus W-2 y 1099 y los registros
 +        de Virginia Tax</span>
 +      td-8d9b8f: <span class="va-op va-op--minus"><span class="usa-sr-only">menos </span></span><fg-show path="/vaPaymentsMade"/>
 +    tr-3:
@@ -26255,7 +26314,7 @@ index 00000000..4ed8dce6
 +      th-c1e615: Línea 16, impuesto sobre la renta de Virginia (§ 58.1-320)
 +      td-436298: <strong><fg-show path="/vaTax"/></strong>
 +    tr-10:
-+      th-0e3156: Línea 19a, impuesto de Virginia retenido (casilla 17 del W-2)
++      th-ffe327: Línea 19a, impuesto de Virginia retenido (casilla 17 del W-2, y cualquier 1099)
 +      td-7490ed: <fg-show path="/vaWithholding"/>
 +    tr-11:
 +      th-ae6105: Líneas 20 a 22, pagos que Virginia Tax tiene registrados
@@ -31700,11 +31759,11 @@ index 00000000..ffef3905
 \ No newline at end of file
 diff --git a/src/test/resources/virginia-cases/AO_unemployment_1099g.json b/src/test/resources/virginia-cases/AO_unemployment_1099g.json
 new file mode 100644
-index 00000000..cf3dd01d
+index 00000000..443f464a
 --- /dev/null
 +++ b/src/test/resources/virginia-cases/AO_unemployment_1099g.json
 @@ -0,0 +1 @@
-+{"/madeIraContributions": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/formW2s/#7973ff18-b6a1-469d-a14c-0f7d0f45c2d2/filer": {"$type": "gov.irs.factgraph.persisters.CollectionItemWrapper", "item": {"id": "fe0376be-6d09-4f3a-af0a-c7f8926229c2"}}, "/form1099Gs/#5cd8b0b8-65ec-4126-891a-6298e407973f/payer": {"$type": "gov.irs.factgraph.persisters.StringWrapper", "item": "Govermnet"}, "/filers/#fe0376be-6d09-4f3a-af0a-c7f8926229c2/firstName": {"$type": "gov.irs.factgraph.persisters.StringWrapper", "item": "Homie"}, "/studentLoansQualify": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/form1099Gs/#5cd8b0b8-65ec-4126-891a-6298e407973f/repaid": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/filers/#fe0376be-6d09-4f3a-af0a-c7f8926229c2/hasIpPin": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/filers/#f6ef6de2-fdcc-4023-88a3-825258d284f6/isUsCitizenFullYear": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/cdccCareProviders": {"$type": "gov.irs.factgraph.persisters.CollectionWrapper", "item": {"items": []}}, "/hsaDistributionsIsDone": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/cdccCareProvidersIsDone": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/hasForeignAccounts": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/wantsCustomLanguage": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/filers/#fe0376be-6d09-4f3a-af0a-c7f8926229c2/isStudent": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/incomeSourcesSupported": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/filers/#fe0376be-6d09-4f3a-af0a-c7f8926229c2/canBeClaimed": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/wasK12Educators": {"$type": "gov.irs.factgraph.persisters.EnumWrapper", "item": {"value": "neither", "enumOptionsPath": "/k12EducatorOptions"}}, "/selfSelectPin": {"$type": "gov.irs.factgraph.persisters.PinWrapper", "item": {"pin": "14145"}}, "/1095As": {"$type": "gov.irs.factgraph.persisters.CollectionWrapper", "item": {"items": []}}, "/filers/#fe0376be-6d09-4f3a-af0a-c7f8926229c2/isUsCitizenFullYear": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/maritalStatus": {"$type": "gov.irs.factgraph.persisters.EnumWrapper", "item": {"value": "divorced", "enumOptionsPath": "/maritalStatusOptions"}}, "/interestReports": {"$type": "gov.irs.factgraph.persisters.CollectionWrapper", "item": {"items": []}}, "/formW2s/#7973ff18-b6a1-469d-a14c-0f7d0f45c2d2/ein": {"$type": "gov.irs.factgraph.persisters.EinWrapper", "item": {"prefix": "00", "serial": "1123497"}}, "/formW2s/#7973ff18-b6a1-469d-a14c-0f7d0f45c2d2/writableState": {"$type": "gov.irs.factgraph.persisters.EnumWrapper", "item": {"value": "sameState", "enumOptionsPath": "/incomeFormStateOptions"}}, "/filers/#f6ef6de2-fdcc-4023-88a3-825258d284f6/firstName": {"$type": "gov.irs.factgraph.persisters.StringWrapper", "item": "Annie"}, "/writableHasPtcQualifyingPlan": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/isForeignTrustsGrantor": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/spouseLivesInTPState": {"$type": "gov.irs.factgraph.persisters.EnumWrapper", "item": {"value": "sameState", "enumOptionsPath": "/spouseScopedStateOptions"}}, "/formW2s/#7973ff18-b6a1-469d-a14c-0f7d0f45c2d2/retirementPlan": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/flowHasSeenAmount": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/wantsThirdPartyDesignee": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/socialSecurityReports": {"$type": "gov.irs.factgraph.persisters.CollectionWrapper", "item": {"items": []}}, "/receivedAlaskaPfd": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/form1099Gs/#5cd8b0b8-65ec-4126-891a-6298e407973f/filer": {"$type": "gov.irs.factgraph.persisters.CollectionItemWrapper", "item": {"id": "fe0376be-6d09-4f3a-af0a-c7f8926229c2"}}, "/formW2s/#7973ff18-b6a1-469d-a14c-0f7d0f45c2d2/hasRRTACodes": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/formW2s": {"$type": "gov.irs.factgraph.persisters.CollectionWrapper", "item": {"items": ["7973ff18-b6a1-469d-a14c-0f7d0f45c2d2"]}}, "/filerResidenceAndIncomeState": {"$type": "gov.irs.factgraph.persisters.EnumWrapper", "item": {"value": "va", "enumOptionsPath": "/scopedStateOptions"}}, "/form1099Gs/#5cd8b0b8-65ec-4126-891a-6298e407973f/amount": {"$type": "gov.irs.factgraph.persisters.DollarWrapper", "item": "5000.00"}, "/formW2s/#7973ff18-b6a1-469d-a14c-0f7d0f45c2d2/thirdPartySickPay": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/paidEstimatedTaxesWithFormerSpouse": {"$type": "gov.irs.factgraph.persisters.EnumWrapper", "item": {"value": "neither", "enumOptionsPath": "/paidEstimatedTaxesWithFormerSpouseOptions"}}, "/formW2s/#7973ff18-b6a1-469d-a14c-0f7d0f45c2d2/addressMatchesReturn": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/filers/#f6ef6de2-fdcc-4023-88a3-825258d284f6/isPrimaryFiler": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/presidentalCampaignDesignation": {"$type": "gov.irs.factgraph.persisters.EnumWrapper", "item": {"value": "neither", "enumOptionsPath": "/presidentalCampaignOptions"}}, "/hasCdccCarryoverAmountFromPriorTaxYear": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/lastYearAgi": {"$type": "gov.irs.factgraph.persisters.DollarWrapper", "item": "42000.00"}, "/writableCdccHasQualifyingExpenses": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/filers/#f6ef6de2-fdcc-4023-88a3-825258d284f6/lastName": {"$type": "gov.irs.factgraph.persisters.StringWrapper", "item": "Katstein"}, "/flowHasSeenDeductions": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/socialSecurityReportsIsDone": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/flowHasSeenTotalIncomeSummary": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/hasCompleted1099RSection": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/formW2s/#7973ff18-b6a1-469d-a14c-0f7d0f45c2d2/statutoryEmployee": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/form1099Gs/#5cd8b0b8-65ec-4126-891a-6298e407973f/has1099": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/phone": {"$type": "gov.irs.factgraph.persisters.E164Wrapper", "item": {"$type": "gov.irs.factgraph.types.UsPhoneNumber", "areaCode": "201", "officeCode": "777", "lineNumber": "1234"}}, "/is1099RFeatureFlagEnabled": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/familyAndHousehold": {"$type": "gov.irs.factgraph.persisters.CollectionWrapper", "item": {"items": []}}, "/studentLoanInterestAmount": {"$type": "gov.irs.factgraph.persisters.DollarWrapper", "item": "5000.00"}, "/paidEstimatedTaxesOrFromLastYearUnderDifferentName": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/disposedDigitalAssets": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/formW2s/#7973ff18-b6a1-469d-a14c-0f7d0f45c2d2/employerAddress": {"$type": "gov.irs.factgraph.persisters.AddressWrapper", "item": {"streetAddress": "123 Mane Street", "city": "Springfield", "postalCode": "02156", "stateOrProvence": "MA", "country": ""}}, "/filers/#fe0376be-6d09-4f3a-af0a-c7f8926229c2/isDisabled": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/flowHasSeenCreditsIntroNoCredits": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/flowKnockoutHouseholdEmployee": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/refundViaAch": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/formW2s/#7973ff18-b6a1-469d-a14c-0f7d0f45c2d2/writableFederalWithholding": {"$type": "gov.irs.factgraph.persisters.DollarWrapper", "item": "10000.00"}, "/familyAndHouseholdIsDone": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/formW2s/#7973ff18-b6a1-469d-a14c-0f7d0f45c2d2/writableOasdiWages": {"$type": "gov.irs.factgraph.persisters.DollarWrapper", "item": "43000.00"}, "/receivedDigitalAssets": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/filers/#fe0376be-6d09-4f3a-af0a-c7f8926229c2/isPrimaryFiler": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/formW2s/#7973ff18-b6a1-469d-a14c-0f7d0f45c2d2/employerName": {"$type": "gov.irs.factgraph.persisters.StringWrapper", "item": "Pet Smart"}, "/hasSeenReviewScreen": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/form1099Gs": {"$type": "gov.irs.factgraph.persisters.CollectionWrapper", "item": {"items": ["5cd8b0b8-65ec-4126-891a-6298e407973f"]}}, "/filers/#fe0376be-6d09-4f3a-af0a-c7f8926229c2/tin": {"$type": "gov.irs.factgraph.persisters.TinWrapper", "item": {"area": "111", "group": "00", "serial": "1414"}}, "/hasSome1099rFormsBeforeSectionEnabled": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/filers/#fe0376be-6d09-4f3a-af0a-c7f8926229c2/occupation": {"$type": "gov.irs.factgraph.persisters.StringWrapper", "item": "Neighborhood Watch"}, "/filers/#f6ef6de2-fdcc-4023-88a3-825258d284f6/occupation": {"$type": "gov.irs.factgraph.persisters.StringWrapper", "item": "retired"}, "/interestReportsIsDone": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/hsaDistributions": {"$type": "gov.irs.factgraph.persisters.CollectionWrapper", "item": {"items": []}}, "/filers/#f6ef6de2-fdcc-4023-88a3-825258d284f6/canBeClaimed": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/form1099Gs/#5cd8b0b8-65ec-4126-891a-6298e407973f/hasSeenLastAvailableScreen": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/spouseIncomeFormsInScopedState": {"$type": "gov.irs.factgraph.persisters.EnumWrapper", "item": {"value": "onlySame", "enumOptionsPath": "/primaryFilerW2And1099IntStateOptions"}}, "/filers/#f6ef6de2-fdcc-4023-88a3-825258d284f6/isBlind": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/filers/#fe0376be-6d09-4f3a-af0a-c7f8926229c2/isBlind": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/filers/#f6ef6de2-fdcc-4023-88a3-825258d284f6/hasIpPin": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/email": {"$type": "gov.irs.factgraph.persisters.EmailAddressWrapper", "item": {"email": "j@test.test.com"}}, "/filers/#f6ef6de2-fdcc-4023-88a3-825258d284f6/writableMiddleInitial": {"$type": "gov.irs.factgraph.persisters.StringWrapper", "item": "R"}, "/formW2sIsDone": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/signReturnIdentity": {"$type": "gov.irs.factgraph.persisters.EnumWrapper", "item": {"value": "lastYearAgi", "enumOptionsPath": "/signReturnIdentityOptions"}}, "/filers/#fe0376be-6d09-4f3a-af0a-c7f8926229c2/lastName": {"$type": "gov.irs.factgraph.persisters.StringWrapper", "item": "Katstein"}, "/formW2s/#7973ff18-b6a1-469d-a14c-0f7d0f45c2d2/hasSeenLastAvailableScreen": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/someFilerHadNonW2HsaActivity": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/filedLastYear": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/filers/#f6ef6de2-fdcc-4023-88a3-825258d284f6/dateOfBirth": {"$type": "gov.irs.factgraph.persisters.DayWrapper", "item": {"date": "1990-01-29"}}, "/meta/migrationsApplied": {"$type": "gov.irs.factgraph.persisters.IntWrapper", "item": 2}, "/filingStatusChoice": {"$type": "gov.irs.factgraph.persisters.EnumWrapper", "item": {"value": "wantsMarriedFilingJointly", "enumOptionsPath": "/filingStatusInitialOptions"}}, "/filers/#fe0376be-6d09-4f3a-af0a-c7f8926229c2/dateOfBirth": {"$type": "gov.irs.factgraph.persisters.DayWrapper", "item": {"date": "1977-06-01"}}, "/address": {"$type": "gov.irs.factgraph.persisters.AddressWrapper", "item": {"streetAddress": "123 Bed Drive", "city": "LIncoln", "postalCode": "02301", "stateOrProvence": "MA", "country": ""}}, "/formW2s/#7973ff18-b6a1-469d-a14c-0f7d0f45c2d2/writableWages": {"$type": "gov.irs.factgraph.persisters.DollarWrapper", "item": "45000.00"}, "/filingStatus": {"$type": "gov.irs.factgraph.persisters.EnumWrapper", "item": {"value": "single", "enumOptionsPath": "/filingStatusOptions"}}, "/filers": {"$type": "gov.irs.factgraph.persisters.CollectionWrapper", "item": {"items": ["fe0376be-6d09-4f3a-af0a-c7f8926229c2", "f6ef6de2-fdcc-4023-88a3-825258d284f6"]}}, "/formW2s/#7973ff18-b6a1-469d-a14c-0f7d0f45c2d2/tin": {"$type": "gov.irs.factgraph.persisters.TinWrapper", "item": {"area": "111", "group": "00", "serial": "1414"}}, "/form1099GsIsDone": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/languagePreference": {"$type": "gov.irs.factgraph.persisters.EnumWrapper", "item": {"value": "spanish", "enumOptionsPath": "/languageOptions"}}, "/hasForeignTrustsTransactions": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/form1099Rs": {"$type": "gov.irs.factgraph.persisters.CollectionWrapper", "item": {"items": []}}, "/wantsCommsFormat": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/livedTogetherAllYearWithSpouse": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/formW2s/#7973ff18-b6a1-469d-a14c-0f7d0f45c2d2/nonstandardOrCorrectedChoice": {"$type": "gov.irs.factgraph.persisters.EnumWrapper", "item": {"value": "neither", "enumOptionsPath": "/w2NonstandardCorrectedOptions"}}, "/hadStudentLoanInterestPayments": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/primaryFilerW2And1099IntInScopedState": {"$type": "gov.irs.factgraph.persisters.EnumWrapper", "item": {"value": "onlySame", "enumOptionsPath": "/primaryFilerW2And1099IntStateOptions"}}, "/filers/#f6ef6de2-fdcc-4023-88a3-825258d284f6/tin": {"$type": "gov.irs.factgraph.persisters.TinWrapper", "item": {"area": "142", "group": "00", "serial": "1444"}}, "/paidEstimatedTaxesOrFromLastYear": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/bankAccount": {"$type": "gov.irs.factgraph.persisters.BankAccountWrapper", "item": {"accountType": "Checking", "routingNumber": "091000019", "accountNumber": "86063046"}}, "/estimatedTaxPaymentWritable": {"$type": "gov.irs.factgraph.persisters.DollarWrapper", "item": "600.00"}, "/vaHasMilitaryIncome": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/vaHasCommonwealthSaversContributions": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/vaHasUntaxedPurchases": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/vaEverythingRight": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}}
++{"/madeIraContributions": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/formW2s/#7973ff18-b6a1-469d-a14c-0f7d0f45c2d2/filer": {"$type": "gov.irs.factgraph.persisters.CollectionItemWrapper", "item": {"id": "fe0376be-6d09-4f3a-af0a-c7f8926229c2"}}, "/form1099Gs/#5cd8b0b8-65ec-4126-891a-6298e407973f/payer": {"$type": "gov.irs.factgraph.persisters.StringWrapper", "item": "Govermnet"}, "/filers/#fe0376be-6d09-4f3a-af0a-c7f8926229c2/firstName": {"$type": "gov.irs.factgraph.persisters.StringWrapper", "item": "Homie"}, "/studentLoansQualify": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/form1099Gs/#5cd8b0b8-65ec-4126-891a-6298e407973f/repaid": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/filers/#fe0376be-6d09-4f3a-af0a-c7f8926229c2/hasIpPin": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/filers/#f6ef6de2-fdcc-4023-88a3-825258d284f6/isUsCitizenFullYear": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/cdccCareProviders": {"$type": "gov.irs.factgraph.persisters.CollectionWrapper", "item": {"items": []}}, "/hsaDistributionsIsDone": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/cdccCareProvidersIsDone": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/hasForeignAccounts": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/wantsCustomLanguage": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/filers/#fe0376be-6d09-4f3a-af0a-c7f8926229c2/isStudent": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/incomeSourcesSupported": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/filers/#fe0376be-6d09-4f3a-af0a-c7f8926229c2/canBeClaimed": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/wasK12Educators": {"$type": "gov.irs.factgraph.persisters.EnumWrapper", "item": {"value": "neither", "enumOptionsPath": "/k12EducatorOptions"}}, "/selfSelectPin": {"$type": "gov.irs.factgraph.persisters.PinWrapper", "item": {"pin": "14145"}}, "/1095As": {"$type": "gov.irs.factgraph.persisters.CollectionWrapper", "item": {"items": []}}, "/filers/#fe0376be-6d09-4f3a-af0a-c7f8926229c2/isUsCitizenFullYear": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/maritalStatus": {"$type": "gov.irs.factgraph.persisters.EnumWrapper", "item": {"value": "divorced", "enumOptionsPath": "/maritalStatusOptions"}}, "/interestReports": {"$type": "gov.irs.factgraph.persisters.CollectionWrapper", "item": {"items": []}}, "/formW2s/#7973ff18-b6a1-469d-a14c-0f7d0f45c2d2/ein": {"$type": "gov.irs.factgraph.persisters.EinWrapper", "item": {"prefix": "00", "serial": "1123497"}}, "/formW2s/#7973ff18-b6a1-469d-a14c-0f7d0f45c2d2/writableState": {"$type": "gov.irs.factgraph.persisters.EnumWrapper", "item": {"value": "sameState", "enumOptionsPath": "/incomeFormStateOptions"}}, "/filers/#f6ef6de2-fdcc-4023-88a3-825258d284f6/firstName": {"$type": "gov.irs.factgraph.persisters.StringWrapper", "item": "Annie"}, "/writableHasPtcQualifyingPlan": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/isForeignTrustsGrantor": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/spouseLivesInTPState": {"$type": "gov.irs.factgraph.persisters.EnumWrapper", "item": {"value": "sameState", "enumOptionsPath": "/spouseScopedStateOptions"}}, "/formW2s/#7973ff18-b6a1-469d-a14c-0f7d0f45c2d2/retirementPlan": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/flowHasSeenAmount": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/wantsThirdPartyDesignee": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/socialSecurityReports": {"$type": "gov.irs.factgraph.persisters.CollectionWrapper", "item": {"items": []}}, "/receivedAlaskaPfd": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/form1099Gs/#5cd8b0b8-65ec-4126-891a-6298e407973f/filer": {"$type": "gov.irs.factgraph.persisters.CollectionItemWrapper", "item": {"id": "fe0376be-6d09-4f3a-af0a-c7f8926229c2"}}, "/formW2s/#7973ff18-b6a1-469d-a14c-0f7d0f45c2d2/hasRRTACodes": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/formW2s": {"$type": "gov.irs.factgraph.persisters.CollectionWrapper", "item": {"items": ["7973ff18-b6a1-469d-a14c-0f7d0f45c2d2"]}}, "/filerResidenceAndIncomeState": {"$type": "gov.irs.factgraph.persisters.EnumWrapper", "item": {"value": "va", "enumOptionsPath": "/scopedStateOptions"}}, "/form1099Gs/#5cd8b0b8-65ec-4126-891a-6298e407973f/amount": {"$type": "gov.irs.factgraph.persisters.DollarWrapper", "item": "5000.00"}, "/formW2s/#7973ff18-b6a1-469d-a14c-0f7d0f45c2d2/thirdPartySickPay": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/paidEstimatedTaxesWithFormerSpouse": {"$type": "gov.irs.factgraph.persisters.EnumWrapper", "item": {"value": "neither", "enumOptionsPath": "/paidEstimatedTaxesWithFormerSpouseOptions"}}, "/formW2s/#7973ff18-b6a1-469d-a14c-0f7d0f45c2d2/addressMatchesReturn": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/filers/#f6ef6de2-fdcc-4023-88a3-825258d284f6/isPrimaryFiler": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/presidentalCampaignDesignation": {"$type": "gov.irs.factgraph.persisters.EnumWrapper", "item": {"value": "neither", "enumOptionsPath": "/presidentalCampaignOptions"}}, "/hasCdccCarryoverAmountFromPriorTaxYear": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/lastYearAgi": {"$type": "gov.irs.factgraph.persisters.DollarWrapper", "item": "42000.00"}, "/writableCdccHasQualifyingExpenses": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/filers/#f6ef6de2-fdcc-4023-88a3-825258d284f6/lastName": {"$type": "gov.irs.factgraph.persisters.StringWrapper", "item": "Katstein"}, "/flowHasSeenDeductions": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/socialSecurityReportsIsDone": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/flowHasSeenTotalIncomeSummary": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/hasCompleted1099RSection": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/formW2s/#7973ff18-b6a1-469d-a14c-0f7d0f45c2d2/statutoryEmployee": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/form1099Gs/#5cd8b0b8-65ec-4126-891a-6298e407973f/has1099": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/phone": {"$type": "gov.irs.factgraph.persisters.E164Wrapper", "item": {"$type": "gov.irs.factgraph.types.UsPhoneNumber", "areaCode": "201", "officeCode": "777", "lineNumber": "1234"}}, "/is1099RFeatureFlagEnabled": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/familyAndHousehold": {"$type": "gov.irs.factgraph.persisters.CollectionWrapper", "item": {"items": []}}, "/studentLoanInterestAmount": {"$type": "gov.irs.factgraph.persisters.DollarWrapper", "item": "5000.00"}, "/paidEstimatedTaxesOrFromLastYearUnderDifferentName": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/disposedDigitalAssets": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/formW2s/#7973ff18-b6a1-469d-a14c-0f7d0f45c2d2/employerAddress": {"$type": "gov.irs.factgraph.persisters.AddressWrapper", "item": {"streetAddress": "123 Mane Street", "city": "Springfield", "postalCode": "02156", "stateOrProvence": "MA", "country": ""}}, "/filers/#fe0376be-6d09-4f3a-af0a-c7f8926229c2/isDisabled": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/flowHasSeenCreditsIntroNoCredits": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/flowKnockoutHouseholdEmployee": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/refundViaAch": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/formW2s/#7973ff18-b6a1-469d-a14c-0f7d0f45c2d2/writableFederalWithholding": {"$type": "gov.irs.factgraph.persisters.DollarWrapper", "item": "10000.00"}, "/familyAndHouseholdIsDone": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/formW2s/#7973ff18-b6a1-469d-a14c-0f7d0f45c2d2/writableOasdiWages": {"$type": "gov.irs.factgraph.persisters.DollarWrapper", "item": "43000.00"}, "/receivedDigitalAssets": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/filers/#fe0376be-6d09-4f3a-af0a-c7f8926229c2/isPrimaryFiler": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/formW2s/#7973ff18-b6a1-469d-a14c-0f7d0f45c2d2/employerName": {"$type": "gov.irs.factgraph.persisters.StringWrapper", "item": "Pet Smart"}, "/hasSeenReviewScreen": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/form1099Gs": {"$type": "gov.irs.factgraph.persisters.CollectionWrapper", "item": {"items": ["5cd8b0b8-65ec-4126-891a-6298e407973f"]}}, "/filers/#fe0376be-6d09-4f3a-af0a-c7f8926229c2/tin": {"$type": "gov.irs.factgraph.persisters.TinWrapper", "item": {"area": "111", "group": "00", "serial": "1414"}}, "/hasSome1099rFormsBeforeSectionEnabled": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/filers/#fe0376be-6d09-4f3a-af0a-c7f8926229c2/occupation": {"$type": "gov.irs.factgraph.persisters.StringWrapper", "item": "Neighborhood Watch"}, "/filers/#f6ef6de2-fdcc-4023-88a3-825258d284f6/occupation": {"$type": "gov.irs.factgraph.persisters.StringWrapper", "item": "retired"}, "/interestReportsIsDone": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/hsaDistributions": {"$type": "gov.irs.factgraph.persisters.CollectionWrapper", "item": {"items": []}}, "/filers/#f6ef6de2-fdcc-4023-88a3-825258d284f6/canBeClaimed": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/form1099Gs/#5cd8b0b8-65ec-4126-891a-6298e407973f/hasSeenLastAvailableScreen": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/spouseIncomeFormsInScopedState": {"$type": "gov.irs.factgraph.persisters.EnumWrapper", "item": {"value": "onlySame", "enumOptionsPath": "/primaryFilerW2And1099IntStateOptions"}}, "/filers/#f6ef6de2-fdcc-4023-88a3-825258d284f6/isBlind": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/filers/#fe0376be-6d09-4f3a-af0a-c7f8926229c2/isBlind": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/filers/#f6ef6de2-fdcc-4023-88a3-825258d284f6/hasIpPin": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/email": {"$type": "gov.irs.factgraph.persisters.EmailAddressWrapper", "item": {"email": "j@test.test.com"}}, "/filers/#f6ef6de2-fdcc-4023-88a3-825258d284f6/writableMiddleInitial": {"$type": "gov.irs.factgraph.persisters.StringWrapper", "item": "R"}, "/formW2sIsDone": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/signReturnIdentity": {"$type": "gov.irs.factgraph.persisters.EnumWrapper", "item": {"value": "lastYearAgi", "enumOptionsPath": "/signReturnIdentityOptions"}}, "/filers/#fe0376be-6d09-4f3a-af0a-c7f8926229c2/lastName": {"$type": "gov.irs.factgraph.persisters.StringWrapper", "item": "Katstein"}, "/formW2s/#7973ff18-b6a1-469d-a14c-0f7d0f45c2d2/hasSeenLastAvailableScreen": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/someFilerHadNonW2HsaActivity": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/filedLastYear": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/filers/#f6ef6de2-fdcc-4023-88a3-825258d284f6/dateOfBirth": {"$type": "gov.irs.factgraph.persisters.DayWrapper", "item": {"date": "1990-01-29"}}, "/meta/migrationsApplied": {"$type": "gov.irs.factgraph.persisters.IntWrapper", "item": 2}, "/filingStatusChoice": {"$type": "gov.irs.factgraph.persisters.EnumWrapper", "item": {"value": "wantsMarriedFilingJointly", "enumOptionsPath": "/filingStatusInitialOptions"}}, "/filers/#fe0376be-6d09-4f3a-af0a-c7f8926229c2/dateOfBirth": {"$type": "gov.irs.factgraph.persisters.DayWrapper", "item": {"date": "1977-06-01"}}, "/address": {"$type": "gov.irs.factgraph.persisters.AddressWrapper", "item": {"streetAddress": "123 Bed Drive", "city": "LIncoln", "postalCode": "02301", "stateOrProvence": "MA", "country": ""}}, "/formW2s/#7973ff18-b6a1-469d-a14c-0f7d0f45c2d2/writableWages": {"$type": "gov.irs.factgraph.persisters.DollarWrapper", "item": "45000.00"}, "/filingStatus": {"$type": "gov.irs.factgraph.persisters.EnumWrapper", "item": {"value": "single", "enumOptionsPath": "/filingStatusOptions"}}, "/filers": {"$type": "gov.irs.factgraph.persisters.CollectionWrapper", "item": {"items": ["fe0376be-6d09-4f3a-af0a-c7f8926229c2", "f6ef6de2-fdcc-4023-88a3-825258d284f6"]}}, "/formW2s/#7973ff18-b6a1-469d-a14c-0f7d0f45c2d2/tin": {"$type": "gov.irs.factgraph.persisters.TinWrapper", "item": {"area": "111", "group": "00", "serial": "1414"}}, "/form1099GsIsDone": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/languagePreference": {"$type": "gov.irs.factgraph.persisters.EnumWrapper", "item": {"value": "spanish", "enumOptionsPath": "/languageOptions"}}, "/hasForeignTrustsTransactions": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/form1099Rs": {"$type": "gov.irs.factgraph.persisters.CollectionWrapper", "item": {"items": []}}, "/wantsCommsFormat": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/livedTogetherAllYearWithSpouse": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/formW2s/#7973ff18-b6a1-469d-a14c-0f7d0f45c2d2/nonstandardOrCorrectedChoice": {"$type": "gov.irs.factgraph.persisters.EnumWrapper", "item": {"value": "neither", "enumOptionsPath": "/w2NonstandardCorrectedOptions"}}, "/hadStudentLoanInterestPayments": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/primaryFilerW2And1099IntInScopedState": {"$type": "gov.irs.factgraph.persisters.EnumWrapper", "item": {"value": "onlySame", "enumOptionsPath": "/primaryFilerW2And1099IntStateOptions"}}, "/filers/#f6ef6de2-fdcc-4023-88a3-825258d284f6/tin": {"$type": "gov.irs.factgraph.persisters.TinWrapper", "item": {"area": "142", "group": "00", "serial": "1444"}}, "/paidEstimatedTaxesOrFromLastYear": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/bankAccount": {"$type": "gov.irs.factgraph.persisters.BankAccountWrapper", "item": {"accountType": "Checking", "routingNumber": "091000019", "accountNumber": "86063046"}}, "/estimatedTaxPaymentWritable": {"$type": "gov.irs.factgraph.persisters.DollarWrapper", "item": "600.00"}, "/vaHasMilitaryIncome": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/vaHasCommonwealthSaversContributions": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/vaHasUntaxedPurchases": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": false}, "/vaEverythingRight": {"$type": "gov.irs.factgraph.persisters.BooleanWrapper", "item": true}, "/form1099Gs/#5cd8b0b8-65ec-4126-891a-6298e407973f/writableStateTaxWithheld": {"$type": "gov.irs.factgraph.persisters.DollarWrapper", "item": "120.00"}}
 \ No newline at end of file
 diff --git a/src/test/resources/virginia-cases/AP_military_benefits_capped_by_1099r.json b/src/test/resources/virginia-cases/AP_military_benefits_capped_by_1099r.json
 new file mode 100644
@@ -31988,10 +32047,10 @@ index 00000000..ba57969b
 \ No newline at end of file
 diff --git a/src/test/resources/virginia-cases/meta.json b/src/test/resources/virginia-cases/meta.json
 new file mode 100644
-index 00000000..d84a00f9
+index 00000000..11087dbb
 --- /dev/null
 +++ b/src/test/resources/virginia-cases/meta.json
-@@ -0,0 +1,1389 @@
+@@ -0,0 +1,1464 @@
 +{
 + "A_below_threshold": {
 +  "status": "single",
@@ -32009,6 +32068,7 @@ index 00000000..d84a00f9
 +   }
 +  ],
 +  "unemployment": [],
++  "withheld1099": [],
 +  "retirement1099R": 0,
 +  "locality": null,
 +  "savers": 0,
@@ -32035,6 +32095,7 @@ index 00000000..d84a00f9
 +   }
 +  ],
 +  "unemployment": [],
++  "withheld1099": [],
 +  "retirement1099R": 0,
 +  "locality": null,
 +  "savers": 0,
@@ -32061,6 +32122,7 @@ index 00000000..d84a00f9
 +   }
 +  ],
 +  "unemployment": [],
++  "withheld1099": [],
 +  "retirement1099R": 0,
 +  "locality": null,
 +  "savers": 0,
@@ -32087,6 +32149,7 @@ index 00000000..d84a00f9
 +   }
 +  ],
 +  "unemployment": [],
++  "withheld1099": [],
 +  "retirement1099R": 0,
 +  "locality": null,
 +  "savers": 0,
@@ -32113,6 +32176,7 @@ index 00000000..d84a00f9
 +   }
 +  ],
 +  "unemployment": [],
++  "withheld1099": [],
 +  "retirement1099R": 0,
 +  "locality": null,
 +  "savers": 0,
@@ -32139,6 +32203,7 @@ index 00000000..d84a00f9
 +   }
 +  ],
 +  "unemployment": [],
++  "withheld1099": [],
 +  "retirement1099R": 0,
 +  "locality": null,
 +  "savers": 0,
@@ -32165,6 +32230,7 @@ index 00000000..d84a00f9
 +   }
 +  ],
 +  "unemployment": [],
++  "withheld1099": [],
 +  "retirement1099R": 0,
 +  "locality": null,
 +  "savers": 0,
@@ -32191,6 +32257,7 @@ index 00000000..d84a00f9
 +   }
 +  ],
 +  "unemployment": [],
++  "withheld1099": [],
 +  "retirement1099R": 0,
 +  "locality": null,
 +  "savers": 0,
@@ -32225,6 +32292,9 @@ index 00000000..d84a00f9
 +    "repaid": 0
 +   }
 +  ],
++  "withheld1099": [
++   0
++  ],
 +  "retirement1099R": 0,
 +  "locality": null,
 +  "savers": 0,
@@ -32251,6 +32321,7 @@ index 00000000..d84a00f9
 +   }
 +  ],
 +  "unemployment": [],
++  "withheld1099": [],
 +  "retirement1099R": 0,
 +  "locality": null,
 +  "savers": 0,
@@ -32277,6 +32348,7 @@ index 00000000..d84a00f9
 +   }
 +  ],
 +  "unemployment": [],
++  "withheld1099": [],
 +  "retirement1099R": 0,
 +  "locality": null,
 +  "savers": 0,
@@ -32303,6 +32375,7 @@ index 00000000..d84a00f9
 +   }
 +  ],
 +  "unemployment": [],
++  "withheld1099": [],
 +  "retirement1099R": 0,
 +  "locality": "halifax-county",
 +  "savers": 0,
@@ -32329,6 +32402,7 @@ index 00000000..d84a00f9
 +   }
 +  ],
 +  "unemployment": [],
++  "withheld1099": [],
 +  "retirement1099R": 0,
 +  "locality": "williamsburg-city",
 +  "savers": 0,
@@ -32355,6 +32429,7 @@ index 00000000..d84a00f9
 +   }
 +  ],
 +  "unemployment": [],
++  "withheld1099": [],
 +  "retirement1099R": 0,
 +  "locality": null,
 +  "savers": 0,
@@ -32381,6 +32456,7 @@ index 00000000..d84a00f9
 +   }
 +  ],
 +  "unemployment": [],
++  "withheld1099": [],
 +  "retirement1099R": 0,
 +  "locality": null,
 +  "savers": 0,
@@ -32407,6 +32483,7 @@ index 00000000..d84a00f9
 +   }
 +  ],
 +  "unemployment": [],
++  "withheld1099": [],
 +  "retirement1099R": 0,
 +  "locality": null,
 +  "savers": 0,
@@ -32433,6 +32510,7 @@ index 00000000..d84a00f9
 +   }
 +  ],
 +  "unemployment": [],
++  "withheld1099": [],
 +  "retirement1099R": 0,
 +  "locality": null,
 +  "savers": 0,
@@ -32459,6 +32537,7 @@ index 00000000..d84a00f9
 +   }
 +  ],
 +  "unemployment": [],
++  "withheld1099": [],
 +  "retirement1099R": 0,
 +  "locality": null,
 +  "savers": 0,
@@ -32485,6 +32564,7 @@ index 00000000..d84a00f9
 +   }
 +  ],
 +  "unemployment": [],
++  "withheld1099": [],
 +  "retirement1099R": 0,
 +  "locality": null,
 +  "savers": 0,
@@ -32520,6 +32600,10 @@ index 00000000..d84a00f9
 +    "repaid": 0
 +   }
 +  ],
++  "withheld1099": [
++   0,
++   0
++  ],
 +  "retirement1099R": 0,
 +  "locality": null,
 +  "savers": 0,
@@ -32546,6 +32630,7 @@ index 00000000..d84a00f9
 +   }
 +  ],
 +  "unemployment": [],
++  "withheld1099": [],
 +  "retirement1099R": 0,
 +  "locality": null,
 +  "savers": 0,
@@ -32572,6 +32657,7 @@ index 00000000..d84a00f9
 +   }
 +  ],
 +  "unemployment": [],
++  "withheld1099": [],
 +  "retirement1099R": 0,
 +  "locality": null,
 +  "savers": 0,
@@ -32598,6 +32684,7 @@ index 00000000..d84a00f9
 +   }
 +  ],
 +  "unemployment": [],
++  "withheld1099": [],
 +  "retirement1099R": 0,
 +  "locality": null,
 +  "savers": 0,
@@ -32624,6 +32711,7 @@ index 00000000..d84a00f9
 +   }
 +  ],
 +  "unemployment": [],
++  "withheld1099": [],
 +  "retirement1099R": 0,
 +  "locality": null,
 +  "savers": 0,
@@ -32650,6 +32738,7 @@ index 00000000..d84a00f9
 +   }
 +  ],
 +  "unemployment": [],
++  "withheld1099": [],
 +  "retirement1099R": 0,
 +  "locality": null,
 +  "savers": 0,
@@ -32676,6 +32765,7 @@ index 00000000..d84a00f9
 +   }
 +  ],
 +  "unemployment": [],
++  "withheld1099": [],
 +  "retirement1099R": 0,
 +  "locality": null,
 +  "savers": 0,
@@ -32702,6 +32792,7 @@ index 00000000..d84a00f9
 +   }
 +  ],
 +  "unemployment": [],
++  "withheld1099": [],
 +  "retirement1099R": 0,
 +  "locality": null,
 +  "savers": 0,
@@ -32728,6 +32819,7 @@ index 00000000..d84a00f9
 +   }
 +  ],
 +  "unemployment": [],
++  "withheld1099": [],
 +  "retirement1099R": 0,
 +  "locality": null,
 +  "savers": 0,
@@ -32762,6 +32854,9 @@ index 00000000..d84a00f9
 +    "repaid": 0
 +   }
 +  ],
++  "withheld1099": [
++   0
++  ],
 +  "retirement1099R": 0,
 +  "locality": null,
 +  "savers": 0,
@@ -32788,6 +32883,7 @@ index 00000000..d84a00f9
 +   }
 +  ],
 +  "unemployment": [],
++  "withheld1099": [],
 +  "retirement1099R": 0,
 +  "locality": null,
 +  "savers": 0,
@@ -32814,6 +32910,7 @@ index 00000000..d84a00f9
 +   }
 +  ],
 +  "unemployment": [],
++  "withheld1099": [],
 +  "retirement1099R": 0,
 +  "locality": null,
 +  "savers": 0,
@@ -32848,6 +32945,9 @@ index 00000000..d84a00f9
 +    "repaid": 0
 +   }
 +  ],
++  "withheld1099": [
++   0
++  ],
 +  "retirement1099R": 0,
 +  "locality": null,
 +  "savers": 0,
@@ -32874,6 +32974,7 @@ index 00000000..d84a00f9
 +   }
 +  ],
 +  "unemployment": [],
++  "withheld1099": [],
 +  "retirement1099R": 0,
 +  "locality": null,
 +  "savers": 0,
@@ -32900,6 +33001,7 @@ index 00000000..d84a00f9
 +   }
 +  ],
 +  "unemployment": [],
++  "withheld1099": [],
 +  "retirement1099R": 0,
 +  "locality": null,
 +  "savers": 0,
@@ -32926,6 +33028,7 @@ index 00000000..d84a00f9
 +   }
 +  ],
 +  "unemployment": [],
++  "withheld1099": [],
 +  "retirement1099R": 0,
 +  "locality": null,
 +  "savers": 4000.0,
@@ -32952,6 +33055,7 @@ index 00000000..d84a00f9
 +   }
 +  ],
 +  "unemployment": [],
++  "withheld1099": [],
 +  "retirement1099R": 0,
 +  "locality": null,
 +  "savers": 5000.0,
@@ -32978,6 +33082,7 @@ index 00000000..d84a00f9
 +   }
 +  ],
 +  "unemployment": [],
++  "withheld1099": [],
 +  "retirement1099R": 0,
 +  "locality": null,
 +  "savers": 0,
@@ -33004,6 +33109,7 @@ index 00000000..d84a00f9
 +   }
 +  ],
 +  "unemployment": [],
++  "withheld1099": [],
 +  "retirement1099R": 0,
 +  "locality": null,
 +  "savers": 0,
@@ -33037,6 +33143,9 @@ index 00000000..d84a00f9
 +    "amount": 30000.0,
 +    "repaid": 0
 +   }
++  ],
++  "withheld1099": [
++   0
 +  ],
 +  "retirement1099R": 0,
 +  "locality": null,
@@ -33072,6 +33181,9 @@ index 00000000..d84a00f9
 +    "repaid": 0
 +   }
 +  ],
++  "withheld1099": [
++   0
++  ],
 +  "retirement1099R": 0,
 +  "locality": null,
 +  "savers": 0,
@@ -33105,6 +33217,9 @@ index 00000000..d84a00f9
 +    "amount": 521.0,
 +    "repaid": 0
 +   }
++  ],
++  "withheld1099": [
++   0
 +  ],
 +  "retirement1099R": 0,
 +  "locality": null,
@@ -33140,6 +33255,9 @@ index 00000000..d84a00f9
 +    "repaid": 0
 +   }
 +  ],
++  "withheld1099": [
++   0
++  ],
 +  "retirement1099R": 0,
 +  "locality": null,
 +  "savers": 0,
@@ -33166,6 +33284,7 @@ index 00000000..d84a00f9
 +   }
 +  ],
 +  "unemployment": [],
++  "withheld1099": [],
 +  "retirement1099R": 0,
 +  "locality": null,
 +  "savers": 0,
@@ -33196,6 +33315,7 @@ index 00000000..d84a00f9
 +   }
 +  ],
 +  "unemployment": [],
++  "withheld1099": [],
 +  "retirement1099R": 0,
 +  "locality": null,
 +  "savers": 0,
@@ -33227,6 +33347,9 @@ index 00000000..d84a00f9
 +    "repaid": 0
 +   }
 +  ],
++  "withheld1099": [
++   120.0
++  ],
 +  "retirement1099R": 0,
 +  "locality": null,
 +  "savers": 0,
@@ -33257,6 +33380,10 @@ index 00000000..d84a00f9
 +   }
 +  ],
 +  "unemployment": [],
++  "withheld1099": [
++   100.0,
++   0
++  ],
 +  "retirement1099R": 4000,
 +  "locality": null,
 +  "savers": 0,
@@ -33283,6 +33410,7 @@ index 00000000..d84a00f9
 +   }
 +  ],
 +  "unemployment": [],
++  "withheld1099": [],
 +  "retirement1099R": 0,
 +  "locality": "richmond-city",
 +  "savers": 0,
@@ -33309,6 +33437,7 @@ index 00000000..d84a00f9
 +   }
 +  ],
 +  "unemployment": [],
++  "withheld1099": [],
 +  "retirement1099R": 0,
 +  "locality": "charlottesville-city",
 +  "savers": 3000.0,
@@ -33344,6 +33473,10 @@ index 00000000..d84a00f9
 +    "repaid": 0
 +   }
 +  ],
++  "withheld1099": [
++   0,
++   0
++  ],
 +  "retirement1099R": 0,
 +  "locality": null,
 +  "savers": 0,
@@ -33370,6 +33503,7 @@ index 00000000..d84a00f9
 +   }
 +  ],
 +  "unemployment": [],
++  "withheld1099": [],
 +  "retirement1099R": 0,
 +  "locality": null,
 +  "savers": 0,
@@ -33384,10 +33518,10 @@ index 00000000..d84a00f9
 \ No newline at end of file
 diff --git a/src/test/scala/gov/irs/directfile/VirginiaSpec.scala b/src/test/scala/gov/irs/directfile/VirginiaSpec.scala
 new file mode 100644
-index 00000000..ab9cea56
+index 00000000..0be13d65
 --- /dev/null
 +++ b/src/test/scala/gov/irs/directfile/VirginiaSpec.scala
-@@ -0,0 +1,204 @@
+@@ -0,0 +1,209 @@
 +package gov.irs.directfile
 +
 +import gov.irs.factgraph.persisters.InMemoryPersister
@@ -33554,7 +33688,7 @@ index 00000000..ab9cea56
 +    violations shouldBe empty
 +  }
 +
-+  it should "withhold exactly box 17 of the W-2s whose MeF state code is VA" in {
++  it should "withhold exactly box 17 of the W-2s whose MeF state code is VA, plus the state tax withheld on the 1099s" in {
 +    // The stricter form of /formW2s/*/vaStateIsVirginia, which tests for a state code being present: on a Virginia
 +    // resident return Direct File writes VA whenever box 15 is filled in, so the two agree.
 +    val violations = residents(demos ++ cases).flatMap { case (scenario, g) =>
@@ -33564,9 +33698,14 @@ index 00000000..ab9cea56
 +        val box17 = dollar(g, s"/formW2s/#$id/stateWithholding").getOrElse(Dollar(0))
 +        if (code.contains("VA")) sum + box17 else sum
 +      }
++      // Line 19a also takes the 1099s: box 14 of each 1099-R and box 11 of each 1099-G, whole dollars.
++      val on1099s = Seq("/form1099Rs", "/form1099Gs").foldLeft(Dollar(0)) { (sum, coll) =>
++        val ids = g.get(coll).value.map(_.asInstanceOf[Collection].items).getOrElse(Vector.empty)
++        ids.foldLeft(sum)((s, id) => s + dollar(g, s"$coll/#$id/stateTaxWithheld").map(_.round).getOrElse(Dollar(0)))
++      }
 +      dollar(g, "/vaWithholding")
-+        .filter(_ != expected)
-+        .map(got => s"${scenario.last}: Line 19a $got, box 17 of the VA W-2s $expected")
++        .filter(_ != expected + on1099s)
++        .map(got => s"${scenario.last}: Line 19a $got, box 17 of the VA W-2s $expected plus $on1099s on the 1099s")
 +    }
 +    violations shouldBe empty
 +  }
@@ -34457,10 +34596,10 @@ index 00000000..f4b2a5a8
 +}
 diff --git a/workbench/federal-inputs.json b/workbench/federal-inputs.json
 new file mode 100644
-index 00000000..db2f0c86
+index 00000000..d35325a9
 --- /dev/null
 +++ b/workbench/federal-inputs.json
-@@ -0,0 +1,187 @@
+@@ -0,0 +1,202 @@
 +{
 +  "$comment": [
 +    "The federal facts the Virginia module reads, as the workbench's sandbox stands them in.",
@@ -34487,8 +34626,9 @@ index 00000000..db2f0c86
 +    "  The sandbox has no per-form string, so it is stood in as a count: the first N W-2s carry a state",
 +    "  code and the rest have a blank box 15. Keep it listed before /formW2s/*/stateWithholding, whose",
 +    "  list sets the number of W-2s.",
-+    "- Two lists on one collection must have the same length: give /form1099Gs/*/amountPaidBackForBenefitsInTaxYear",
++    "- Two lists on one collection pair up by position: give /form1099Gs/*/amountPaidBackForBenefitsInTaxYear",
 +    "  one entry per 1099-G, 0 when nothing was repaid.",
++    "  A list left out of an example leaves that field unanswered on every form; it does not remove the forms.",
 +    "- /taxYear is an int: the season the site is built for (constants.xml). Values that change by year are written as a Switch on it, so an example for a later year sets it.",
 +    "- A count left out of an example means every item: each W-2 carries a state code unless the example says how many do."
 +  ],
@@ -34633,6 +34773,13 @@ index 00000000..db2f0c86
 +      "module": "form1099Rs"
 +    },
 +    {
++      "path": "/form1099Rs/*/stateTaxWithheld",
++      "type": "dollarList",
++      "label": "Virginia tax withheld, per 1099-R",
++      "source": "1099-R Box 14; one entry per 1099-R, left out when none carries any",
++      "module": "form1099Rs"
++    },
++    {
 +      "path": "/form1099Gs/*/amount",
 +      "type": "dollarList",
 +      "label": "Unemployment compensation, per 1099-G",
@@ -34644,6 +34791,13 @@ index 00000000..db2f0c86
 +      "type": "dollarList",
 +      "label": "Unemployment compensation repaid in the year, per 1099-G",
 +      "source": "Unemployment questions; one entry per 1099-G, 0 when nothing was repaid",
++      "module": "unemployment"
++    },
++    {
++      "path": "/form1099Gs/*/stateTaxWithheld",
++      "type": "dollarList",
++      "label": "Virginia tax withheld, per 1099-G",
++      "source": "1099-G Box 11; one entry per 1099-G, left out when none carries any",
 +      "module": "unemployment"
 +    }
 +  ]
@@ -35332,10 +35486,10 @@ index 00000000..039e59df
 +}
 diff --git a/workbench/lib/oracle.mjs b/workbench/lib/oracle.mjs
 new file mode 100644
-index 00000000..0c8441c3
+index 00000000..687c1274
 --- /dev/null
 +++ b/workbench/lib/oracle.mjs
-@@ -0,0 +1,128 @@
+@@ -0,0 +1,129 @@
 +// A second opinion at verify time. When scripts/lib/virginia-model.cjs exists (the independent model
 +// of the rules written from the Code of Virginia, `model(inputs) -> lines`), every worked example's
 +// inputs are run through it too, and lines where the engine and the model disagree are reported as
@@ -35387,6 +35541,7 @@ index 00000000..0c8441c3
 +    w2s: w2.map((withheld, i) => ({ withheld, state: i < coded ? 'VA' : null })),
 +    unemployment: list('/form1099Gs/*/amount').map((amount, i) => ({ amount, repaid: repaid[i] || 0 })),
 +    retirement1099R: list('/form1099Rs/*/taxableAmount').reduce((a, b) => a + b, 0),
++    withheld1099: [...list('/form1099Rs/*/stateTaxWithheld'), ...list('/form1099Gs/*/stateTaxWithheld')],
 +    spouse: (inputs['/filingStatus'] === 'marriedFilingJointly' && inputs['/vaSpouse/dateOfBirth'])
 +      ? { dob: inputs['/vaSpouse/dateOfBirth'], blind: inputs['/vaSpouse/isBlind'] === true || inputs['/vaSpouse/isBlind'] === 'true' }
 +      : null,
@@ -35649,10 +35804,10 @@ index 00000000..e76adc48
 +}
 diff --git a/workbench/lib/sandbox.js b/workbench/lib/sandbox.js
 new file mode 100644
-index 00000000..0cbe84f5
+index 00000000..b444b556
 --- /dev/null
 +++ b/workbench/lib/sandbox.js
-@@ -0,0 +1,248 @@
+@@ -0,0 +1,249 @@
 +// The Virginia sandbox: the Virginia fact modules (facts/virginia*.xml, a map of stem → text) loaded
 +// beside a writable stand-in for each federal fact they read (federal-inputs.json), so a worked
 +// example is a short list of answers rather than a whole federal return.
@@ -35814,7 +35969,8 @@ index 00000000..0cbe84f5
 +      // a state code unless the example says how many do. countFor keeps the oracle on the same rule.
 +      const list = type === 'count' ? Array.from({ length: countFor(inputs, input, schema.federal.inputs) }, () => true) : (v || [])
 +      const ids = list.map((_, i) => uuid(coll === '/formW2s' ? 4 : 3, i + 1))
-+      g[coll] = { $type: 'CollectionWrapper', item: { items: ids } }
++      // The longest list sizes the collection: a list an example leaves out must not empty the forms another list made.
++      if (!g[coll] || g[coll].item.items.length < ids.length) g[coll] = { $type: 'CollectionWrapper', item: { items: ids } }
 +      ids.forEach((id, i) => { g[`${coll}/#${id}/${field}`] = (type === 'count' ? wrap.boolean : wrap.dollar)(list[i]) })
 +      continue
 +    }

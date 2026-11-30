@@ -431,3 +431,24 @@ after; a married-filing-separately resident sees the notice and cannot reach the
 no request to googletagmanager.com).
 
 
+## fix(virginia): Line 19a counts the Virginia tax withheld on 1099s, not only on W-2s
+
+2024 Form 760 instructions, Line 19a: "W-2, 1099 and VK-1 form(s)". /vaWithholding summed
+box 17 of the Virginia W-2s and nothing else, though the federal return carries the state
+tax withheld on each 1099-R (/form1099Rs/*/stateTaxWithheld, box 14, exported to MeF) and
+each 1099-G for unemployment (/form1099Gs/*/stateTaxWithheld, box 11, exported to states).
+Two per-form facts, /form1099Rs/*/vaWithholding and /form1099Gs/*/vaWithholding ($0 when
+the form carries none; the 1099-G's rounded to the dollar), join the sum. Direct File
+knocks a return out when either form is from another state, so on a resident return the
+withholding is Virginia's. Schedule VK-1 stays out of scope. 180 facts; 19 federal facts
+read.
+
+Household AP (a 1099-R with $100 withheld) had its refund understated by $100; AO now
+carries $120 on its 1099-G. The independent model, the Workbench's stand-ins and oracle,
+and VirginiaSpec's withholding invariant each state the line with the 1099s. In the
+Workbench sandbox a list an example leaves out no longer empties the forms another list
+made. The what-is-known and summary screens say "W-2s and 1099s", in both languages.
+
+Checked: make check (19 stand-ins, 15 examples, the model agrees on every line).
+
+
