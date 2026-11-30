@@ -49,6 +49,7 @@ export function modelInputs (inputs) {
     w2s: w2.map((withheld, i) => ({ withheld, state: i < coded ? 'VA' : null })),
     unemployment: list('/form1099Gs/*/amount').map((amount, i) => ({ amount, repaid: repaid[i] || 0 })),
     retirement1099R: list('/form1099Rs/*/taxableAmount').reduce((a, b) => a + b, 0),
+    withheld1099: [...list('/form1099Rs/*/stateTaxWithheld'), ...list('/form1099Gs/*/stateTaxWithheld')],
     spouse: (inputs['/filingStatus'] === 'marriedFilingJointly' && inputs['/vaSpouse/dateOfBirth'])
       ? { dob: inputs['/vaSpouse/dateOfBirth'], blind: inputs['/vaSpouse/isBlind'] === true || inputs['/vaSpouse/isBlind'] === 'true' }
       : null,

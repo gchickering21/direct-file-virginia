@@ -24,8 +24,9 @@
     "  The sandbox has no per-form string, so it is stood in as a count: the first N W-2s carry a state",
     "  code and the rest have a blank box 15. Keep it listed before /formW2s/*/stateWithholding, whose",
     "  list sets the number of W-2s.",
-    "- Two lists on one collection must have the same length: give /form1099Gs/*/amountPaidBackForBenefitsInTaxYear",
+    "- Two lists on one collection pair up by position: give /form1099Gs/*/amountPaidBackForBenefitsInTaxYear",
     "  one entry per 1099-G, 0 when nothing was repaid.",
+    "  A list left out of an example leaves that field unanswered on every form; it does not remove the forms.",
     "- /taxYear is an int: the season the site is built for (constants.xml). Values that change by year are written as a Switch on it, so an example for a later year sets it.",
     "- A count left out of an example means every item: each W-2 carries a state code unless the example says how many do."
   ],
@@ -170,6 +171,13 @@
       "module": "form1099Rs"
     },
     {
+      "path": "/form1099Rs/*/stateTaxWithheld",
+      "type": "dollarList",
+      "label": "Virginia tax withheld, per 1099-R",
+      "source": "1099-R Box 14; one entry per 1099-R, left out when none carries any",
+      "module": "form1099Rs"
+    },
+    {
       "path": "/form1099Gs/*/amount",
       "type": "dollarList",
       "label": "Unemployment compensation, per 1099-G",
@@ -181,6 +189,13 @@
       "type": "dollarList",
       "label": "Unemployment compensation repaid in the year, per 1099-G",
       "source": "Unemployment questions; one entry per 1099-G, 0 when nothing was repaid",
+      "module": "unemployment"
+    },
+    {
+      "path": "/form1099Gs/*/stateTaxWithheld",
+      "type": "dollarList",
+      "label": "Virginia tax withheld, per 1099-G",
+      "source": "1099-G Box 11; one entry per 1099-G, left out when none carries any",
       "module": "unemployment"
     }
   ]

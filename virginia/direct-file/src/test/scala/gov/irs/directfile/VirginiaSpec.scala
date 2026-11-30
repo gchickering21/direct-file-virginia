@@ -164,7 +164,7 @@ class VirginiaSpec extends AnyFlatSpec with Matchers {
     violations shouldBe empty
   }
 
-  it should "withhold exactly box 17 of the W-2s whose MeF state code is VA" in {
+  it should "withhold exactly box 17 of the W-2s whose MeF state code is VA, plus the state tax withheld on the 1099s" in {
     // The stricter form of /formW2s/*/vaStateIsVirginia, which tests for a state code being present: on a Virginia
     // resident return Direct File writes VA whenever box 15 is filled in, so the two agree.
     val violations = residents(demos ++ cases).flatMap { case (scenario, g) =>
@@ -174,9 +174,14 @@ class VirginiaSpec extends AnyFlatSpec with Matchers {
         val box17 = dollar(g, s"/formW2s/#$id/stateWithholding").getOrElse(Dollar(0))
         if (code.contains("VA")) sum + box17 else sum
       }
+      // Line 19a also takes the 1099s: box 14 of each 1099-R and box 11 of each 1099-G, whole dollars.
+      val on1099s = Seq("/form1099Rs", "/form1099Gs").foldLeft(Dollar(0)) { (sum, coll) =>
+        val ids = g.get(coll).value.map(_.asInstanceOf[Collection].items).getOrElse(Vector.empty)
+        ids.foldLeft(sum)((s, id) => s + dollar(g, s"$coll/#$id/stateTaxWithheld").map(_.round).getOrElse(Dollar(0)))
+      }
       dollar(g, "/vaWithholding")
-        .filter(_ != expected)
-        .map(got => s"${scenario.last}: Line 19a $got, box 17 of the VA W-2s $expected")
+        .filter(_ != expected + on1099s)
+        .map(got => s"${scenario.last}: Line 19a $got, box 17 of the VA W-2s $expected plus $on1099s on the 1099s")
     }
     violations shouldBe empty
   }

@@ -16642,7 +16642,7 @@
     code. It is not an IRS or Virginia Tax service and files nothing.
   fg-detail-32e52d:
     summary: What this prototype covers, and what it leaves out
-    p-4b03c9: 'What this prototype covers: the standard deduction, exemptions, the
+    p-f8ba4d: 'What this prototype covers: the standard deduction, exemptions, the
       age deduction, the filing threshold, the rate schedule, withholding, four Schedule
       ADJ items (unemployment benefits, military basic pay, military benefits and
       Commonwealth Savers contributions), the Credit for Low-Income Individuals and
@@ -16650,8 +16650,8 @@
       tax (Va. Code §§ 58.1-320, 58.1-321, 58.1-322.02, 58.1-322.03, 58.1-339.8).
       What it leaves out: itemized deductions, the other additions and subtractions,
       the other credits, part-year and nonresident returns, married filing separately,
-      the spouse tax adjustment, Virginia tax withheld on anything but a W-2, and
-      a spouse''s own military pay or Commonwealth Savers contributions.'
+      the spouse tax adjustment, and a spouse''s own military pay or Commonwealth
+      Savers contributions.'
   fg-detail-019666:
     summary: Started on another device?
     p-e48b80: Choose the answers file you downloaded from the review screen. It replaces
@@ -16691,7 +16691,7 @@
       th-c5c3ae: Wages, all W-2s <span class="va-line">box 1</span>
       td-1a2421: <fg-show path="/wages"/>
     tr-1:
-      th-7f7b1c: Virginia tax withheld, all W-2s <span class="va-line">box 17, Line
+      th-572e8f: Virginia tax withheld, all W-2s and 1099s <span class="va-line">Line
         19a</span>
       td-7490ed: <fg-show path="/vaWithholding"/>
   table-2:
@@ -17285,8 +17285,8 @@
       td-e0e532: <span class="va-op va-op--minus"><span class="usa-sr-only">minus
         </span></span><fg-show path="/vaLowIncomeCredit"/>
     tr-2:
-      th-0d35a3: Withheld from your pay and already paid to Virginia <span class="va-line">Lines
-        19a to 22, your W-2 and Virginia Tax's records</span>
+      th-f8ae72: Withheld and already paid to Virginia <span class="va-line">Lines
+        19a to 22, your W-2s and 1099s and Virginia Tax's records</span>
       td-8d9b8f: <span class="va-op va-op--minus"><span class="usa-sr-only">minus
         </span></span><fg-show path="/vaPaymentsMade"/>
     tr-3:
@@ -17368,7 +17368,7 @@
       th-c1e615: Line 16, Virginia income tax (§ 58.1-320)
       td-436298: <strong><fg-show path="/vaTax"/></strong>
     tr-10:
-      th-0e3156: Line 19a, Virginia tax withheld (W-2 box 17)
+      th-ffe327: Line 19a, Virginia tax withheld (W-2 box 17, and any 1099)
       td-7490ed: <fg-show path="/vaWithholding"/>
     tr-11:
       th-ae6105: Lines 20 to 22, payments Virginia Tax has on record

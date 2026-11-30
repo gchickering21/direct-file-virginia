@@ -23,6 +23,7 @@
 //   w2s           [{ withheld, state }]: box 17 and the box 15 state code ('VA', another code, or null)
 //   unemployment  [{ amount, repaid }]: each 1099-G's box 1 and what was repaid in the same year
 //   retirement1099R  sum of box 2a over the household's 1099-Rs
+//   withheld1099  [dollars]: state tax withheld on each 1099-R (box 14) and 1099-G (box 11)
 //   basicPay      null when not on extended active duty, else military basic pay received
 //   retirement    military retirement and survivor benefits received (0 when none)
 //   savers        Commonwealth Savers contributions
@@ -96,8 +97,10 @@ function model (m) {
   const credit = claims ? best : 0; const adj = unemployment + benefits + (claims ? 0 : basicAllowed);
   const subtractions = ageDed + m.ss + adj;
 
-  // Line 19a: box 17 of the W-2s whose box 15 is Virginia
-  const withheld = (m.w2s || []).reduce((s, w) => s + (w.state === 'VA' ? (w.withheld || 0) : 0), 0);
+  // Line 19a, "W-2, 1099 and VK-1 form(s)": box 17 of the W-2s whose box 15 is Virginia, and the state
+  // tax withheld on each 1099 (1099-R box 14, 1099-G box 11), each a whole-dollar entry
+  const withheld = (m.w2s || []).reduce((s, w) => s + (w.state === 'VA' ? (w.withheld || 0) : 0), 0) +
+    (m.withheld1099 || []).reduce((s, x) => s + Math.round(x || 0), 0);
   const payments = withheld + (m.estimated || 0) + (m.prior || 0) + (m.extension || 0) + credit;
   const owe = Math.max(0, tax - payments); const overpayment = Math.max(0, payments - tax);
   const useTax = m.untaxed ? Math.round(m.untaxed * useTaxRate(m.locality)) : 0;

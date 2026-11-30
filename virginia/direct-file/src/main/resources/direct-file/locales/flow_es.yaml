@@ -14884,14 +14884,13 @@
     Tax y no presenta nada.
   fg-detail-32e52d:
     summary: Lo que cubre este prototipo y lo que deja fuera
-    p-4b03c9: 'Lo que cubre este prototipo: la deducción estándar, las exenciones, la deducción por edad, el umbral de presentación,
+    p-f8ba4d: 'Lo que cubre este prototipo: la deducción estándar, las exenciones, la deducción por edad, el umbral de presentación,
       la tabla de tasas, la retención, cuatro partidas del Anexo ADJ (beneficios por desempleo, sueldo básico militar, beneficios
       militares y aportes a Commonwealth Savers), el Crédito para Personas de Bajos Ingresos y los dos Créditos por Ingreso
       del Trabajo de Virginia, el código de localidad y el impuesto sobre el uso (Código de Virginia §§ 58.1-320, 58.1-321,
       58.1-322.02, 58.1-322.03, 58.1-339.8). Lo que deja fuera: deducciones detalladas, las demás adiciones y sustracciones,
       los demás créditos, declaraciones de residente parcial y de no residente, casados que presentan por separado, el ajuste
-      tributario del cónyuge, el impuesto de Virginia retenido en cualquier cosa que no sea un W-2, y el sueldo militar o
-      los aportes a Commonwealth Savers propios de un cónyuge.'
+      tributario del cónyuge, y el sueldo militar o los aportes a Commonwealth Savers propios de un cónyuge.'
   fg-detail-019666:
     summary: ¿Empezó en otro dispositivo?
     p-e48b80: Elija el archivo de respuestas que descargó desde la pantalla de revisión. Reemplaza todo lo ingresado aquí
@@ -14948,8 +14947,8 @@
       th-6b845b: Crédito para trabajadores y familias de bajos ingresos <span class="va-line">Línea 23, § 58.1-339.8</span>
       td-e0e532: <span class="va-op va-op--minus"><span class="usa-sr-only">menos </span></span><fg-show path="/vaLowIncomeCredit"/>
     tr-2:
-      th-0d35a3: Retenido de su salario y ya pagado a Virginia <span class="va-line">Líneas 19a a 22, su W-2 y los registros
-        de Virginia Tax</span>
+      th-f8ae72: Retenido y ya pagado a Virginia <span class="va-line">Líneas 19a a 22, sus W-2 y 1099 y los registros de
+        Virginia Tax</span>
       td-8d9b8f: <span class="va-op va-op--minus"><span class="usa-sr-only">menos </span></span><fg-show path="/vaPaymentsMade"/>
     tr-3:
       th-dec47d: Impuesto sobre el uso de compras sin impuesto <span class="va-line">Línea 33, la tasa donde usted vive</span>
@@ -15027,7 +15026,7 @@
       th-c1e615: Línea 16, impuesto sobre la renta de Virginia (§ 58.1-320)
       td-436298: <strong><fg-show path="/vaTax"/></strong>
     tr-10:
-      th-0e3156: Línea 19a, impuesto de Virginia retenido (casilla 17 del W-2)
+      th-ffe327: Línea 19a, impuesto de Virginia retenido (casilla 17 del W-2, y cualquier 1099)
       td-7490ed: <fg-show path="/vaWithholding"/>
     tr-11:
       th-ae6105: Líneas 20 a 22, pagos que Virginia Tax tiene registrados
@@ -15153,7 +15152,7 @@
       th-c5c3ae: Salarios, todos los W-2 <span class="va-line">casilla 1</span>
       td-1a2421: <fg-show path="/wages"/>
     tr-1:
-      th-7f7b1c: Impuesto de Virginia retenido, todos los W-2 <span class="va-line">casilla 17, Línea 19a</span>
+      th-572e8f: Impuesto de Virginia retenido, todos los W-2 y 1099 <span class="va-line">Línea 19a</span>
       td-7490ed: <fg-show path="/vaWithholding"/>
   table-2:
     caption-2b8de5: <span class="va-source__title">Su declaración federal</span> <span class="va-source__sub">Las respuestas

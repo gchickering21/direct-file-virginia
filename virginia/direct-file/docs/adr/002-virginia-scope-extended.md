@@ -133,7 +133,7 @@ other Virginia file is new. Nothing in the engine or the libraries (`fact-graph/
 From cheap to dear, each one a Makefile target at the repository root:
 
 1. **Fast checks, no JVM** (`make check`): the Virginia XML modules against the IRS schemas;
-   the export rule (`check-virginia-exports.py`, 17 federal facts read, and the workbench's
+   the export rule (`check-virginia-exports.py`, 19 federal facts read, and the workbench's
    stand-ins kept in step); the constants module and the locality listing
    (`check-virginia-constants.py`); the Spanish keys (`merge-virginia-es.py --check`); the
    counts and demo results in the prose (`virginia-stats.py --check`); the fact paths the docs
@@ -156,7 +156,7 @@ From cheap to dear, each one a Makefile target at the repository root:
 
 - The Virginia screens ask four questions; everything else on the return is federal, from
   a document, from Virginia's records, or arithmetic.
-- The Virginia modules other than the localities are 169 facts and `virginiaLocalities.xml` 9. Half of the first are
+- The Virginia modules other than the localities are 171 facts and `virginiaLocalities.xml` 9. Half of the first are
   the both-ways computation; a state that accepted a cycle-free engine could not avoid it.
 - Two readings of the law are flagged for Virginia Tax rather than settled here: the
   joint-return phase-out of the age deduction (decision 5) and the subdivision for the

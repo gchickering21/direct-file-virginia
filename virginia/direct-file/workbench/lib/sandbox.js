@@ -159,7 +159,8 @@ export function exampleGraphJson (example, baseline, schema) {
       // a state code unless the example says how many do. countFor keeps the oracle on the same rule.
       const list = type === 'count' ? Array.from({ length: countFor(inputs, input, schema.federal.inputs) }, () => true) : (v || [])
       const ids = list.map((_, i) => uuid(coll === '/formW2s' ? 4 : 3, i + 1))
-      g[coll] = { $type: 'CollectionWrapper', item: { items: ids } }
+      // The longest list sizes the collection: a list an example leaves out must not empty the forms another list made.
+      if (!g[coll] || g[coll].item.items.length < ids.length) g[coll] = { $type: 'CollectionWrapper', item: { items: ids } }
       ids.forEach((id, i) => { g[`${coll}/#${id}/${field}`] = (type === 'count' ? wrap.boolean : wrap.dollar)(list[i]) })
       continue
     }

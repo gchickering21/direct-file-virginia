@@ -56,18 +56,70 @@
       </Derived>
     </Fact>
 
+    <Fact path="/form1099Rs/*/vaWithholding">
+      <Name>This 1099-R's Virginia income tax withheld</Name>
+      <Description>Box 14 (/form1099Rs/*/stateTaxWithheld, exported to MeF in each 1099-R, rounded
+        there) when the 1099-R carries one; otherwise $0. Direct File knocks a return out when a
+        1099-R's box 15 names another state, so on a Virginia resident return box 14 is Virginia's.
+        2024 Form 760 instructions, Line 19a: "W-2, 1099 and VK-1 form(s)".</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When><IsComplete><Dependency module="form1099Rs" path="../stateTaxWithheld" /></IsComplete></When>
+            <Then><Dependency module="form1099Rs" path="../stateTaxWithheld" /></Then>
+          </Case>
+          <Case>
+            <When><True /></When>
+            <Then><Dollar>0</Dollar></Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/form1099Gs/*/vaWithholding">
+      <Name>This 1099-G's Virginia income tax withheld</Name>
+      <Description>Box 11 of a 1099-G for unemployment compensation (/form1099Gs/*/stateTaxWithheld,
+        exported to states), rounded to the dollar as the instructions require of every entry;
+        $0 when the form carries none. Direct File knocks a return out when unemployment was paid
+        by another state, so on a Virginia resident return the withholding is Virginia's. 2024
+        Form 760 instructions, Line 19a.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When><IsComplete><Dependency module="unemployment" path="../stateTaxWithheld" /></IsComplete></When>
+            <Then><Round><Dependency module="unemployment" path="../stateTaxWithheld" /></Round></Then>
+          </Case>
+          <Case>
+            <When><True /></When>
+            <Then><Dollar>0</Dollar></Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
     <Fact path="/vaWithholding">
       <Name>Form 760 Line 19a, Virginia income tax withheld</Name>
-      <Description>The sum of box 17 across the W-2s on the federal return whose box 15 names
-        Virginia. The employer files the same W-2 with Virginia. Line 19b (the spouse's share on a
-        joint return) is folded in here: which filer a W-2 belongs to (/formW2s/*/filer,
-        /formW2s/*/belongsToPrimaryFiler) is not exported to states, so the split cannot be made
-        from the export; a state would match each W-2's employee TIN (/formW2s/*/usedTin, exported)
-        against the filers' TINs instead. Line 19 (19a + 19b) is unchanged by the split.</Description>
+      <Description>2024 Form 760 instructions, Line 19a, "W-2, 1099 and VK-1 form(s)": the sum of
+        box 17 across the W-2s on the federal return whose box 15 names Virginia, plus the state
+        tax withheld on its 1099-Rs (box 14) and its 1099-Gs for unemployment (box 11). The payer
+        files the same form with Virginia. Schedule VK-1 (a pass-through entity's withholding) is
+        out of scope. Line 19b (the spouse's share on a joint return) is folded in here: which
+        filer a form belongs to (/formW2s/*/filer, /formW2s/*/belongsToPrimaryFiler) is not
+        exported to states, so the split cannot be made from the export; a state would match each
+        W-2's employee TIN (/formW2s/*/usedTin, exported) against the filers' TINs instead. Line 19
+        (19a + 19b) is unchanged by the split.</Description>
       <Derived>
-        <CollectionSum>
-          <Dependency path="/formW2s/*/vaWithholding" />
-        </CollectionSum>
+        <Add>
+          <CollectionSum>
+            <Dependency path="/formW2s/*/vaWithholding" />
+          </CollectionSum>
+          <CollectionSum>
+            <Dependency path="/form1099Rs/*/vaWithholding" />
+          </CollectionSum>
+          <CollectionSum>
+            <Dependency path="/form1099Gs/*/vaWithholding" />
+          </CollectionSum>
+        </Add>
       </Derived>
     </Fact>
 

@@ -32,7 +32,7 @@
         <p class="va-fineprint"><strong>Demonstration only.</strong> This is a class project showing how a state return could be computed from the federal return on the IRS's published code. It is not an IRS or Virginia Tax service and files nothing.</p>
         <fg-detail heading-tag="h3" class="va-scope">
           <summary>What this prototype covers, and what it leaves out</summary>
-          <p>What this prototype covers: the standard deduction, exemptions, the age deduction, the filing threshold, the rate schedule, withholding, four Schedule ADJ items (unemployment benefits, military basic pay, military benefits and Commonwealth Savers contributions), the Credit for Low-Income Individuals and both Virginia Earned Income Credits, the locality code and the consumer's use tax (Va. Code §§ 58.1-320, 58.1-321, 58.1-322.02, 58.1-322.03, 58.1-339.8). What it leaves out: itemized deductions, the other additions and subtractions, the other credits, part-year and nonresident returns, married filing separately, the spouse tax adjustment, Virginia tax withheld on anything but a W-2, and a spouse's own military pay or Commonwealth Savers contributions.</p>
+          <p>What this prototype covers: the standard deduction, exemptions, the age deduction, the filing threshold, the rate schedule, withholding, four Schedule ADJ items (unemployment benefits, military basic pay, military benefits and Commonwealth Savers contributions), the Credit for Low-Income Individuals and both Virginia Earned Income Credits, the locality code and the consumer's use tax (Va. Code §§ 58.1-320, 58.1-321, 58.1-322.02, 58.1-322.03, 58.1-339.8). What it leaves out: itemized deductions, the other additions and subtractions, the other credits, part-year and nonresident returns, married filing separately, the spouse tax adjustment, and a spouse's own military pay or Commonwealth Savers contributions.</p>
         </fg-detail>
         <fg-detail heading-tag="h3" class="va-resume">
           <summary>Started on another device?</summary>
@@ -64,7 +64,7 @@
         <table class="va-source va-source--employer">
           <caption><span class="va-source__title">Your employer</span> <span class="va-source__sub">From the W-2s they filed with Virginia and the IRS</span></caption>
           <tr><th scope="row">Wages, all W-2s <span class="va-line">box 1</span></th><td><fg-show path="/wages"/></td></tr>
-          <tr><th scope="row">Virginia tax withheld, all W-2s <span class="va-line">box 17, Line 19a</span></th><td><fg-show path="/vaWithholding"/></td></tr>
+          <tr><th scope="row">Virginia tax withheld, all W-2s and 1099s <span class="va-line">Line 19a</span></th><td><fg-show path="/vaWithholding"/></td></tr>
         </table>
         <table class="va-source va-source--federal">
           <caption><span class="va-source__title">Your federal return</span> <span class="va-source__sub">The answers you gave in the federal sections</span></caption>
@@ -508,7 +508,7 @@
           <caption>How Virginia got there</caption>
           <tr><th scope="row">Virginia income tax <span class="va-line">Line 16, § 58.1-320</span></th><td><fg-show path="/vaTax"/></td></tr>
           <tr><th scope="row">Credit for low-income workers and families <span class="va-line">Line 23, § 58.1-339.8</span></th><td><span class="va-op va-op--minus"><span class="usa-sr-only">minus </span></span><fg-show path="/vaLowIncomeCredit"/></td></tr>
-          <tr><th scope="row">Withheld from your pay and already paid to Virginia <span class="va-line">Lines 19a to 22, your W-2 and Virginia Tax's records</span></th><td><span class="va-op va-op--minus"><span class="usa-sr-only">minus </span></span><fg-show path="/vaPaymentsMade"/></td></tr>
+          <tr><th scope="row">Withheld and already paid to Virginia <span class="va-line">Lines 19a to 22, your W-2s and 1099s and Virginia Tax's records</span></th><td><span class="va-op va-op--minus"><span class="usa-sr-only">minus </span></span><fg-show path="/vaPaymentsMade"/></td></tr>
           <tr><th scope="row">Use tax on untaxed purchases <span class="va-line">Line 33, the rate where you live</span></th><td><span class="va-op va-op--plus"><span class="usa-sr-only">plus </span></span><fg-show path="/vaUseTax"/></td></tr>
         </table>
         <p class="va-math__total" condition="/vaOwesVirginia" operator="isTrue"><span class="va-math__label">Amount you owe <span class="va-line">Line 35</span></span> <strong><fg-show path="/vaAmountYouOwe"/></strong></p>
@@ -540,7 +540,7 @@
           <tr><th scope="row">Line 13, Commonwealth Savers deduction (§ 58.1-322.03(7))</th><td><fg-show path="/vaCommonwealthSaversDeduction"/></td></tr>
           <tr><th scope="row">Line 15, Virginia taxable income</th><td><fg-show path="/vaTaxableIncome"/></td></tr>
           <tr><th scope="row">Line 16, Virginia income tax (§ 58.1-320)</th><td><strong><fg-show path="/vaTax"/></strong></td></tr>
-          <tr><th scope="row">Line 19a, Virginia tax withheld (W-2 box 17)</th><td><fg-show path="/vaWithholding"/></td></tr>
+          <tr><th scope="row">Line 19a, Virginia tax withheld (W-2 box 17, and any 1099)</th><td><fg-show path="/vaWithholding"/></td></tr>
           <tr><th scope="row">Lines 20 to 22, payments Virginia Tax has on record</th><td><fg-show path="/vaEstimatedPayments"/> + <fg-show path="/vaPriorYearOverpaymentApplied"/> + <fg-show path="/vaExtensionPayments"/></td></tr>
           <tr><th scope="row">Line 23, Credit for Low-Income Individuals or Virginia Earned Income Credit (§ 58.1-339.8)</th><td><fg-show path="/vaLowIncomeCredit"/></td></tr>
           <tr><th scope="row">Line 27, tax you owe before use tax</th><td><fg-show path="/vaTaxYouOwe"/></td></tr>

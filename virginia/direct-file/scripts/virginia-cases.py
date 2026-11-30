@@ -26,7 +26,7 @@ def dollar(v): return {"$type": "gov.irs.factgraph.persisters.DollarWrapper", "i
 def day(v): return {"$type": "gov.irs.factgraph.persisters.DayWrapper", "item": {"date": v}}
 def w2_ids(f): return f["/formW2s"]["item"]["items"]
 def mod(d, *, state="va", wages=None, dob=None, blind=None, claimable=None, locality=None, untaxed=None, estimated=None,
-        basic_pay=None, retirement=None, savers=None, spouse_dob=None, spouse_blind=None, extra_w2=None):
+        basic_pay=None, retirement=None, savers=None, spouse_dob=None, spouse_blind=None, extra_w2=None, g_withheld=None):
     f = facts(d); pid, others = filer_ids(f)
     f["/filerResidenceAndIncomeState"]["item"]["value"] = state
     # Box 15 of every W-2 names the residence state unless a case says otherwise: a few IRS fixtures
@@ -63,6 +63,8 @@ def mod(d, *, state="va", wages=None, dob=None, blind=None, claimable=None, loca
         f[f"/formW2s/#{new}/writableStateWithholding"] = dollar(extra_w2["withheld"])
         if extra_w2.get("state"): f[f"/formW2s/#{new}/writableState"] = enum(extra_w2["state"], "/incomeFormStateOptions")
         else: f.pop(f"/formW2s/#{new}/writableState", None)
+    if g_withheld is not None:  # Virginia tax withheld from unemployment, box 11 of the household's one 1099-G
+        (g,) = f["/form1099Gs"]["item"]["items"]; f[f"/form1099Gs/#{g}/writableStateTaxWithheld"] = dollar(g_withheld)
     if dob: f[f"/filers/#{pid}/dateOfBirth"]["item"]["date"] = dob
     if blind is not None: f[f"/filers/#{pid}/isBlind"]["item"] = blind
     if claimable is not None: f[f"/filers/#{pid}/canBeClaimed"]["item"] = claimable
@@ -122,7 +124,7 @@ cases = {
     "AM_blind_and_65": mod(load(S33), dob="1955-05-05", blind=True),
     # the federal forms Virginia reads
     "AN_w2_without_virginia_in_box_15": mod(load(S33), extra_w2=dict(wages=5000, withheld=100, state=None)),
-    "AO_unemployment_1099g": mod(load("single_45k.json")),
+    "AO_unemployment_1099g": mod(load("single_45k.json"), g_withheld=120),
     "AP_military_benefits_capped_by_1099r": mod(load("1099_r_optional_state_local_tax_group.json"), retirement=40000),
 }
 # the four demo households, from the manifest (website-static/data/virginia-demos.json)
@@ -147,6 +149,8 @@ for name, d in cases.items():
         # box 17, and box 15 as the state receives it in the MeF W-2: the residence state's code when box 15 is filled in
         w2s=[dict(withheld=money(f, f"/formW2s/#{w}/writableStateWithholding"), state=state.upper() if f"/formW2s/#{w}/writableState" in f else None) for w in w2_ids(f)],
         unemployment=[dict(amount=money(f, f"/form1099Gs/#{g}/amount"), repaid=money(f, f"/form1099Gs/#{g}/writableAmountPaidBackForBenefitsInTaxYear")) for g in f.get("/form1099Gs", {"item": {"items": []}})["item"]["items"]],
+        withheld1099=[money(f, f"/form1099Rs/#{r}/writableStateTaxWithheld") for r in f.get("/form1099Rs", {"item": {"items": []}})["item"]["items"]]
+                     + [money(f, f"/form1099Gs/#{g}/writableStateTaxWithheld") for g in f.get("/form1099Gs", {"item": {"items": []}})["item"]["items"]],
         retirement1099R=sum(round(money(f, f"/form1099Rs/#{r}/writableTaxableAmount")) for r in f.get("/form1099Rs", {"item": {"items": []}})["item"]["items"]),
         locality=(f.get("/vaLocality") or {}).get("item", {}).get("value"),
         savers=money(f, "/vaCommonwealthSaversContributions") if f.get("/vaHasCommonwealthSaversContributions", {}).get("item") else 0,
