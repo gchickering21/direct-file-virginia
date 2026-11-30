@@ -2,7 +2,10 @@
 <?xml-model href="./FlowConfig.rng"?>
 <!-- Hand-written, unlike the federal modules beside it, which are transpiler output. Named
      {category}-{subcategory}.xml like them, under the 'your-taxes' category, so the port's FlowSpec
-     conventions hold: routes start /your-taxes/virginia/. Every screen is gated on /vaIsResident.
+     conventions hold: routes start /your-taxes/virginia/. The first screen is gated on /vaIsResident;
+     every other screen on /vaReturnIsOffered (a resident who is not married filing separately) or on
+     an answer given behind it. The three correct-* screens start with the class 'hidden': the runtime
+     clears the answers inside a block it has to hide itself, and those answers are federal facts.
      The order is the design: what is already known, grouped by where it came from; then the four
      things only the filer can answer; then the return. Figures come from the facts/virginia*.xml modules and
      facts/virginiaLocalities.xml; see docs/adr/001-virginia-state-return.md.
@@ -17,6 +20,7 @@
     <section>
       <div class="df-screen" condition="/vaIsResident" operator="isTrue">
         <p class="va-eyebrow">Welcome, <fg-show path="/primaryFiler/firstName"/></p>
+        <p class="va-cap-note va-out-of-scope" condition="/vaIsFilingStatus3" operator="isTrue"><strong>This prototype does not compute a Virginia return for a married person filing separately.</strong> On that return the age deduction and the Credit for Low-Income Individuals depend on your spouse's income, which a separate federal return does not carry. Nothing below applies to you; use the menu to go on to your federal review.</p>
         <h2>Your federal answers are in. Virginia takes it from here.</h2>
         <p>You lived in Virginia all of <fg-show path="/taxYear"/>, so you also file Form 760 with Virginia Tax. Most of it is already filled in: Form 760 starts from your federal return, your employer already sent Virginia your W-2, and Virginia Tax already holds what you have paid.</p>
         <table class="va-handoff">
@@ -24,11 +28,11 @@
           <tr><td><strong>Your answers are complete.</strong> You review and sign your federal return after this section.</td><td><strong>About five minutes left.</strong> Four questions only you can answer, then your return.</td></tr>
           <tr><td>Gives Virginia your adjusted gross income, filing status, date of birth and W-2s.</td><td>Adds what Virginia Tax already has on record: payments you made to Virginia.</td></tr>
         </table>
-        <p class="va-lead"><a href="../virginia-known/" class="usa-button">Start my Virginia return</a></p>
+        <p class="va-lead" condition="/vaReturnIsOffered" operator="isTrue"><a href="../virginia-known/" class="usa-button">Start my Virginia return</a></p>
         <p class="va-fineprint"><strong>Demonstration only.</strong> This is a class project showing how a state return could be computed from the federal return on the IRS's published code. It is not an IRS or Virginia Tax service and files nothing.</p>
         <fg-detail heading-tag="h3" class="va-scope">
           <summary>What this prototype covers, and what it leaves out</summary>
-          <p>What this prototype covers: the standard deduction, exemptions, the age deduction, the filing threshold, the rate schedule, withholding, four Schedule ADJ items (unemployment benefits, military basic pay, military benefits and Commonwealth Savers contributions), the Credit for Low-Income Individuals and both Virginia Earned Income Credits, the locality code and the consumer's use tax (Va. Code §§ 58.1-320, 58.1-321, 58.1-322.02, 58.1-322.03, 58.1-339.8). What it leaves out: itemized deductions, the other additions and subtractions, the other credits, part-year and nonresident returns, and a spouse's share of anything.</p>
+          <p>What this prototype covers: the standard deduction, exemptions, the age deduction, the filing threshold, the rate schedule, withholding, four Schedule ADJ items (unemployment benefits, military basic pay, military benefits and Commonwealth Savers contributions), the Credit for Low-Income Individuals and both Virginia Earned Income Credits, the locality code and the consumer's use tax (Va. Code §§ 58.1-320, 58.1-321, 58.1-322.02, 58.1-322.03, 58.1-339.8). What it leaves out: itemized deductions, the other additions and subtractions, the other credits, part-year and nonresident returns, married filing separately, the spouse tax adjustment, Virginia tax withheld on anything but a W-2, and a spouse's own military pay or Commonwealth Savers contributions.</p>
         </fg-detail>
         <fg-detail heading-tag="h3" class="va-resume">
           <summary>Started on another device?</summary>
@@ -40,7 +44,7 @@
   </page>
   <page title="What Virginia already has" route="/your-taxes/virginia/virginia-known">
     <section>
-      <div class="df-screen" condition="/vaIsResident" operator="isTrue">
+      <div class="df-screen" condition="/vaReturnIsOffered" operator="isTrue">
         <h2>Here is what Virginia already has</h2>
         <p>You do not need to enter any of this. It is grouped by who told Virginia. Check it on this screen; the next one asks whether it is all right, and a correction reaches both your returns.</p>
         <table class="va-source va-source--virginia">
@@ -77,7 +81,7 @@
   </page>
   <page title="Is everything right?" route="/your-taxes/virginia/virginia-check">
     <section>
-      <div class="df-screen" condition="/vaIsResident" operator="isTrue">
+      <div class="df-screen" condition="/vaReturnIsOffered" operator="isTrue">
         <h2>Is everything on the last screen right?</h2>
         <p>If something is wrong, say so here and you will be taken to correct it. Your Virginia return and your federal return share the same facts, so a correction made here reaches both, and you will not be asked about it again.</p>
         <fg-set path="/vaEverythingRight">
@@ -108,7 +112,7 @@
   </page>
   <page title="Correct your date of birth" route="/your-taxes/virginia/virginia-correct-dob">
     <section>
-      <div class="df-screen" condition="/vaCorrectionTargetIsDateOfBirth" operator="isTrue">
+      <div class="df-screen hidden" condition="/vaCorrectionTargetIsDateOfBirth" operator="isTrue">
         <h2>Correct your date of birth</h2>
         <p>We have <fg-show path="/primaryFiler/dateOfBirth"/>, from your federal return. <strong>This also updates your federal return.</strong> Virginia uses it for the age deduction and the 65-or-older exemption.</p>
         <fg-set path="/primaryFiler/dateOfBirth">
@@ -120,7 +124,7 @@
   </page>
   <page title="Correct a W-2" route="/your-taxes/virginia/virginia-correct-w2">
     <section>
-      <div class="df-screen" condition="/vaCorrectionTargetIsW2" operator="isTrue">
+      <div class="df-screen hidden" condition="/vaCorrectionTargetIsW2" operator="isTrue">
         <h2>Correct your W-2</h2>
         <p><strong>Check the paper W-2 first.</strong> Your employer reported these boxes to the IRS and to Virginia. If the W-2 itself is wrong, ask your employer for a corrected one (a W-2c). If you change a box here without one, Virginia will see a difference from what your employer sent and may write to you about it.</p>
         <p>Boxes 1 and 2 also update your federal return. Boxes 16 and 17 are the ones Virginia uses: your Virginia wages and the tax already withheld.</p>
@@ -154,7 +158,7 @@
   </page>
   <page title="Correct a payment on record" route="/your-taxes/virginia/virginia-correct-records">
     <section>
-      <div class="df-screen" condition="/vaCorrectionTargetIsRecords" operator="isTrue">
+      <div class="df-screen hidden" condition="/vaCorrectionTargetIsRecords" operator="isTrue">
         <h2>Correct a payment Virginia's records show</h2>
         <p>Lines 20 to 22 were filled in from the stand-in for Virginia Tax's records, under your last name and date of birth. Enter what you actually paid; leave a line blank for $0. What you enter here stays: the records are not read again for you.</p>
         <p class="va-fineprint">In a state-run service, a difference from Virginia Tax's own books would be checked against them before the return is accepted.</p>
@@ -187,7 +191,7 @@
   </page>
   <page title="Where did you live on January 1?" route="/your-taxes/virginia/virginia-locality">
     <section>
-      <div class="df-screen" condition="/vaIsResident" operator="isTrue">
+      <div class="df-screen" condition="/vaReturnIsOffered" operator="isTrue">
         <p class="va-eyebrow">Question 1 of 4</p>
         <h2>Which Virginia city or county did you live in on January 1, 2025?</h2>
         <p>Form 760 asks for your locality code. Virginia uses it, in part, to allocate local school funding. Your address gives a city and a ZIP code, but a ZIP code can cross a county line and this is about January 1, the day after the tax year, so please confirm it.</p>
@@ -343,7 +347,7 @@
   </page>
   <page title="Military service" route="/your-taxes/virginia/virginia-military">
     <section>
-      <div class="df-screen" condition="/vaIsResident" operator="isTrue">
+      <div class="df-screen" condition="/vaReturnIsOffered" operator="isTrue">
         <p class="va-eyebrow">Question 2 of 4</p>
         <h2>Were you in the U.S. Armed Forces in 2024, or did you receive military retirement pay?</h2>
         <p>Virginia does not tax part of a service member's basic pay, or up to $30,000 of military retirement pay (Va. Code § 58.1-322.02(15) and (18)). Your W-2 and 1099-R show the total, not which part is basic pay or military retirement, so only you can tell us.</p>
@@ -416,7 +420,7 @@
   </page>
   <page title="Commonwealth Savers contributions" route="/your-taxes/virginia/virginia-savers">
     <section>
-      <div class="df-screen" condition="/vaIsResident" operator="isTrue">
+      <div class="df-screen" condition="/vaReturnIsOffered" operator="isTrue">
         <p class="va-eyebrow">Question 3 of 4</p>
         <h2>Did you put money into a Commonwealth Savers (Virginia529) account in 2024?</h2>
         <p>Commonwealth Savers is the state's college savings plan. Contributions are deductible on Line 13, up to $4,000 per account for the year unless you have reached age 70 (Va. Code § 58.1-322.03(7)). The plan reports nothing to the IRS, so only you can tell us.</p>
@@ -448,7 +452,7 @@
   </page>
   <page title="Untaxed purchases" route="/your-taxes/virginia/virginia-use-tax">
     <section>
-      <div class="df-screen" condition="/vaIsResident" operator="isTrue">
+      <div class="df-screen" condition="/vaReturnIsOffered" operator="isTrue">
         <p class="va-eyebrow">Question 4 of 4</p>
         <h2>Did you buy anything in 2024 without paying Virginia sales tax?</h2>
         <p>Online, by mail, or in another state, where the seller charged no Virginia tax. Virginia asks every filer this (Line 33, consumer's use tax). No seller reports it, so the answer has to be yours. Where you live sets the rate: 5.3% in most of Virginia, 6% in Northern Virginia, Hampton Roads and the Richmond region, 6.3% or 7% in a few localities.</p>
@@ -480,7 +484,7 @@
   </page>
   <page title="Your Virginia return" route="/your-taxes/virginia/virginia-summary">
     <section>
-      <div class="df-screen" condition="/vaIsResident" operator="isTrue">
+      <div class="df-screen" condition="/vaReturnIsOffered" operator="isTrue">
         <p class="va-print-only"><strong>Demonstration only.</strong> A class prototype, not a Virginia Tax service: nothing on this page was filed. Printed from the Virginia state return prototype built on the IRS's Direct File code.</p>
         <h2>Your <fg-show path="/taxYear"/> Virginia return</h2>
         <p class="va-result va-result--label" condition="/vaAmountYouOwe" operator="isGreaterThanZero">You owe Virginia</p>
@@ -597,7 +601,7 @@
   </page>
   <page title="Sign your Virginia return" route="/your-taxes/virginia/virginia-sign">
     <section>
-      <div class="df-screen" condition="/vaIsResident" operator="isTrue">
+      <div class="df-screen" condition="/vaReturnIsOffered" operator="isTrue">
         <h2>Sign your return to the Commonwealth</h2>
         <p>Virginia Tax compares the W-2 wages and withholding on your return with what your employer reported. Your four answers cannot be checked against any report, which is why you sign for them.</p>
         <fg-set path="/vaDeclaration">

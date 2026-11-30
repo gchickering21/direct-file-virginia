@@ -4,9 +4,19 @@
 # words in flow_en.yaml: change the English and the key changes, so re-copy it here. Locality names
 # are proper nouns and stay as they are. The words the Virginia scripts show are not here: they are
 # the virginia.ui.* keys in es.yaml.
+# The one federal screen Virginia adds a word to: the 'va' option on the residence question.
+/you-and-your-family/about-you/state-residency-and-income:
+  /filerResidenceAndIncomeState:
+    options:
+      va:
+        name: Virginia
 /your-taxes/virginia/virginia-intro:
   title: Virginia continúa desde aquí
   p-d605b1: Le damos la bienvenida, <fg-show path="/primaryFiler/firstName"/>
+  p-69c955: <strong>Este prototipo no calcula una declaración de Virginia para una persona casada que presenta por separado.</strong>
+    En esa declaración, la deducción por edad y el Crédito para Personas de Bajos Ingresos dependen de los ingresos de su
+    cónyuge, que una declaración federal por separado no incluye. Nada de lo que sigue le corresponde; use el menú para
+    continuar con su revisión federal.
   h2-268326: Sus respuestas federales están listas. Virginia continúa desde aquí.
   p-a157d3: 'Usted vivió en Virginia todo <fg-show path="/taxYear"/>, así que también presenta el Formulario 760 ante Virginia
     Tax. La mayor parte ya está completa: el Formulario 760 parte de su declaración federal, su empleador ya envió su W-2
@@ -29,12 +39,14 @@
     Tax y no presenta nada.
   fg-detail-32e52d:
     summary: Lo que cubre este prototipo y lo que deja fuera
-    p-3acefb: 'Lo que cubre este prototipo: la deducción estándar, las exenciones, la deducción por edad, el umbral de presentación,
+    p-4b03c9: 'Lo que cubre este prototipo: la deducción estándar, las exenciones, la deducción por edad, el umbral de presentación,
       la tabla de tasas, la retención, cuatro partidas del Anexo ADJ (beneficios por desempleo, sueldo básico militar, beneficios
       militares y aportes a Commonwealth Savers), el Crédito para Personas de Bajos Ingresos y los dos Créditos por Ingreso
       del Trabajo de Virginia, el código de localidad y el impuesto sobre el uso (Código de Virginia §§ 58.1-320, 58.1-321,
       58.1-322.02, 58.1-322.03, 58.1-339.8). Lo que deja fuera: deducciones detalladas, las demás adiciones y sustracciones,
-      los demás créditos, declaraciones de residente parcial y de no residente, y la parte de un cónyuge en cualquier cosa.'
+      los demás créditos, declaraciones de residente parcial y de no residente, casados que presentan por separado,
+      el ajuste tributario del cónyuge, el impuesto de Virginia retenido en cualquier cosa que no sea un W-2, y el sueldo
+      militar o los aportes a Commonwealth Savers propios de un cónyuge.'
   fg-detail-019666:
     summary: ¿Empezó en otro dispositivo?
     p-e48b80: Elija el archivo de respuestas que descargó desde la pantalla de revisión. Reemplaza todo lo ingresado aquí

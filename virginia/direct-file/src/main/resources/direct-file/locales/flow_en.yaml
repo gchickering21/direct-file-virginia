@@ -16612,6 +16612,11 @@
 /your-taxes/virginia/virginia-intro:
   title: Virginia takes it from here
   p-d605b1: Welcome, <fg-show path="/primaryFiler/firstName"/>
+  p-69c955: <strong>This prototype does not compute a Virginia return for a married
+    person filing separately.</strong> On that return the age deduction and the Credit
+    for Low-Income Individuals depend on your spouse's income, which a separate federal
+    return does not carry. Nothing below applies to you; use the menu to go on to
+    your federal review.
   h2-268326: Your federal answers are in. Virginia takes it from here.
   p-a157d3: 'You lived in Virginia all of <fg-show path="/taxYear"/>, so you also
     file Form 760 with Virginia Tax. Most of it is already filled in: Form 760 starts
@@ -16637,15 +16642,16 @@
     code. It is not an IRS or Virginia Tax service and files nothing.
   fg-detail-32e52d:
     summary: What this prototype covers, and what it leaves out
-    p-3acefb: 'What this prototype covers: the standard deduction, exemptions, the
+    p-4b03c9: 'What this prototype covers: the standard deduction, exemptions, the
       age deduction, the filing threshold, the rate schedule, withholding, four Schedule
       ADJ items (unemployment benefits, military basic pay, military benefits and
       Commonwealth Savers contributions), the Credit for Low-Income Individuals and
       both Virginia Earned Income Credits, the locality code and the consumer''s use
       tax (Va. Code §§ 58.1-320, 58.1-321, 58.1-322.02, 58.1-322.03, 58.1-339.8).
       What it leaves out: itemized deductions, the other additions and subtractions,
-      the other credits, part-year and nonresident returns, and a spouse''s share
-      of anything.'
+      the other credits, part-year and nonresident returns, married filing separately,
+      the spouse tax adjustment, Virginia tax withheld on anything but a W-2, and
+      a spouse''s own military pay or Commonwealth Savers contributions.'
   fg-detail-019666:
     summary: Started on another device?
     p-e48b80: Choose the answers file you downloaded from the review screen. It replaces

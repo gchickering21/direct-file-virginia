@@ -17,7 +17,7 @@ under `src/main/resources/direct-file/` unless they start with `scripts/`, `src/
 
 ### `facts/virginia*.xml`: the rules
 
-Ten modules, 176 facts, one module per section of the return, loaded as one dictionary with the federal modules. Nine of them hold the return (167 facts): `virginiaConstants` (every tax-year figure), `virginiaFiler` (the gate, the filing status, the spouse), `virginiaIncome` (Lines 1 to 9), `virginiaDeductions` (11 to 15), `virginiaTax` (16), `virginiaCredits` (23), `virginiaPayments` (19a to 28), `virginiaResult` (33, 35, 36), `virginiaScreens` (what the screens need and the return does not); the tenth, `virginiaLocalities`, is the next section; a dependency into another module names it with `module="…"` ([ADR-003](../adr/003-the-layout-for-growth.md)). Together: Form 760 from Line 1 to Line 36 for a W-2 filer, single or joint, tax year 2024: the deductions and exemptions for both filers (the spouse's 65-or-older, blind and date-of-birth items on a joint return, found from the exported `isPrimaryFiler` because `/secondaryFiler` is not exported), the age deduction in two halves, the rate schedule, withholding from the W-2s whose MeF state code names Virginia, the payments Virginia Tax holds, the unemployment and military subtractions, the Commonwealth Savers deduction, **the low-income credits** (Schedule ADJ Lines 10 to 17), the use tax, the amount owed or refunded, and the few facts the screens need (`/vaDeclarationSigned`, `/vaRecordsKey`, `/vaRecordsMatched`, the correction target). Lines 4 to 16 are computed twice, keeping the deductions the credits bar and giving them up, and the Form 760 line facts are Switches over the two, so the return claims whichever leaves less tax and Line 9 is Line 1 minus Line 8 either way (see "The low-income credits"). Every fact names its section of Va. Code Title 58.1 and its line of the 2024 Form 760 instructions. Every tax-year figure, date and rate-schedule amount sits in `virginiaConstants.xml`, and no other module may carry a date or a dollar literal (see "Two rules of shape").
+Ten modules, 178 facts, one module per section of the return, loaded as one dictionary with the federal modules. Nine of them hold the return (169 facts): `virginiaConstants` (every tax-year figure), `virginiaFiler` (the gate, the filing status, the spouse), `virginiaIncome` (Lines 1 to 9), `virginiaDeductions` (11 to 15), `virginiaTax` (16), `virginiaCredits` (23), `virginiaPayments` (19a to 28), `virginiaResult` (33, 35, 36), `virginiaScreens` (what the screens need and the return does not); the tenth, `virginiaLocalities`, is the next section; a dependency into another module names it with `module="…"` ([ADR-003](../adr/003-the-layout-for-growth.md)). Together: Form 760 from Line 1 to Line 36 for a W-2 filer, single or joint, tax year 2024: the deductions and exemptions for both filers (the spouse's 65-or-older, blind and date-of-birth items on a joint return, found from the exported `isPrimaryFiler` because `/secondaryFiler` is not exported), the age deduction in two halves, the rate schedule, withholding from the W-2s whose MeF state code names Virginia, the payments Virginia Tax holds, the unemployment and military subtractions, the Commonwealth Savers deduction, **the low-income credits** (Schedule ADJ Lines 10 to 17), the use tax, the amount owed or refunded, and the few facts the screens need (`/vaDeclarationSigned`, `/vaRecordsKey`, `/vaRecordsMatched`, the correction target). Lines 4 to 16 are computed twice, keeping the deductions the credits bar and giving them up, and the Form 760 line facts are Switches over the two, so the return claims whichever leaves less tax and Line 9 is Line 1 minus Line 8 either way (see "The low-income credits"). Every fact names its section of Va. Code Title 58.1 and its line of the 2024 Form 760 instructions. Every tax-year figure, date and rate-schedule amount sits in `virginiaConstants.xml`, and no other module may carry a date or a dollar literal (see "Two rules of shape").
 
 ### `facts/virginiaLocalities.xml`: the localities
 
@@ -178,7 +178,8 @@ Form 760 lines (`/vaTotalSubtractions`, `/vaTotalDeductions`, `/vaIsBelowFilingT
 and the rest) are Switches over the two, so each line is the winner's and the arithmetic between
 lines holds whichever way the return files. The summary names what was given up, or, when keeping
 a deduction was worth more, the credit that was passed over. Out of scope: a dependent's own
-income in family VAGI (taken as $0), married filing separately, and the National Guard and federal
+income in family VAGI (taken as $0), married filing separately (not computed at all: see
+`/vaReturnIsOffered`), and the National Guard and federal
 and state employee subtractions, which bar the credits too.
 
 ## The spouse on a joint return
@@ -187,11 +188,11 @@ The federal `/secondaryFiler` pointer is not exported to states, so `/vaSpouse` 
 whose exported `isPrimaryFiler` is false, and the spouse's exported date of birth, 65-or-older and
 blind facts give the four Section B boxes on Line 12 (`/vaSpouseAge65OrOlder`, `/vaSpouseIsBlind`)
 and the spouse's half of Line 4 (`/vaSpouseAgeDeductionAllowed` beside
-`/vaPrimaryFilerAgeDeductionAllowed`; `/vaAgeDeductionAllowed` is their sum). One reading of the
-law is assumed and written into that fact: each spouse's $12,000 is reduced by the same joint
-excess over $75,000, the Code's per-individual text. If Virginia Tax's Age Deduction Worksheet
-instead reduces the couple's combined $24,000 once, `/vaSpouseAgeDeductionAllowed` is the one fact
-to change. The credit comparison weighs both filers' items. Not built for the spouse: the spouse
+`/vaPrimaryFilerAgeDeductionAllowed`; `/vaAgeDeductionAllowed` is their sum). When both spouses
+claim the income-based deduction, the joint excess over $75,000 comes off their combined $24,000
+once and each spouse's fact holds half, which is how the instructions' Age 65 and Older Deduction
+Worksheet computes it (lines 12 to 15): a couple at $80,000 subtracts $19,000, not $14,000. The
+credit comparison weighs both filers' items. Not built for the spouse: the spouse
 tax adjustment (Line 17) and the spouse's share of withholding (Line 19b), both in the gap list.
 
 ## What the federal return feeds without a question
@@ -331,7 +332,10 @@ In rough order of size:
    is exported); Line 2, the additions; the Schedule CR credits and the credit for tax paid to
    another state; Line 17, the spouse tax adjustment; Line 19b, the spouse's share of withholding,
    which needs a per-filer W-2 link the export does not carry (a state would match each W-2's
-   `/formW2s/*/usedTin` to the filers' TINs); married filing separately on a combined return;
+   `/formW2s/*/usedTin` to the filers' TINs); Virginia tax withheld on a 1099-R or 1099-G, which
+   the federal return carries and Line 19a here leaves out; married filing separately, which the
+   first screen turns away because its age deduction and low-income credit need the other
+   spouse's income;
    part-year (760PY) and nonresident (763) returns; the carryforward of excess 529 contributions;
    penalties and interest; voluntary contributions; direct deposit.
 1a. **A live connection to Virginia Tax's records.** Lines 20 to 22 are the state's own

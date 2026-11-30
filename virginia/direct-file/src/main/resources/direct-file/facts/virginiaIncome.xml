@@ -110,7 +110,8 @@
       <Name>Age deduction reduction</Name>
       <Description>Va. Code § 58.1-322.03(5)(b): $1 for each $1 of AFAGI over the threshold, never
         below zero. 2024 Form 760 instructions, Age Deduction Worksheet line 11. One figure for the
-        return; on a joint return it applies to each spouse's $12,000.</Description>
+        return; when both spouses claim an income-based deduction it comes off their combined
+        $24,000 once (worksheet lines 12 to 15), not off each spouse's $12,000.</Description>
       <Derived>
         <GreaterOf>
           <Dollar>0</Dollar>
@@ -126,12 +127,40 @@
       <Name>Age deduction the primary filer qualifies for</Name>
       <Description>Va. Code § 58.1-322.03(5): $12,000 if born on or before January 1, 1939;
         otherwise, if 65 or older, $12,000 reduced by the income-based reduction, never below zero;
-        otherwise $0. The disability subtraction that can be taken instead is out of scope.</Description>
+        otherwise $0. When the spouse on a joint return also claims an income-based deduction, half
+        of the couple's combined $24,000 less the reduction (2024 Form 760 instructions, Age 65 and
+        Older Deduction Worksheet, lines 12 to 15). The disability subtraction that can be taken
+        instead is out of scope.</Description>
       <Derived>
         <Switch>
           <Case>
             <When><Dependency path="/vaPrimaryFilerBornOnOrBefore1939" /></When>
             <Then><Dependency module="virginiaConstants" path="/vaAgeDeductionMaximum" /></Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/vaPrimaryFilerQualifiesForIncomeBasedAgeDeduction" />
+                <Dependency path="/vaSpouseQualifiesForIncomeBasedAgeDeduction" />
+              </All>
+            </When>
+            <Then>
+              <Multiply>
+                <Rational>1/2</Rational>
+                <GreaterOf>
+                  <Dollar>0</Dollar>
+                  <Subtract>
+                    <Minuend>
+                      <Add>
+                        <Dependency module="virginiaConstants" path="/vaAgeDeductionMaximum" />
+                        <Dependency module="virginiaConstants" path="/vaAgeDeductionMaximum" />
+                      </Add>
+                    </Minuend>
+                    <Subtrahends><Dependency path="/vaAgeDeductionReduction" /></Subtrahends>
+                  </Subtract>
+                </GreaterOf>
+              </Multiply>
+            </Then>
           </Case>
           <Case>
             <When><Dependency path="/vaPrimaryFilerQualifiesForIncomeBasedAgeDeduction" /></When>
@@ -155,18 +184,43 @@
 
     <Fact path="/vaSpouseAgeDeductionAllowed">
       <Name>Age deduction the spouse qualifies for</Name>
-      <Description>Va. Code § 58.1-322.03(5), for the spouse on a joint return, with the same rule as
-        the primary filer: $12,000 if born on or before January 1, 1939; otherwise, if 65 or older,
-        $12,000 reduced by the return's income-based reduction; otherwise $0. Assumption, from the
-        Code's text: the deduction is "for individuals", and on a joint return "the taxpayer's
-        adjusted federal adjusted gross income" is the joint AFAGI, so each spouse's $12,000 is
-        reduced by the same excess over $75,000. If Virginia Tax's Age Deduction Worksheet instead
-        reduces the couple's combined $24,000 once, this is the fact to change.</Description>
+      <Description>Va. Code § 58.1-322.03(5), for the spouse on a joint return: $12,000 if born on
+        or before January 1, 1939; otherwise, if 65 or older, $12,000 reduced by the return's
+        income-based reduction; otherwise $0. When both spouses claim an income-based deduction,
+        the 2024 Form 760 instructions' Age 65 and Older Deduction Worksheet reduces the couple's
+        combined $24,000 once (line 12, "Multiply Line 1 by $12,000"; line 14, less the excess of
+        joint AFAGI over $75,000) and gives each spouse half (line 15), so that is what each
+        spouse's fact holds.</Description>
       <Derived>
         <Switch>
           <Case>
             <When><Dependency module="virginiaFiler" path="/vaSpouseBornOnOrBefore1939" /></When>
             <Then><Dependency module="virginiaConstants" path="/vaAgeDeductionMaximum" /></Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/vaPrimaryFilerQualifiesForIncomeBasedAgeDeduction" />
+                <Dependency path="/vaSpouseQualifiesForIncomeBasedAgeDeduction" />
+              </All>
+            </When>
+            <Then>
+              <Multiply>
+                <Rational>1/2</Rational>
+                <GreaterOf>
+                  <Dollar>0</Dollar>
+                  <Subtract>
+                    <Minuend>
+                      <Add>
+                        <Dependency module="virginiaConstants" path="/vaAgeDeductionMaximum" />
+                        <Dependency module="virginiaConstants" path="/vaAgeDeductionMaximum" />
+                      </Add>
+                    </Minuend>
+                    <Subtrahends><Dependency path="/vaAgeDeductionReduction" /></Subtrahends>
+                  </Subtract>
+                </GreaterOf>
+              </Multiply>
+            </Then>
           </Case>
           <Case>
             <When><Dependency path="/vaSpouseQualifiesForIncomeBasedAgeDeduction" /></When>

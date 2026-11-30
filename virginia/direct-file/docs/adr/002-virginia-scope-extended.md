@@ -64,10 +64,11 @@ answers them and fixes the scope as it now stands.
    `/secondaryFiler` pointer is not exported, so `/vaSpouse` finds the filer whose exported
    `isPrimaryFiler` is false. The spouse's 65-or-older, blind and date-of-birth facts give
    the four Section B boxes and the spouse's half of the age deduction
-   (`/vaSpouseAgeDeductionAllowed`). Assumption, documented in that fact: each spouse's
-   $12,000 is reduced by the same joint excess over $75,000, the Code's per-individual
-   text; if Virginia Tax's worksheet reduces the combined $24,000 once, that one fact
-   changes. The credit comparison weighs both filers' items.
+   (`/vaSpouseAgeDeductionAllowed`). When both spouses claim the income-based deduction,
+   the joint excess over $75,000 comes off their combined $24,000 once and each gets half,
+   as the instructions' Age 65 and Older Deduction Worksheet does it. (Until 2026-11-30
+   each spouse's $12,000 was reduced separately, a reading of the Code's text that the
+   worksheet contradicts.) The credit comparison weighs both filers' items.
 
 6. **Withholding counts only the W-2s whose box 15 names Virginia.** The box 15 answer is
    not exported, but the W-2's MeF state code (`/formW2s/*/xmlStateCd`) is, and Direct File
@@ -155,7 +156,7 @@ From cheap to dear, each one a Makefile target at the repository root:
 
 - The Virginia screens ask four questions; everything else on the return is federal, from
   a document, from Virginia's records, or arithmetic.
-- The Virginia modules other than the localities are 167 facts and `virginiaLocalities.xml` 9. Half of the first are
+- The Virginia modules other than the localities are 169 facts and `virginiaLocalities.xml` 9. Half of the first are
   the both-ways computation; a state that accepted a cycle-free engine could not avoid it.
 - Two readings of the law are flagged for Virginia Tax rather than settled here: the
   joint-return phase-out of the age deduction (decision 5) and the subdivision for the

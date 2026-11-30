@@ -48,13 +48,14 @@ const AGE65_CUTOFF = day('1960-01-01');   // 65 on or before January 1, 2025 (Pu
 const FULL_AGE_DEDUCTION_CUTOFF = day('1939-01-01'); // § 58.1-322.03(5)(a)
 const AGE70_CUTOFF = day('1954-12-31');   // attained 70 during 2024, § 58.1-322.03(7)(b)
 
-// § 58.1-322.03(5): one person's age deduction. `excess` is the return's AFAGI over its threshold.
-function ageDeductionFor (dob, excess) {
-  if (!dob) return 0;
-  const d = day(dob);
-  if (d <= FULL_AGE_DEDUCTION_CUTOFF) return 12000;
-  if (d <= AGE65_CUTOFF) return Math.max(0, 12000 - excess);
-  return 0;
+// § 58.1-322.03(5), as the 2024 instructions' Age 65 and Older Deduction Worksheet computes it:
+// $12,000 flat for anyone born on or before January 1, 1939; for the `n` people claiming the
+// income-based deduction, n x $12,000 less the excess of AFAGI over the threshold, once (lines 12 to 14).
+const bornBy = (dob, cutoff) => !!dob && day(dob) <= cutoff;
+function ageDeduction (dobs, excess) {
+  const flat = dobs.filter(d => bornBy(d, FULL_AGE_DEDUCTION_CUTOFF)).length;
+  const incomeBased = dobs.filter(d => bornBy(d, AGE65_CUTOFF) && !bornBy(d, FULL_AGE_DEDUCTION_CUTOFF)).length;
+  return 12000 * flat + Math.max(0, 12000 * incomeBased - excess);
 }
 
 function model (m) {
@@ -63,10 +64,9 @@ function model (m) {
   const age65 = day(m.dob) <= AGE65_CUTOFF; const age70 = day(m.dob) <= AGE70_CUTOFF;
   const spouse65 = spouse ? day(spouse.dob) <= AGE65_CUTOFF : false;
 
-  // Line 4: each spouse's $12,000, reduced by the same excess of the joint AFAGI over $75,000
-  // ($50,000 single). The Code's text, read per individual; see /vaSpouseAgeDeductionAllowed.
+  // Line 4: the worksheet's figure for the return. Joint AFAGI against $75,000 ($50,000 single).
   const afagi = m.agi - m.ss; const excess = Math.max(0, afagi - (mfj ? 75000 : 50000));
-  const ageAllowed = ageDeductionFor(m.dob, excess) + (spouse ? ageDeductionFor(spouse.dob, excess) : 0);
+  const ageAllowed = ageDeduction(spouse ? [m.dob, spouse.dob] : [m.dob], excess);
 
   // Line 7: unemployment benefits in AGI (code 37), basic pay (code 38), military benefits (code 60)
   const unemployment = Math.round((m.unemployment || []).reduce((s, g) => s + (g.amount || 0) - (g.repaid || 0), 0));

@@ -9,7 +9,7 @@
 # build. Do not edit that file by hand.
 title:
   prefix: Direct File
-  suffix: Internal Revenue Service
+  suffix: A demonstration, not an IRS or Virginia Tax service
 layout:
   title: Direct File
 

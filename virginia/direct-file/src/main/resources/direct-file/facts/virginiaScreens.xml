@@ -27,8 +27,14 @@
 
     <Fact path="/vaWantsToCorrect">
       <Name>The filer wants to correct something</Name>
-      <Description>Gate for the correction round: the filer answered No to /vaEverythingRight. Screens only; no line of the return.</Description>
-      <Derived><Not><Dependency path="/vaEverythingRight" /></Not></Derived>
+      <Description>Gate for the correction round: the filer answered No to /vaEverythingRight, on a return this
+        prototype computes (/vaReturnIsOffered). Screens only; no line of the return.</Description>
+      <Derived>
+        <All>
+          <Dependency module="virginiaFiler" path="/vaReturnIsOffered" />
+          <Not><Dependency path="/vaEverythingRight" /></Not>
+        </All>
+      </Derived>
     </Fact>
 
     <Fact path="/vaCorrectionTargetOptions">

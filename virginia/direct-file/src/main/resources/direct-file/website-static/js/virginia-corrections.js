@@ -7,9 +7,12 @@
 // on the corrections page, compares them with the graph as it now stands. Presentation only; no
 // fact is written here.
 //
-// The snapshot is tagged with the identity on the return (last name and date of birth) and the
-// graph it came from (the filer and W-2 ids, which a loaded scenario replaces), and is dropped when
-// either differs: a "before" from someone else's return is worse than none. Every word shown comes
+// The snapshot is tagged with the last name on the return and the graph it came from (the filer and
+// W-2 ids, which a loaded scenario replaces), and is dropped when either differs: a "before" from
+// someone else's return is worse than none. The date of birth is not part of the tag: it is one of
+// the three things a filer corrects here, and a tag that changed with it threw the "before" away.
+// The view is drawn again on every fg-update, because a corrected date of birth has the records
+// stand-in (virginia-records.js) look the filer up afresh a moment after the page loads. Every word shown comes
 // from the locale through virginia-strings.js; amounts and dates are formatted for the page's
 // language, cents kept.
 import { factGraph, read } from './virginia-graph.js'
@@ -54,7 +57,7 @@ function date (s) {
   return Number.isNaN(d.getTime()) ? s : d.toLocaleDateString(lang(), { timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric' })
 }
 function tag () {
-  return { identity: `${read('/primaryFiler/lastName')}|${read('/primaryFiler/dateOfBirth')}`, graph: [...ids('/filers'), ...ids('/formW2s')].join(',') }
+  return { identity: `${read('/primaryFiler/lastName')}`, graph: [...ids('/filers'), ...ids('/formW2s')].join(',') }
 }
 function snapshot () {
   const facts = {}
@@ -140,5 +143,6 @@ function onPage () {
     return
   }
   render(box, before)
+  document.addEventListener('fg-update', () => { const b = stored(); if (b) render(box, b) })
 }
 onPage()

@@ -44,13 +44,27 @@ if stale:
     sys.exit(1)
 
 header = "".join(line for line in es_text.splitlines(keepends=True) if line.startswith("#"))
-es.update(va)
+def deep(into, src):
+    for k, v in src.items():
+        if isinstance(v, dict) and isinstance(into.get(k), dict):
+            deep(into[k], v)
+        else:
+            into[k] = v
+
+# A Virginia route replaces whatever was there. A federal route that Virginia only adds a key to
+# (the 'va' option on the residence question) is merged key by key, so Direct File's Spanish for
+# the rest of that screen stays.
+for route, block in va.items():
+    if route.startswith("/your-taxes/virginia/") or not isinstance(es.get(route), dict):
+        es[route] = block
+    else:
+        deep(es[route], block)
 merged = header + yaml.safe_dump(es, allow_unicode=True, width=120, sort_keys=False)
 if CHECK:
     if merged != es_text:
         print("flow_es.yaml is not the merge of virginia_es.yaml: run python3 scripts/merge-virginia-es.py")
         sys.exit(1)
-    print(f"flow_es.yaml is up to date ({len(va)} Virginia routes merged)")
+    print(f"flow_es.yaml is up to date ({sum(r.startswith('/your-taxes/virginia/') for r in va)} Virginia routes merged)")
     sys.exit(0)
 es_path.write_text(merged)
 print(f"merged {len(va)} Virginia routes into flow_es.yaml")

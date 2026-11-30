@@ -36,13 +36,42 @@
     <Fact path="/vaIsFilingStatus2">
       <Name>Virginia Filing Status 2, married filing jointly</Name>
       <Description>Form 760 Filing Status 2 corresponds to a federal joint return. Federal single
-        and head of household file as Filing Status 1; married filing separately as Status 3.
+        and head of household file as Filing Status 1; married filing separately is Status 3
+        (/vaIsFilingStatus3), which this prototype does not compute.
         Qualifying surviving spouse is out of scope and treated as Status 1 here.</Description>
       <Derived>
         <Equal>
           <Left><Dependency module="filingStatus" path="/filingStatus" /></Left>
           <Right><Enum optionsPath="/filingStatusOptions">marriedFilingJointly</Enum></Right>
         </Equal>
+      </Derived>
+    </Fact>
+
+    <Fact path="/vaIsFilingStatus3">
+      <Name>Virginia Filing Status 3, married filing separately</Name>
+      <Description>Form 760 Filing Status 3 corresponds to a federal married-filing-separately
+        return. Its age deduction and its Credit for Low-Income Individuals both turn on the other
+        spouse's income (Va. Code § 58.1-322.03(5)(b); 2024 Form 760 instructions, Age 65 and Older
+        Deduction Worksheet lines 2B and 9B, and Schedule ADJ Line 10), which a separate federal
+        return does not carry, so this prototype does not compute a Status 3 return.</Description>
+      <Derived>
+        <Equal>
+          <Left><Dependency module="filingStatus" path="/filingStatus" /></Left>
+          <Right><Enum optionsPath="/filingStatusOptions">marriedFilingSeparately</Enum></Right>
+        </Equal>
+      </Derived>
+    </Fact>
+
+    <Fact path="/vaReturnIsOffered">
+      <Name>This prototype computes a Virginia return for the filer</Name>
+      <Description>A Virginia resident whose return is not Filing Status 3. Gates every Virginia
+        screen after the first; a resident filing separately sees the first screen say so and
+        goes on to the federal review. Screens only; no line of the return.</Description>
+      <Derived>
+        <All>
+          <Dependency path="/vaIsResident" />
+          <Not><Dependency path="/vaIsFilingStatus3" /></Not>
+        </All>
       </Derived>
     </Fact>
 

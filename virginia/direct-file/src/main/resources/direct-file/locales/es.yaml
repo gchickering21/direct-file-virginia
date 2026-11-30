@@ -7,7 +7,7 @@
 # read the tool they work in.
 title:
   prefix: Direct File
-  suffix: Servicio de Impuestos Internos
+  suffix: Una demostración, no un servicio del IRS ni de Virginia Tax
 layout:
   title: Direct File
 
