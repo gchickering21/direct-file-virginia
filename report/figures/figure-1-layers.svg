@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 770" width="1300" height="770" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<rect width="1300" height="770" fill="#ffffff"/>
+<defs><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#347A9A"/></marker><marker id="ac" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#C47128"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#5c5c5c"/></marker></defs>
+<text x="30" y="44" font-size="27" font-weight="700" fill="#191919" text-anchor="start" >IRS Direct File, 2024 and 2025</text>
+<text x="730" y="44" font-size="27" font-weight="700" fill="#191919" text-anchor="start" >Our Virginia prototype</text>
+<rect x="30" y="234" width="540" height="138" rx="10" fill="#E3EEF3" stroke="#347A9A" stroke-width="2.5" />
+<text x="52" y="274" font-size="25" font-weight="700" fill="#191919" text-anchor="start" >Tax rules and questions</text>
+<text x="52" y="306" font-size="20" font-weight="400" fill="#5c5c5c" text-anchor="start" >What to ask and how to compute the</text>
+<text x="52" y="334" font-size="20" font-weight="400" fill="#5c5c5c" text-anchor="start" >return, written as data, not buried in code</text>
+<text x="550" y="274" font-size="18" font-weight="700" fill="#191919" text-anchor="end" >Published in 2025</text>
+<rect x="30" y="390" width="540" height="138" rx="10" fill="#F4F4F4" stroke="#5c5c5c" stroke-width="2.5" stroke-dasharray="9 7"/>
+<text x="52" y="430" font-size="25" font-weight="700" fill="#191919" text-anchor="start" >Data exchange</text>
+<text x="52" y="462" font-size="20" font-weight="400" fill="#5c5c5c" text-anchor="start" >Wage records in, returns out to the IRS,</text>
+<text x="52" y="490" font-size="20" font-weight="400" fill="#5c5c5c" text-anchor="start" >and a hand-off to state filing tools</text>
+<text x="550" y="430" font-size="18" font-weight="700" fill="#191919" text-anchor="end" >Not published</text>
+<rect x="30" y="546" width="540" height="138" rx="10" fill="#F4F4F4" stroke="#5c5c5c" stroke-width="2.5" stroke-dasharray="9 7"/>
+<text x="52" y="586" font-size="25" font-weight="700" fill="#191919" text-anchor="start" >Identity</text>
+<text x="52" y="618" font-size="20" font-weight="400" fill="#5c5c5c" text-anchor="start" >Proving who the filer is before</text>
+<text x="52" y="646" font-size="20" font-weight="400" fill="#5c5c5c" text-anchor="start" >showing or sending anything</text>
+<text x="550" y="586" font-size="18" font-weight="700" fill="#191919" text-anchor="end" >Not published</text>
+<rect x="730" y="78" width="540" height="138" rx="10" fill="#F7EADB" stroke="#C47128" stroke-width="2.5" />
+<text x="752" y="118" font-size="25" font-weight="700" fill="#191919" text-anchor="start" >Virginia rules and screens</text>
+<text x="752" y="150" font-size="20" font-weight="400" fill="#5c5c5c" text-anchor="start" >180 Virginia facts and 14 screens, each rule</text>
+<text x="752" y="178" font-size="20" font-weight="400" fill="#5c5c5c" text-anchor="start" >cited to the Virginia Code</text>
+<text x="1250" y="118" font-size="18" font-weight="700" fill="#191919" text-anchor="end" >Added</text>
+<rect x="730" y="234" width="540" height="138" rx="10" fill="#E3EEF3" stroke="#347A9A" stroke-width="2.5" />
+<text x="752" y="274" font-size="25" font-weight="700" fill="#191919" text-anchor="start" >IRS tax rules and questions</text>
+<text x="752" y="306" font-size="20" font-weight="400" fill="#5c5c5c" text-anchor="start" >3,829 federal facts and their screens,</text>
+<text x="752" y="334" font-size="20" font-weight="400" fill="#5c5c5c" text-anchor="start" >running in the visitor's browser</text>
+<text x="1250" y="274" font-size="18" font-weight="700" fill="#191919" text-anchor="end" >Reused unchanged</text>
+<rect x="730" y="390" width="540" height="138" rx="10" fill="#F4F4F4" stroke="#5c5c5c" stroke-width="2.5" stroke-dasharray="9 7"/>
+<text x="752" y="430" font-size="25" font-weight="700" fill="#191919" text-anchor="start" >Data exchange</text>
+<text x="752" y="462" font-size="20" font-weight="400" fill="#5c5c5c" text-anchor="start" >A small file stands in for Virginia Tax's</text>
+<text x="752" y="490" font-size="20" font-weight="400" fill="#5c5c5c" text-anchor="start" >records. Nothing is sent anywhere</text>
+<text x="1250" y="430" font-size="18" font-weight="700" fill="#191919" text-anchor="end" >Not built</text>
+<rect x="730" y="546" width="540" height="138" rx="10" fill="#F4F4F4" stroke="#5c5c5c" stroke-width="2.5" stroke-dasharray="9 7"/>
+<text x="752" y="586" font-size="25" font-weight="700" fill="#191919" text-anchor="start" >Identity</text>
+<text x="752" y="618" font-size="20" font-weight="400" fill="#5c5c5c" text-anchor="start" >Anyone opens it and picks an</text>
+<text x="752" y="646" font-size="20" font-weight="400" fill="#5c5c5c" text-anchor="start" >invented household</text>
+<text x="1250" y="586" font-size="18" font-weight="700" fill="#191919" text-anchor="end" >Not built</text>
+<line x1="578" y1="303.0" x2="720" y2="303.0" stroke="#347A9A" stroke-width="3.5" marker-end="url(#ab)"/>
+<text x="650.0" y="281.0" font-size="19" font-weight="700" fill="#191919" text-anchor="middle" >reused</text>
+<rect x="30" y="710" width="34" height="24" rx="5" fill="#E3EEF3" stroke="#347A9A" stroke-width="2.5" /><text x="76" y="730" font-size="20" font-weight="400" fill="#191919" text-anchor="start" >Published by the IRS and reused</text>
+<rect x="430" y="710" width="34" height="24" rx="5" fill="#F7EADB" stroke="#C47128" stroke-width="2.5" /><text x="476" y="730" font-size="20" font-weight="400" fill="#191919" text-anchor="start" >Added for Virginia</text>
+<rect x="690" y="710" width="34" height="24" rx="5" fill="#F4F4F4" stroke="#5c5c5c" stroke-width="2.5" stroke-dasharray="6 5"/><text x="736" y="730" font-size="20" font-weight="400" fill="#191919" text-anchor="start" >Missing: a state running a service must supply it</text>
+</svg>
