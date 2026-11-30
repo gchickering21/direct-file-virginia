@@ -2,7 +2,7 @@
 
 The IRS built Direct File, ran it in 25 states, published its source code into the public
 domain, and suspended it in 2025. This repository asks one question of that code: could a state
-with an income tax and no free filing tool take it and stand up its own filer? We answer with
+with an income tax and no free filing tool of its own take it and stand up its own filer? We answer with
 Virginia: a Virginia return (Form 760) added to the IRS's own port of Direct File, every rule
 traced to the Virginia Code, as a small change set a state team could take on its own.
 

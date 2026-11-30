@@ -3,7 +3,10 @@
 One page for the Office of the Chief Transformation Officer, Commonwealth of Virginia.
 From a Georgetown graduate course project, fall 2026. Demonstration only; files nothing.
 
-**The question.** Virginia has an income tax and no free state filing tool. The IRS built
+**The question.** Virginia has an income tax and no free filing tool of its own: Virginia Free
+File sends eligible residents to commercial software, and the General Assembly's 2026 act (ch. 31)
+requires Virginia Tax to offer its own free service from tax year 2028 and to consider the IRS's
+published Direct File code for it. The IRS built
 Direct File, ran it in 25 states, published its code into the public domain, and suspended
 it in 2025. It then kept the reusable part: the rules engine became a standalone library,
 a presentation layer grew on it, two irs.gov tools were rebuilt on it in 2026, and the IRS
@@ -29,7 +32,7 @@ the return, signed under the usual declaration.
 
 **What it proves.**
 
-- The federal rules, engine and screens carry over untouched; Virginia is 176 facts beside
+- The federal rules, engine and screens carry over untouched; Virginia is 178 facts beside
   the IRS's 3,030, and every tax-year figure sits in one file a policy analyst can read.
 - Virginia reads only what the federal return already exports to states, enforced by a
   test, so the same module would be fed by the federal state API if it returned.

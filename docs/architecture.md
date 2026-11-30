@@ -13,7 +13,7 @@ rules rather than inside them.
 flowchart TB
     subgraph VA["Virginia (ours): virginia/direct-file/, the diff from the IRS application"]
         direction LR
-        rules["facts/virginia*.xml<br/>10 rule modules, 176 facts<br/>every figure in virginiaConstants.xml"]
+        rules["facts/virginia*.xml<br/>10 rule modules, 178 facts<br/>every figure in virginiaConstants.xml"]
         screens["flow/your-taxes-virginia.xml<br/>14 screens, English and Spanish"]
         js["website-static/js/virginia-*.js<br/>records stand-in, ZIP to locality,<br/>corrections, sign, demo links"]
         wb["workbench/<br/>the Rules Workbench, Node only, port 3011"]

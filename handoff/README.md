@@ -12,7 +12,7 @@ single or joint, in tax year 2024, built as prototype rules on the IRS's own por
 File onto its maintained Fact Graph and Form Builder stack. It is:
 
 - **Ten fact modules** of XML rules (`facts/virginia*.xml`, one per section of the return),
-  176 facts, each citing its section of Va. Code Title 58.1 and its line of the 2024 Form 760
+  178 facts, each citing its section of Va. Code Title 58.1 and its line of the 2024 Form 760
   instructions, with every tax-year figure in one of them, `virginiaConstants.xml`: the deductions and exemptions for both filers, the rate schedule, the
   unemployment and military subtractions, the Commonwealth Savers deduction, the three
   low-income credits weighed against the deductions they bar, withholding from the W-2s
@@ -73,7 +73,7 @@ git apply --directory=direct-file --index ../path/to/handoff/patches/virginia.pa
 ```
 
 `make handoff-verify` does exactly that against a fresh clone and runs the no-JVM checks
-inside it. It ran clean on 2026-11-05.
+inside it. It ran clean on 2026-11-30.
 The other IRS repositories the port builds against (`fact-graph`, `form-builder`,
 `taxpert`) are cloned beside it at the commits in `IRS_PINS.md`; the IRS's own quickstart
 in the `taxpert` repository covers the layout and the toolchain.
