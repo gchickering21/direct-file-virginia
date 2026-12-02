@@ -78,10 +78,11 @@ def number(tok):
 NUM = r"(\d[\d,]*|(?:" + "|".join(WORDS) + r")(?:-(?:" + "|".join(WORDS) + r"))?)"
 PATTERN = re.compile(NUM + r"\s+(?:[\w'-]+\s+){0,2}?(facts|screens|households|questions|modules|demos?)\b", re.I)
 RESULT = re.compile(r"\b(owes|refund)\s+\$([\d,]+)")
-DOCS = ["README.md", "GETTING_STARTED.md", "CONTRIBUTING.md", "docs/architecture.md", "docs/under-the-hood.md",
-        "docs/changing-the-return.md", "docs/hosting.md", "docs/macos-13.md", "handoff/README.md", "handoff/BRIEF.md",
+DOCS = ["README.md", "GETTING_STARTED.md", "docs/architecture.md", "docs/under-the-hood.md",
+        "docs/changing-the-return.md", "docs/hosting.md", "handoff/README.md", "handoff/BRIEF.md",
         "handoff/guide/1-what-you-are-taking.md", "handoff/guide/2-whose-work-is-what.md", "handoff/guide/3-the-design-rules.md",
-        "handoff/guide/4-taking-the-change-set.md", "handoff/guide/5-what-is-left.md", "handoff/policy/README.md",
+        "handoff/guide/4-taking-the-change-set.md", "handoff/guide/5-what-is-left.md",
+        "handoff/guide/6-from-prototype-to-service.md", "handoff/policy/README.md",
         "handoff/policy/policy-map.md", "handoff/policy/hand-checks.md", "handoff/policy/not-modelled.md",
         "virginia/direct-file/docs/virginia/README.md", "virginia/direct-file/workbench/README.md",
         "virginia/direct-file/docs/adr/003-the-layout-for-growth.md"]

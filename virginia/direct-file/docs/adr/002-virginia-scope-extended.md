@@ -151,7 +151,8 @@ From cheap to dear, each one a Makefile target at the repository root:
    with a correction round open and the military questions answered yes.
 5. **The port's own suite and `make handoff-verify`**, which clones the IRS repository at
    the pin, applies the change set and runs layer 1 inside it. (A patch series when this
-   record was written; one patch since ADR-004.)
+   record was written; one patch since ADR-004. Since 2026-12-01 it compares the patched
+   clone with the Virginia site as one tree hash, in place of running layer 1 inside it.)
 
 ## Consequences
 

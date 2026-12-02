@@ -16,7 +16,7 @@ import scala.collection.immutable.ListMap
   */
 // The route prefix every link is written with. `/app/direct-file` everywhere but the hosted copy, which a
 // static host mounts under its own prefix (a GitHub Pages project site is /<repo>/...): `make publish`
-// passes -Dsite.basePath with the value in stack/site.env (docs/hosting.md). The templates render it into
+// passes -Dsite.basePath with the value in the repository root's scripts/site.env (docs/hosting.md). The templates render it into
 // every link and the runtime reads it from the page, so nothing else has to know. The output folder does
 // not move with it: the host supplies its prefix, so `out/app/direct-file/` is what it serves either way.
 val sitePath: String = sys.props.getOrElse("site.basePath", "/app/direct-file")

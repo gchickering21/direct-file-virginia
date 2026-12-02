@@ -1,0 +1,11 @@
+# This repository's overlay on the Virginia site's Docker setup, passed by the root Makefile as the third
+# compose file. One change: the watcher also gets --singleQuestionPerScreen, so `make demo`
+# serves one question per page, as `make dev` does. Compose replaces a `command` list whole, so the full
+# line is repeated; keep it in step with virginia/direct-file/docker-compose.override.yml.
+services:
+  direct-file-watch:
+    command:
+      - sbt
+      - -Dsmol.author.host=0.0.0.0
+      - -Dsmol.author.port=3009
+      - "~run --auditMode --allScreens --scenarioMode --authorMode --aiScenarioGeneration --aiFactExplanation --singleQuestionPerScreen"

@@ -2,7 +2,7 @@
 <!-- The proof page: what the checks found, for the build you are looking at.
 
      A static page beside the start page, served at {basePath}/resources/proof/. It reads four files
-     `make proof` writes into this folder of a built site (stack/proof.sh, run by make publish):
+     `make proof` writes into this folder of a built site (the repository root's scripts/proof.sh, run by make publish):
      cases.json from scripts/virginia-cases.cjs, a11y.json from scripts/virginia-a11y.cjs, tests.json
      parsed from the ScalaTest run, and build.json with the commit. A build without them (make dev,
      make demo) shows the page with a note instead. Every link is relative.

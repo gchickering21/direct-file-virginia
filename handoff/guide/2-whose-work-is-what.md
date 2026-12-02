@@ -8,13 +8,19 @@ path.
 
 | | What | Whose |
 |---|---|---|
-| **Copied, not changed** | The rules engine, the site generator, the developer workspace, and the reference applications: four IRS repositories at pinned commits | the IRS's |
-| **Copied, then changed** | One of those reference applications, the port of Direct File. A copy of it is the Virginia site: 324 files from the IRS, 304 of them exactly as published, 20 with an edit of ours | the IRS's files, our edits |
+| **Copied, not changed** | The rules engine, the site generator and the developer workspace: three IRS repositories at pinned commits | the IRS's |
+| **Copied, then changed** | One of the IRS's reference applications, the port of Direct File, from a fourth repository. A copy of it is the Virginia site: 324 files from the IRS, 304 of them exactly as published, 20 with an edit of ours | the IRS's files, our edits |
 | **Written here** | The 152 files added to that copy (the Virginia rules, screens, scripts, checks, tests and the Workbench), and everything around it: the commands, the guides, this folder | ours |
 | **Read, and cited** | The figures and rules of Virginia tax law, and the Census Bureau's table of ZIP codes | Virginia's and the Census Bureau's; our reading of them |
 
-The counts are as of 2026-12-01. [FILES.md](../change-set/FILES.md) is the same line drawn file
-by file; `make handoff` regenerates it from the two trees, and `make handoff-files` prints it.
+The counts are as of 2026-12-01. For the same line drawn file by file, ask git to compare the
+IRS's application, which it holds in history, with the Virginia site. In the output, `A` is a file this work added and `M` is a file of the IRS's that it
+changed; every file not listed is the IRS's, untouched.
+
+```bash
+IRS=$(git log --format=%H -E --grep="^Squashed 'form-builder-examples/' (content|changes)" | head -1)
+git diff --name-status "$IRS:direct-file" HEAD:virginia/direct-file
+```
 
 ## Copied from the IRS's GitHub, and never edited
 
@@ -27,14 +33,16 @@ archive, IRS-Public/direct-file, the federal application as it ran, is not in th
 | `fact-graph/` | IRS-Public/fact-graph | Fact Graph 3.1, the rules engine, and the XML format the rules are written in |
 | `form-builder/` | IRS-Public/form-builder | the generator that turns flow XML and a fact dictionary into a static site |
 | `taxpert/` | IRS-Public/taxpert | the developer workspace: the Scenario menu, Browse All, Author Mode, Fact Explorer |
-| `form-builder-examples/` | IRS-Public/form-builder-examples | the IRS's reference applications; `direct-file/` inside it is the port of Direct File |
 
-They are in the repository because the IRS's build files expect them side by side, and so that
-a state team can see the work starts from exactly the IRS's tree.
+They are in the repository because the IRS's build files expect them side by side.
+
+A fourth IRS repository, IRS-Public/form-builder-examples, holds the IRS's reference
+applications. It is not in this repository as a folder: the Virginia site is a changed copy of
+its `direct-file/` application, and git history holds the original at the pinned commit.
 
 ## The Virginia site: the IRS's application, with our layer on it
 
-`virginia/direct-file/` began as a copy of `form-builder-examples/direct-file/`. Inside it the
+`virginia/direct-file/` began as a copy of `direct-file/` in IRS-Public/form-builder-examples. Inside it the
 three kinds of file sit together, and the path tells them apart.
 
 **Ours, new.** Anything with Virginia in its name, and three whole folders:
@@ -67,8 +75,8 @@ the patch counts them as added, but they were not written from nothing:
 or two: `va` added to the list of states, the Virginia screens registered in the flow, one
 import for the Virginia scripts, one for the stylesheet. The two large ones,
 `locales/flow_en.yaml` and `locales/flow_es.yaml`, are generated files that hold every
-screen's text, so the Virginia screens' text lands in them. [FILES.md](../change-set/FILES.md)
-lists all twenty with their line counts, and ADR-002 in `virginia/direct-file/docs/adr/` says
+screen's text, so the Virginia screens' text lands in them. The command above
+lists all twenty, and ADR-002 in `virginia/direct-file/docs/adr/` says
 what each change is and why.
 
 **The IRS's, untouched.** Everything else in `virginia/direct-file/`: the federal rules (3,030
@@ -78,10 +86,9 @@ facts), the federal screens, the build, the page templates, the IRS's own tests.
 
 | Path, at the root | What |
 |---|---|
-| `Makefile`, `stack/` | every command and the scripts behind them |
-| `README.md`, `GETTING_STARTED.md`, `CONTRIBUTING.md`, `IRS_PINS.md`, `docs/` | the guides |
+| `Makefile`, `scripts/` | every command and the scripts behind them |
+| `README.md`, `GETTING_STARTED.md`, `IRS_PINS.md`, `docs/` | the guides |
 | `handoff/` | this folder |
-| `report/` | course material |
 
 ## Read, not written: the law and the public data
 

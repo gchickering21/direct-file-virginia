@@ -42,11 +42,19 @@ and `make bump-pin` had to carry a drift report for the IRS files the Virginia c
    `handoff/verify.sh` does exactly that against a fresh clone and runs the no-JVM checks inside it.
    The commit-by-commit patch series of ADR-001 to ADR-003 is retired: the move changes every path,
    and a series that had to be read across the move would mislead more than it explained.
+   (Amended 2026-12-01: `CHANGELOG.md` is no longer written; the commits themselves are the
+   record. `handoff/verify.sh` is folded into `handoff/workspace.sh --verify`, which compares the
+   patched clone with the Virginia site as one tree hash instead of running the checks in it.
+   `form-builder-examples/` is no longer a folder in the repository: the build never read it,
+   and the IRS application is read from the squash commit in git history. The export and the
+   verification are now one script, `handoff/handoff.sh`.)
 
 ## Consequences
 
 - `make bump-pin`'s drift report, the IRS files the Virginia work touches, is empty by
   construction; anything it lists is a stray edit to an IRS tree and a reason to stop.
+  (Amended 2026-12-01: `make bump-pin` was removed as unused; `IRS_PINS.md` gives the
+  `git subtree pull` it ran.)
 - `virginia` at the root is a folder, not a link; `cd virginia/direct-file` is the Virginia site.
 - Every guide, check and script that named `form-builder-examples/direct-file` names
   `virginia/direct-file`. The scripts find the repository root from their own location

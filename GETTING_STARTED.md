@@ -3,14 +3,12 @@
 This guide takes you from a fresh clone to the Virginia return on your screen. There are two
 ways in, and both serve the same site at the same address:
 
-- **The Docker path** (section 2) needs only Docker Desktop. Take it to see the site.
-- **The native path** (section 3) needs a JDK, sbt and Node. Take it if you will edit rules all
-  day, because its watcher regenerates the site in about twenty seconds.
+- **The Docker path** (section 2) needs only Docker Desktop. Use it if you just want to see the
+  site.
+- **The native path** (section 3) needs a JDK, sbt and Node. Use it if you plan to change the
+  rules or the screens: it rebuilds the site about twenty seconds after each edit.
 
 Do not run both at once; they share port 3008.
-
-Everything here was first done on a 2017 Intel MacBook Pro on macOS 13. A newer Mac has it
-easier; the macOS 13 detours are in `docs/macos-13.md`.
 
 ## 1. Clone and check the machine
 
@@ -50,14 +48,12 @@ the source and regenerates the site on every edit, so you can change a Virginia 
 
 | Command | Does |
 |---|---|
-| `make up` | the same without the wait and the links |
 | `make logs` | follow the logs; the watcher's sbt output is the one to read |
 | `make down` | stop |
-| `make demo-links` | print the demo links again |
 
 This path gives you the screens, Browse All, the Scenario menu and Author Mode. It does not give
 you Fact Explorer, which is built only into the demo build and the hosted site
-(section 8 of `docs/under-the-hood.md` says how to get it).
+(section 7 of `docs/under-the-hood.md` says how to get it).
 
 ## 3. The native path
 
@@ -70,9 +66,8 @@ make doctor
 make dev                                 # http://localhost:3008/app/direct-file, regenerating on edits
 ```
 
-You never set `JAVA_HOME` by hand. Every native target sources `stack/toolchain.sh`, which
-selects Node 22 and, on a Mac with prebuilt binaries under `~/.dpi-toolchain`, the JDK and sbt
-there.
+The native targets use whatever `java`, `sbt` and `node` are on your PATH, so open a shell
+where `java -version` says 21 and `node --version` says 22. `make doctor` checks both.
 
 The first `make dev` bootstraps: it publishes the two IRS libraries, installs the npm
 dependencies and vendors the assets. That takes a few minutes while sbt fetches itself. It
@@ -128,12 +123,12 @@ make stats       # the true counts; STATS=--check scans the docs for stale numbe
 ```
 
 `make cases` and `make a11y` drive a browser and need only Node. Their first run installs, once,
-a Playwright and axe-core pinned in `stack/browser-tools/`, with Playwright's Chromium
-(`make browser-tools` does the same on its own). The households are written to
+axe-core and Playwright's Chromium beside the Virginia site's own Playwright
+(`make browser-tools` does the same on its own). Playwright's Chromium needs macOS 14 or newer. The households are written to
 `virginia/direct-file/target/va-cases`, which git ignores; `CASES_DIR=…` moves them.
 
 One more command is a tool and not a check: `make workbench` starts the Rules Workbench at
-http://localhost:3011 (`docs/under-the-hood.md`, section 8).
+http://localhost:3011 (`docs/under-the-hood.md`, section 7).
 
 ## 6. When something is wrong
 
@@ -142,12 +137,10 @@ http://localhost:3011 (`docs/under-the-hood.md`, section 8).
 | half a site, or a page with no form | the watcher is regenerating | wait for `[success]` in its output and reload |
 | a Virginia address bounces to "Review and confirm" | no Virginia resident loaded | open a `?demo=` link, or Scenario, Virginia Demo 1, Load scenario |
 | `??/your-taxes/virginia/...??` on a Spanish page | a Virginia sentence changed and its Spanish key with it | from `virginia/direct-file/`, `python3 scripts/merge-virginia-es.py` names the key; re-copy it into `locales/virginia_es.yaml` |
-| `Playwright does not support chromium on mac13` | the port's own smoke suite on macOS 13 | use `make cases` and `make a11y`, which carry their own Playwright |
+| `Playwright does not support chromium on mac13` | Playwright's Chromium needs macOS 14 or newer | run `make cases`, `make a11y` and `make proof` on a newer Mac; `make publish PROOF=0` publishes without them |
 | `make check` reports stale numbers in the docs | a count in the prose drifted from the code | `make stats` prints the true counts; fix the sentence |
 | `make check` says a doc cites a fact path the XML does not have | a fact was renamed or removed | the script names the path and the file |
 | a four-megabyte diff in `vendor/fact-graph/factgraph-3.1.0.js` | a real rebuild of the engine (a reorder alone is never copied: `make copy-fg` keeps the vendored copy then) | expected after a `fact-graph` pin bump; otherwise `git checkout -- <the file>` |
 | the site is up but there is no top bar, no Scenario menu, and the console shows 404s under `vendor/taxpert/dist/` | the Taxpert bundle was vendored one folder too deep, because a stray empty `taxpert/packages/ui/src/dist` was copied first | `make doctor` names it: remove that folder, then `make -C virginia/direct-file copy-shared-ui` and rebuild |
 | the Docker VM is nearly full | the first build's cache | `docker builder prune -af`; never `docker volume prune` |
 | "port is already allocated" on 3008 | the other path is still serving | `make down`, or stop `make dev` |
-
-The longer story of each, with dates, is in `report/NOTES.md`.

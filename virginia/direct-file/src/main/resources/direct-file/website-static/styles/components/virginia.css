@@ -7,7 +7,6 @@
  *
  * Contrast (WCAG AA, body text): white on navy 14:1, navy on the orange tint 13:1, orange on navy
  * 5.4:1. Orange is never text on white and white is never text on orange; both fail at body size.
- * Design and reasoning: docs/virginia/mockups/virginia-theme.html.
  */
 
 :root {

@@ -87,7 +87,8 @@ was deliberately not generalised.
    Virginia work reads; `make fetch-archive` (`stack/fetch-archive.sh`) clones it at the pin in
    `IRS_PINS.md` when someone wants the "before" or the port's `make transpile`, and git ignores
    the folder. `make bump-pin` moves its row without a subtree pull. (Amended 2026-12-01:
-   `make fetch-archive` and the targets that ran the archive were removed as unused;
+   `make fetch-archive`, the targets that ran the archive, `make bump-pin`, `make up`,
+   `make author` and `make demo-links` were removed as unused (`make demo` prints the links);
    `IRS_PINS.md` gives the one `git clone` for anyone who needs it for `make transpile`.)
 
 10. **A reorder of the engine bundle is never copied.** `make copy-fg` compares the sorted lines
@@ -98,7 +99,8 @@ was deliberately not generalised.
 11. **The mockups are course material.** The three HTML mockups moved from the port's docs to
     `report/mockups/`; the workbench is the working version of two of them, and the theme
     mockup is design history. Nothing in the port links to them any more, so the handoff
-    carries no stale pictures.
+    carries no stale pictures. (Amended 2026-12-01: `report/` and the mockups in it were
+    removed from the repository; they are in its git history.)
 
 12. **Not a second state, yet.** Every script, module and path says Virginia (`va`,
     `virginia*`). A `STATE=` parameter and a `states/va/` layout would be the next shape if a

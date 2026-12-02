@@ -123,8 +123,7 @@ The `/your-taxes/virginia/` routes carry Virginia's own chrome in place of the f
 
 Navy carries the page and orange only punctuates it. The stylesheet also stacks the handoff
 under 480px, wraps the track at 320px, and carries the print rules that make the summary a
-readable return. The design comes from the virginia-theme mockup in the repository's
-`report/mockups/`, which is course material outside the handoff.
+readable return.
 
 ### The locality picker: `templates/nodes/inputs/select.html`, `website-static/js/virginia-combo-box.js`
 
@@ -209,7 +208,7 @@ and announce an update.
 Handles a `?demo=1` to `?demo=4` link (from the manifest) or a `?scenario=<file name>` link. It
 fetches that file from `resources/scenarios/`, stores it where the runtime keeps the graph
 (`sessionStorage`, as the browser checks seed it), and reloads without the parameter. These are
-the links `make demo-links` prints. Presentation only; it writes no fact.
+the links `make demo` prints. Presentation only; it writes no fact.
 
 ### Sign, save, resume: `website-static/js/virginia-sign.js`, `website-static/js/virginia-save.js`
 
@@ -531,7 +530,7 @@ make -C ../.. a11y                         # axe over the twenty Virginia screen
 python3 scripts/build-virginia-zip-localities.py <tab20_zcta520_county20_natl.txt>   # rebuild the ZIP lookup
 ```
 
-"Site running" means `make dev` or `make up` at the repository root.
+"Site running" means `make dev` or `make demo` at the repository root.
 
 The 50 households are chosen to hit the edges of the rules:
 
@@ -551,13 +550,13 @@ The 50 households are chosen to hit the edges of the rules:
   W-2 with a blank box 15, a non-resident, the 6.3% and 7% use-tax tiers, a refund after
   estimated payments, and the four demos.
 
-The two browser checks run from the repository root with Node from `stack/toolchain.sh` and a
-Playwright and axe-core pinned in `stack/browser-tools/`, installed with Chromium on first use.
+The two browser checks run from the repository root with this folder's own Playwright and an
+axe-core installed beside it, with Chromium, on first use.
 The scripts still run on their own (`CASES=… node scripts/virginia-cases.cjs`, with
 `PLAYWRIGHT_MODULE` and `AXE_PATH` naming any other Playwright and axe).
 
 `make handoff-verify` at the root clones the IRS repository at the pin, applies the change set
-as one patch, and runs the no-JVM checks inside it.
+as one patch, and confirms the result is this folder, byte for byte.
 
 ## What a state would still have to build
 
@@ -593,7 +592,7 @@ In rough order of size:
    starting with the two readings flagged above: the joint-return age deduction and the
    unemployment subdivision.
 9. **Maintenance.** The IRS stack this sits on is labelled draft and changes weekly; this
-   repository pins one commit of each library (`make bump-pin` moves one, with a drift report).
+   repository pins one commit of each library (its `IRS_PINS.md` says how to move one).
 
 Nothing here is branded as, or endorsed by, the IRS or Virginia Tax. Every Virginia screen
 says that it is a demonstration.

@@ -13,7 +13,7 @@ prepopulated state return, each field is one of five kinds.
 | **D** | arithmetic on the lines above | the taxpayer, by hand | computed by the engine, never editable |
 
 Prototype status: **built** means the rule is in one of the `facts/virginia*.xml` modules; **mockup** means it
-is in the walkthrough mockup only; **gap** means neither.
+was in the design mockup only (design history, no longer in the repository); **gap** means neither.
 
 ## Page 1: who is filing
 

@@ -10,10 +10,9 @@ change into the Virginia fact modules (`facts/virginia*.xml`, whichever holds th
 `flow/your-taxes-virginia.xml` and `locales/virginia_es.yaml`.
 
 It is a prototype. There is no sign-in, and the review workflow is stored in local files; a pull
-request per publish is optional (`WORKBENCH_GIT_PR=1`). It is the built version of two mockup
-sets kept as course material in the repository's `report/mockups/`: rules-workbench (values,
-rules, examples, review, requests) and law-to-screen (the law, tax years, the question builder,
-the words, the footprint, the publish rail).
+request per publish is optional (`WORKBENCH_GIT_PR=1`). It is the built version of two earlier
+design mockups: rules-workbench (values, rules, examples, review, requests) and law-to-screen
+(the law, tax years, the question builder, the words, the footprint, the publish rail).
 
 ```bash
 make workbench          # http://localhost:3011   (or: node workbench/server.mjs)

@@ -1,5 +1,4 @@
-/* Rules Workbench. The palette and type are the Virginia theme from
-   docs/virginia/mockups/virginia-theme.html; the layout follows rules-workbench.html. */
+/* Rules Workbench. The palette and type are the Virginia theme (styles/components/virginia.css). */
 :root {
   --va-navy: #13294b;
   --va-orange: #e57200;
@@ -238,7 +237,7 @@ dialog .df { padding: 12px 18px; border-top: 1px solid var(--va-line); display: 
 @media (max-width: 1100px) { .split { grid-template-columns: 1fr; } .line { grid-template-columns: 70px minmax(0,1fr); } .line > :nth-child(n+3) { grid-column: 2; } }
 @media (max-width: 800px) { .wb { grid-template-columns: 1fr; } .side { display: none; } .approvals { grid-template-columns: 1fr; } }
 
-/* ---------- The law-to-screen views (docs/virginia/mockups/law-to-screen.html) ---------- */
+/* ---------- The law-to-screen views ---------- */
 .wb-top .year select { font: inherit; font-size: 13px; padding: 3px 6px; border-radius: 4px; border: 0; background: rgba(255,255,255,.14); color: #fff; }
 .wb-top .year select option { color: var(--va-ink); }
 .avatar.translator { background: #8168b3; }

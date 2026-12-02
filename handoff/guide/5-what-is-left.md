@@ -24,7 +24,7 @@ The Virginia figures were read from the Code at law.lis.virginia.gov and from th
 ## The stack underneath moves
 
 The IRS labels the stack draft and changes it often; this work pins one commit of each
-repository (`IRS_PINS.md`). `make bump-pin` moves a pin, and `make handoff-verify` then says
-whether the patch still applies.
+repository. `IRS_PINS.md` says how to move a pin, and `make handoff-verify` then says whether
+the patch still applies.
 
-Back to [the handoff's front page](../README.md).
+Next: [6. From prototype to service](6-from-prototype-to-service.md)

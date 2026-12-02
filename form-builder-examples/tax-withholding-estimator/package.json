@@ -1,5 +1,0 @@
-{
-  "devDependencies": {
-    "taxpert": "file:../../taxpert/packages/ui"
-  }
-}

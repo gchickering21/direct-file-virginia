@@ -234,11 +234,6 @@
         <p>What the checks found for this build: fifty households, an accessibility scan of every screen, and the test suite.</p>
         <p class="va-item__go"><a href="../proof/">Open the proof page</a></p>
       </li>
-      <li id="va-mockups-item" hidden>
-        <p class="va-item__name">The design mockups</p>
-        <p>The three pages this was designed from. Course material, not part of the handoff.</p>
-        <p class="va-item__go"><a href="../../mockups/law-to-screen.html">Law to screen</a><a href="../../mockups/rules-workbench.html">The rules workbench</a><a href="../../mockups/virginia-theme.html">The Virginia theme</a></p>
-      </li>
     </ul>
     </section>
 
@@ -280,7 +275,7 @@
       </li>
       <li>
         <p class="va-item__name">Running it and changing it</p>
-        <p class="va-item__go"><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/README.md">The README</a><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/GETTING_STARTED.md">Getting started</a><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/CONTRIBUTING.md">Contributing</a></p>
+        <p class="va-item__go"><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/README.md">The README</a><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/GETTING_STARTED.md">Getting started</a><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/docs/changing-the-return.md">Changing it</a></p>
       </li>
       <li>
         <p class="va-item__name"><a href="https://github.com/gchickering21/direct-file-virginia/tree/main/virginia/direct-file/docs/adr">The decision records</a></p>
@@ -306,12 +301,9 @@
         <p class="va-item__name"><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/handoff/policy/form-760-field-map.md">The Form 760 field map</a></p>
         <p>Every field on the form, and where it would come from.</p>
       </li>
-    </ul>
-
-    <h3>The course material</h3>
-    <ul class="va-items">
       <li>
-        <p class="va-item__go"><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/report/NOTES.md">The dated working notes</a><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/handoff/policy/sources.md">The sources</a></p>
+        <p class="va-item__name"><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/handoff/policy/sources.md">The sources</a></p>
+        <p>Every figure's source in the Code of Virginia and the Form 760 instructions, with the date it was read.</p>
       </li>
     </ul>
     </section>
@@ -412,9 +404,7 @@
         document.getElementById('va-households').innerHTML = `<ul class="va-start__cards">${demos.map(card).join('')}</ul>`;
       } catch (e) { console.warn('start page: the household cards stay as the plain list:', e.message); }
     })();
-    // The mockups are copied in by make site-demo, so a development build has none: show the item only when they are there.
-    fetch('../../mockups/law-to-screen.html', { method: 'HEAD' }).then(r => { if (r.ok) document.getElementById('va-mockups-item').hidden = false; }).catch(() => {});
-    // Likewise the Fact Explorer, built in by stack/fact-explorer.sh beside the site.
+    // The Fact Explorer is built in by the repository root's scripts/fact-explorer.sh beside the site, so a development build has none: show the item only when it is there.
     fetch('../../../../fact-explorer/data/apps.json', { method: 'HEAD' }).then(r => { if (r.ok) document.getElementById('va-explorer-item').hidden = false; }).catch(() => {});
     // The live Workbench is a local Node server, so it is linked only where it can be running; the
     // read-only copy is built into the hosted site (make site-demo), not into make dev or make demo.

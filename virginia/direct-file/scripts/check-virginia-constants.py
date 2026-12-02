@@ -12,7 +12,7 @@
    code or rate) rather than silently taking "" or 5.3%.
 
 3. Every fact in every Virginia module has a <Description>: a rule names its law and its line of
-   the Form 760 instructions, a helper says which rule or screen it serves (CONTRIBUTING.md, rule 3).
+   the Form 760 instructions, a helper says which rule or screen it serves.
 """
 import pathlib, re, sys
 

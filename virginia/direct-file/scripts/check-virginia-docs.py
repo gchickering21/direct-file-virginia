@@ -27,7 +27,6 @@ DOCS = HANDOFF + [
     ROOT / "handoff/BRIEF.md",
     PORT / "docs/virginia/README.md",
     ROOT / "GETTING_STARTED.md",
-    ROOT / "CONTRIBUTING.md",
 ] + [pathlib.Path(p) for p in sorted(glob.glob(str(PORT / "docs/adr/*.md")))] \
   + [pathlib.Path(p) for p in sorted(glob.glob(str(ROOT / "docs/*.md")))]
 DOCS = [d for d in DOCS if d.exists()]  # the root guides are not in a clone of the IRS repository
