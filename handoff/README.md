@@ -82,7 +82,7 @@ git apply --directory=direct-file --index ../path/to/handoff/patches/virginia.pa
 ```
 
 `make handoff-verify` does exactly that against a fresh clone and runs the no-JVM checks
-inside it. It ran clean on 2026-11-30.
+inside it. It ran clean on 2026-12-01.
 
 The port builds against three other IRS repositories: `fact-graph`, `form-builder` and
 `taxpert`. Clone them beside `form-builder-examples` at the commits in `IRS_PINS.md`. The
