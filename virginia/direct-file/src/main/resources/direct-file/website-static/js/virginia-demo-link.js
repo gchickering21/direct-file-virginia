@@ -7,7 +7,8 @@
 // scripts/virginia-a11y.cjs) seed a household. This does the same from a URL: fetch the scenario,
 // store it, and reload the page without the parameter so the runtime starts from the stored graph.
 // Fetch is asynchronous, so the first paint is the empty return; the reload a moment later is the
-// household. Nothing here writes a fact.
+// household. It also leaves `virginia:demo` in sessionStorage, the mark virginia-start-link.js reads.
+// Nothing here writes a fact.
 const params = new URLSearchParams(window.location.search)
 const demo = params.get('demo')
 const scenario = params.get('scenario')
@@ -31,6 +32,8 @@ if (demo || scenario) {
     .then(text => {
       JSON.parse(text)
       sessionStorage.setItem('direct-file:factGraph', text)
+      // Marks the session as a demo walk-through, which is when virginia-start-link.js shows its link.
+      sessionStorage.setItem('virginia:demo', demo || scenario)
       params.delete('demo')
       params.delete('scenario')
       const rest = params.toString()

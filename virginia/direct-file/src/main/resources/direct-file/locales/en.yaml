@@ -242,6 +242,7 @@ virginia:
   # The words website-static/js/virginia-*.js show, rendered into <template id="va-strings"> by
   # templates/fragments/js-templates.html per language. {0}, {1} are filled in by the script.
   ui:
+    back-to-start: Back to the start page
     corrections:
       same: "What you owe did not change: {0}."
       changed: "Now {0}. Before this correction, {1}."

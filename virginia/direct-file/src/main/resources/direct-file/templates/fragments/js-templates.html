@@ -15,6 +15,10 @@
     </div>
   </div>
 </template>
+<!--/* The link back to the start page, on every page and in the page's language. Inert until
+       js/virginia-start-link.js clones it, which it does only in a demo household's session; the
+       script sets the address. */-->
+<template id="va-start-link"><a class="usa-button usa-button--outline va-start__button" th:text="#{virginia.ui.back-to-start}"></a></template>
 <th:block th:if="${currentPageRoute != null and #strings.startsWith(currentPageRoute, '/your-taxes/virginia/')}">
 <!--/* The words the Virginia scripts (website-static/js/virginia-*.js) show, rendered per language
        from the virginia.ui.* keys so that a script never carries English onto the Spanish site.

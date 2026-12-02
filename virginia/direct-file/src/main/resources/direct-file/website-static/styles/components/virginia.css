@@ -754,9 +754,34 @@ body:has(.va-masthead) main a.usa-link {
   .va-masthead .va-masthead__name { font-size: 1.125rem; }
 }
 
+/* ---------- The way back to the start page (every route, demo sessions only) ---------- */
+
+/* js/virginia-start-link.js puts this row first in <main> while the session is a demo household's.
+   It is on federal pages too, so it takes no Virginia colour: a small outline button, the design
+   system's own, with an arrow before its words. */
+.va-start {
+  margin: 0 0 1rem;
+  max-width: none;
+}
+
+.va-start .va-start__button {
+  font-size: var(--font-size-2xs);
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  width: auto;
+}
+
+.va-start .va-start__button::before {
+  content: "\2190\00a0";
+}
+
 /* ---------- Print: the summary as a readable return ---------- */
 
 @media print {
+  .va-start {
+    display: none;
+  }
+
   body:has(.va-masthead) {
     .va-demo-strip,
     .va-masthead .language-switcher,

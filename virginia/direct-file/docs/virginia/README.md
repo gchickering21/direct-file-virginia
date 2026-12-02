@@ -210,6 +210,13 @@ fetches that file from `resources/scenarios/`, stores it where the runtime keeps
 (`sessionStorage`, as the browser checks seed it), and reloads without the parameter. These are
 the links `make demo` prints. Presentation only; it writes no fact.
 
+### Back to the start page: `website-static/js/virginia-start-link.js`
+
+While the session is a demo household's (the demo link leaves a mark in `sessionStorage`), every
+screen, federal and Virginia, carries a "Back to the start page" link at the top of the page. Its
+words come from `virginia.ui.back-to-start` through a template in `fragments/js-templates.html`.
+A page reached any other way has no such link. Presentation only; it writes no fact.
+
 ### Sign, save, resume: `website-static/js/virginia-sign.js`, `website-static/js/virginia-save.js`
 
 The sign screen's "Send to Virginia Tax" button refuses without the declaration box checked.

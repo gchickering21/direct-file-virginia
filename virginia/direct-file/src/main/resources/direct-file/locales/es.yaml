@@ -212,6 +212,7 @@ virginia:
     state-help: Virginia Tax, para preguntas sobre una declaración real de Virginia
     federal-help: IRS, para preguntas sobre su declaración federal
   ui:
+    back-to-start: Volver a la página de inicio
     corrections:
       same: "Lo que debe no cambió: {0}."
       changed: "Ahora {0}. Antes de esta corrección, {1}."
