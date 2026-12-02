@@ -22,7 +22,7 @@ export function ruleState (fact) {
 
 export function viewRule (path) {
   const f = S.model.facts.get(path)
-  if (!f) return `<p>No fact ${esc(path)}. <a href="#/">Back to Form 760</a></p>`
+  if (!f) return `<p>No fact ${esc(path)}. <a href="#/lines">Back to Form 760</a></p>`
   if (f.kind === 'value') { location.hash = '#/values'; return '' }
   const c = activeChange()
   const st = f.kind === 'rule' ? ruleState(f) : null
@@ -49,7 +49,7 @@ export function viewRule (path) {
       <div class="legend"><span><span class="ty asked">Asked</span> the filer answers it</span><span><span class="ty federal">Federal</span> from the federal return</span><span><span class="ty calc">Calc</span> another rule</span><span><span class="ty value">Value</span> from the values table</span><span><span class="ty req">Requested</span> engineering is adding it</span></div>`
   }
   return `
-    <div class="crumb"><a href="#/">Form 760</a> › ${f.line ? `Line ${esc(f.line.label)}` : esc(f.name)}</div>
+    <div class="crumb"><a href="#/lines">Form 760</a> › ${f.line ? `Line ${esc(f.line.label)}` : esc(f.name)}</div>
     ${other && other !== c ? `<p class="pill warn" style="display:inline-block;margin-bottom:10px">Change #${other.id} (${STATUS[other.status][0].toLowerCase()}) already edits this rule. <a href="#/change/${other.id}">Open it</a></p>` : ''}
     <div class="split">
       <div class="stack">

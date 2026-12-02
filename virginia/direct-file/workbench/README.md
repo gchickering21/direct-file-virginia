@@ -58,7 +58,10 @@ The work goes like this:
    the figures in the text as candidates), the screens that quote those figures, a question if the
    law turns on something the return does not know, and a request if it cannot be modelled. Each
    proposal is a suggestion the author opens or ignores; nothing is written from it.
-1. **Find the line.** The home page is Form 760 line by line, with the statute for each. Every
+1. **Find the line.** The page opens on *Start here*: five tabs (`#/start/<tab>`, `ui/views/start.js`) on what the
+   workbench is for, what a person can do in it, a few small things to try, how it meets the IRS
+   tools, and who does what. *Form 760 lines* is the return
+   line by line, with the statute for each. Every
    "§ 58.1-3xx" in the workbench is a link to that section of the Code of Virginia.
 2. **Change a value** (the Values page) **or a rule** (click a line). The first edit starts a draft.
    - The Values page is **values by tax year**: a column per year, a figure either set by a law for
@@ -192,7 +195,7 @@ the file, or if it throws, verify goes on as before. `WORKBENCH_MODEL=…` point
 | `lib/reports.mjs` | Coverage, the export contract, the Spanish status, and the small YAML key reader they use |
 | `lib/oracle.mjs` | The hook for `scripts/lib/virginia-model.cjs` |
 | `lib/node.mjs` | Where the files are (every `facts/virginia*.xml` is a module); loading the engine in Node |
-| `ui/` | The page: `app.js` (the entry point), `state.js` (`S` and the shared helpers), `shell.js` (the router and chrome), `draft.js` (the active draft), `runner.js` (the examples in a worker, the impact of a draft), `chips.js`, `dialogs.js`, `events.js` (the click, change and input handlers), `model.js` (rules as trees, plain language ⇄ XML; values by year), `worker.js`; and one module per view under `ui/views/`: home, values, rule, examples, changes, requests, lists, reports, questions, screens, law |
+| `ui/` | The page: `app.js` (the entry point), `state.js` (`S` and the shared helpers), `shell.js` (the router and chrome), `draft.js` (the active draft), `runner.js` (the examples in a worker, the impact of a draft), `chips.js`, `dialogs.js`, `events.js` (the click, change and input handlers), `model.js` (rules as trees, plain language ⇄ XML; values by year), `worker.js`; and one module per view under `ui/views/`: start, home, values, rule, examples, changes, requests, lists, reports, questions, screens, law |
 | `federal-inputs.json` | The federal facts Virginia reads, and how the sandbox stands each one in |
 | `examples/virginia.json` | The worked examples. Authored here, not in `scenarios/`, which `make export-scenarios` regenerates |
 | `data/people.json` | Who can act, and in which role |

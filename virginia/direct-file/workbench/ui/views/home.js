@@ -1,5 +1,5 @@
-// Form 760 line by line, with the statute beside each, and the cards for what the current person
-// has to do.
+// Form 760 line by line (#/lines), with the statute beside each, and the cards for what the current
+// person has to do.
 
 import { derivedTree, describePath, elementKids, humanize, literalLabel, shortName } from '../model.js'
 import { lineStatus } from '../chips.js'

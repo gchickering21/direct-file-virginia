@@ -15,6 +15,7 @@ import { REPORTS, loadReport, viewReport } from './views/reports.js'
 import { viewRequests } from './views/requests.js'
 import { viewRule } from './views/rule.js'
 import { viewScreen, viewScreens } from './views/screens.js'
+import { viewStart } from './views/start.js'
 import { viewYears } from './views/values.js'
 
 export async function refresh () {
@@ -32,8 +33,8 @@ export function render () {
   renderStrip()
   renderNav()
   const [view, arg] = S.route
-  const views = { '': viewHome, values: viewYears, rule: viewRule, examples: viewExamples, changes: viewChanges, change: viewChange, requests: viewRequests, federal: viewFederal, all: viewAll, coverage: viewReport, exports: viewReport, spanish: viewReport, history: viewReport, questions: viewQuestions, question: viewQuestionBuilder, screens: viewScreens, screen: viewScreen }
-  let fn = views[view] || viewHome
+  const views = { '': viewStart, start: viewStart, lines: viewHome, values: viewYears, rule: viewRule, examples: viewExamples, changes: viewChanges, change: viewChange, requests: viewRequests, federal: viewFederal, all: viewAll, coverage: viewReport, exports: viewReport, spanish: viewReport, history: viewReport, questions: viewQuestions, question: viewQuestionBuilder, screens: viewScreens, screen: viewScreen }
+  let fn = views[view] || viewStart
   if (view === 'change' && S.route[2] === 'impact') fn = viewImpact
   if (view !== 'question') clearQuestionState()
   const argText = view === 'question' ? S.route.slice(1).join('/') : arg ? decodeURIComponent(arg) : undefined
@@ -81,7 +82,7 @@ export function renderStrip () {
 
 function renderNav () {
   const [view] = S.route
-  for (const a of document.querySelectorAll('[data-nav]')) a.classList.toggle('on', (a.dataset.nav === 'home' && !view) || a.dataset.nav === view || (view === 'rule' && a.dataset.nav === 'home') || (view === 'change' && a.dataset.nav === 'changes'))
+  for (const a of document.querySelectorAll('[data-nav]')) a.classList.toggle('on', (a.dataset.nav === 'start' && (!view || view === 'start')) || a.dataset.nav === view || ((view === 'lines' || view === 'rule') && a.dataset.nav === 'home') || (view === 'change' && a.dataset.nav === 'changes'))
   const facts = [...S.model.facts.values()]
   $('#n-values').textContent = facts.filter(f => f.kind === 'value').length
   $('#n-examples').textContent = S.data.examplesFile.examples.length
