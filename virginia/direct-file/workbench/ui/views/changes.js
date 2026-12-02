@@ -1,14 +1,14 @@
 // Changes and review: the list, one change with its plain summary, code diff, approvals and
-// conversation; the verify panel; the publish rail; the Spanish panel; and the footprint page.
+// conversation; the verify panel; the publish rail; and the footprint page.
 
 import { derivedTree, formatResult, literalLabel } from '../model.js'
 import { pages } from '../../lib/flow.js'
-import { applyBaselineEdits, applyChange, applyExampleEdits, translationNeeds } from '../../lib/xml-edit.js'
+import { applyBaselineEdits, applyChange, applyExampleEdits } from '../../lib/xml-edit.js'
 import { chipName, lineName, statusPill } from '../chips.js'
 import { activeChange, published } from '../draft.js'
 import { computeImpact, differences, run } from '../runner.js'
 import { refresh, render } from '../shell.js'
-import { $, ROLE, S, api, canEdit, cite, esc, explain, me, personName, toast } from '../state.js'
+import { $, ROLE, S, api, canEdit, cite, esc, explain, me, personName } from '../state.js'
 import { proposalsPanel } from './law.js'
 import { ANSWERS, renderPagePreview } from './questions.js'
 import { at, renderRoot } from './rule.js'
@@ -17,10 +17,10 @@ export function viewChanges () {
   const rows = [...S.data.changes].reverse().map(c => `<tr>
     <td>#${c.id}</td><td><a href="#/change/${c.id}"><b>${esc(c.title)}</b></a><br><span class="cite">${c.edits.length} edits · ${c.exampleEdits.length} example edits</span></td>
     <td>${esc(personName(c.author))}</td><td>${statusPill(c)}</td>
-    <td>${['policy', 'engineering', ...(c.edits.some(e => e.type === 'question' || e.type === 'text') ? ['translation'] : [])].map(k => c.approvals.some(a => a.kind === k) ? `<span class="pill ok">${k} ✓</span>` : `<span class="pill">${k}</span>`).join(' ')}</td>
+    <td>${['policy', 'engineering'].map(k => c.approvals.some(a => a.kind === k) ? `<span class="pill ok">${k} ✓</span>` : `<span class="pill">${k}</span>`).join(' ')}</td>
     <td class="cite">${new Date(c.updated).toLocaleString()}</td></tr>`).join('')
   return `<div class="toolbar"><div><h1>Changes</h1><p class="sub" style="margin:0">A change goes through four steps: draft, checks, approvals, published.</p></div>${canEdit() ? '<div class="acts"><button class="btn" data-act="new-change">+ Start a change from the law</button></div>' : ''}</div>
-    ${explain('Raising the standard deduction. The author types the new figure and where it comes from. The worked examples rerun. A policy reviewer and an engineer approve, and an engineer publishes. Words on a screen also need the translator.' + (S.data.changes.some(c => /^Example:/.test(c.title)) ? ' The changes below marked “Example” are samples to open and read.' : ''))}
+    ${explain('Raising the standard deduction. The author types the new figure and where it comes from. The worked examples rerun. A policy reviewer and an engineer approve, and an engineer publishes.' + (S.data.changes.some(c => /^Example:/.test(c.title)) ? ' The changes below marked “Example” are samples to open and read.' : ''))}
     ${rows ? `<table class="grid"><thead><tr><th>#</th><th>Change</th><th>Author</th><th>Status</th><th>Approvals</th><th>Updated</th></tr></thead><tbody>${rows}</tbody></table>` : '<div class="empty-state">No changes yet. Edit a value, a rule or a screen to start one.</div>'}`
 }
 
@@ -46,13 +46,13 @@ export function viewChange (id) {
     const exp = ex ? Object.entries(ex.expect).map(([pp, v]) => `${esc(lineName(pp))} ${old && old.expect[pp] !== undefined && String(old.expect[pp]) !== String(v) ? `<span class="was">${esc(formatResult(old.expect[pp]))}</span>` : ''}<b>${esc(formatResult(v))}</b>`).join(' · ') : ''
     items.push(`<div class="diff-item"><span class="sym ${e.op === 'remove' ? 'rm' : 'add'}">${e.op === 'remove' ? '−' : '+'}</span><div><p><b>Example “${esc(ex?.title || e.id)}”</b> ${e.op === 'add' ? 'added' : e.op === 'remove' ? 'removed' : 'updated'}</p><span class="cite">${exp}</span></div></div>`)
   }
-  const needsTranslation = c.edits.some(e => e.type === 'question' || e.type === 'text')
+  const touchesScreens = c.edits.some(e => e.type === 'question' || e.type === 'text')
   const approvalBox = kind => {
     const a = c.approvals.find(x => x.kind === kind)
-    const role = { policy: 'policy-reviewer', engineering: 'engineer', translation: 'translator' }[kind]
+    const role = { policy: 'policy-reviewer', engineering: 'engineer' }[kind]
     const canApprove = c.status === 'review' && p.role === role && !mine && !a
-    return `<div class="appr ${a ? 'done' : ''}"><h4>${{ policy: 'Policy review', engineering: 'Engineering review', translation: 'Translation' }[kind]} ${a ? '<span class="pill ok">Approved</span>' : canApprove ? '<span class="pill">Your turn</span>' : ''}</h4>
-      <p>${a ? `${esc(personName(a.by))}, ${new Date(a.at).toLocaleString()}${a.note ? `: “${esc(a.note)}”` : ''}` : kind === 'policy' ? 'Does it say what the law says?' : kind === 'translation' ? 'Does the Spanish say the same? (Enter it below first.)' : `Are the code, tests and screens sound?${mine && p.role === 'engineer' ? ' Another engineer gives this one: you wrote the change.' : ''}`}</p>
+    return `<div class="appr ${a ? 'done' : ''}"><h4>${{ policy: 'Policy review', engineering: 'Engineering review' }[kind]} ${a ? '<span class="pill ok">Approved</span>' : canApprove ? '<span class="pill">Your turn</span>' : ''}</h4>
+      <p>${a ? `${esc(personName(a.by))}, ${new Date(a.at).toLocaleString()}${a.note ? `: “${esc(a.note)}”` : ''}` : kind === 'policy' ? 'Does it say what the law says?' : `Are the code, tests and screens sound?${mine && p.role === 'engineer' ? ' Another engineer gives this one: you wrote the change.' : ''}`}</p>
       ${canApprove ? `<div class="add-row" style="margin-top:8px"><button class="btn ok sm" data-act="approve" data-id="${c.id}">Approve</button><button class="btn sec sm" data-act="request-changes" data-id="${c.id}">Ask for changes</button></div>` : ''}</div>`
   }
   const actions = []
@@ -60,7 +60,7 @@ export function viewChange (id) {
   if (c.status === 'draft' && (mine || p.role === 'engineer') && activeChange()?.id !== c.id) actions.push(`<button class="btn sec" data-act="resume" data-id="${c.id}">Keep editing this draft</button>`)
   if (['review', 'approved'].includes(c.status) && mine) actions.push(`<button class="btn sec" data-act="withdraw" data-id="${c.id}">Take back to draft</button>`)
   if (c.status === 'draft' && mine) actions.push(`<button class="btn danger" data-act="discard" data-id="${c.id}">Discard</button>`)
-  if (c.status === 'approved' && p.role === 'engineer') actions.push(`<button class="btn ok" data-act="publish" data-id="${c.id}">${S.data.tools?.gitPr ? 'Publish and open the pull request' : `Publish to the fact modules${needsTranslation ? ' and the screens' : ''}`}</button>`)
+  if (c.status === 'approved' && p.role === 'engineer') actions.push(`<button class="btn ok" data-act="publish" data-id="${c.id}">${S.data.tools?.gitPr ? 'Publish and open the pull request' : `Publish to the fact modules${touchesScreens ? ' and the screens' : ''}`}</button>`)
   if (c.status === 'published' && canEdit()) actions.push(`<button class="btn danger" data-act="revert" data-id="${c.id}">Roll back…</button>`)
   if (c.status === 'approved' && p.role !== 'engineer' && !mine) actions.push(`<button class="btn sec" data-act="request-changes" data-id="${c.id}">Ask for changes</button>`)
   return `
@@ -75,8 +75,7 @@ export function viewChange (id) {
         ${items.length ? `<div class="diff-plain">${items.join('')}</div>` : '<div class="empty-state">Nothing in this change yet. Set a value for a year, change a rule, add a question or edit a screen while it is your open draft.</div>'}
         ${c.law?.text ? `<details><summary style="font-weight:700;font-size:14px;cursor:pointer;margin-bottom:8px">The law, as pasted</summary><div class="lawbox">${esc(c.law.text)}</div></details>` : ''}
         <details ${p.role === 'engineer' ? 'open' : ''}><summary style="font-weight:700;font-size:14px;cursor:pointer;margin-bottom:8px">Code change</summary><div id="code-diff"><span class="spin"></span> Working it out…</div></details>
-        <div id="spanish-panel">${spanishPanel(c, null)}</div>
-        <div class="approvals ${needsTranslation ? 'three' : ''}">${approvalBox('policy')}${approvalBox('engineering')}${needsTranslation ? approvalBox('translation') : ''}</div>
+        <div class="approvals">${approvalBox('policy')}${approvalBox('engineering')}</div>
         ${actions.length ? `<div class="add-row">${actions.join('')}</div>` : ''}
         ${c.status === 'published' ? `<p class="pill ok" style="display:inline-block;white-space:normal">Published ${new Date(c.published.at).toLocaleString()} by ${esc(personName(c.published.by))}: ${esc(c.published.files.join(', ') || 'examples only')}, ${c.published.examples} examples passing.${c.published.pr ? ` Pull request: <a href="${esc(c.published.pr)}" target="_blank" rel="noopener">${esc(c.published.pr)}</a>.` : c.published.commit ? ` Commit ${esc(c.published.commit.slice(0, 10))}.` : ''}${c.published.commitError ? ` <span class="err">Git: ${esc(c.published.commitError)}</span>` : ''}</p>` : ''}
         <h2>Conversation</h2>
@@ -97,7 +96,6 @@ export async function loadVerify (id) {
     $('#verify').innerHTML = c0.status === 'published' ? `<ul class="checks"><li><span class="dot ok">✓</span><span>Ran at publish, ${new Date(c0.published.at).toLocaleString()}: ${c0.published.examples} worked examples passed, ${c0.published.local ? 'and the change was applied in this browser only' : 'and the files were written'}.</span></li></ul>` : '<p class="muted">Discarded.</p>'
     $('#verify-pill').innerHTML = ''
     const r = $('#rail'); if (r) r.innerHTML = railFor(c0, null)
-    const sp = $('#spanish-panel'); if (sp) sp.innerHTML = ''
     $('#code-diff').innerHTML = c0.published?.local ? '<p class="muted">Published in this browser. The lines, values and screens here now show it.</p>' : '<p class="muted">Published. The change is in the files now.</p>'
     return
   }
@@ -113,8 +111,7 @@ export async function loadVerify (id) {
     if (v.blocked?.length) rows.push(li('req', '#', `Waits on request #${v.blocked.join(', #')}; the examples run once it is built`))
     if (!v.error) rows.push(v.failing.length ? li('bad', '!', `${v.count - v.failing.length} of ${v.count} worked examples pass:<br>${v.failing.map(f => `${esc(f.title)}${f.failures.map(x => `<br><span class="cite">${esc(lineName(x.path))}: law says ${esc(formatResult(x.expected))}, rules give ${esc(formatResult(x.actual))}</span>`).join('')}`).join('<br>')}`) : li('ok', '✓', `All ${v.count} worked examples pass`))
     if (!v.error && !v.local) rows.push(v.schema ? li('ok', '✓', `The changed file fits <code>${esc(v.schema.split('/').pop())}</code> (xmllint)`) : li('wait', '?', 'Schema not checked: xmllint is not installed here'))
-    if (!v.error && !v.local && v.translations?.length) rows.push(v.flowSchema ? li('ok', '✓', `The flow fits <code>${esc(v.flowSchema.split('/').pop())}</code>; the Spanish file reads back`) : li('wait', '?', 'Flow schema not checked: xmllint is not installed here'))
-    if (v.translations?.length) rows.push(v.untranslated?.length ? li('warn', '!', `${v.untranslated.length} of ${v.translations.length} string${v.translations.length === 1 ? '' : 's'} ha${v.untranslated.length === 1 ? 's' : 've'} no Spanish yet. Publishing waits for it.`) : li('ok', '✓', `Spanish in for all ${v.translations.length} string${v.translations.length === 1 ? '' : 's'}`))
+    if (!v.error && !v.local && v.flowChanged) rows.push(v.flowSchema ? li('ok', '✓', `The flow fits <code>${esc(v.flowSchema.split('/').pop())}</code>`) : li('wait', '?', 'Flow schema not checked: xmllint is not installed here'))
     if (v.season) rows.push(li('ok', '→', v.season.effectiveYear && v.season.effectiveYear > v.season.siteYear ? `For the ${v.season.effectiveYear} season: the live ${v.season.siteYear} site is not rebuilt` : `For the live ${v.season.siteYear} season`))
     if (v.oracle?.available) {
       const w = v.oracle.warnings || []
@@ -126,7 +123,7 @@ export async function loadVerify (id) {
   }
   $('#verify').innerHTML = `<ul class="checks">${rows.join('')}</ul><p class="cite" style="margin:8px 0 0">${v.local ? 'Checked in your browser. These run again at publish.' : 'These run again at publish. Nothing is written unless they pass.'}</p>`
   $('#verify-pill').innerHTML = v.ok ? '<span class="pill ok">pass</span>' : '<span class="pill bad">not yet</span>'
-  if (c0) { const r = $('#rail'); if (r) r.innerHTML = railFor(c0, v); const sp = $('#spanish-panel'); if (sp) sp.innerHTML = spanishPanel(c0, v) }
+  if (c0) { const r = $('#rail'); if (r) r.innerHTML = railFor(c0, v) }
   const d = []
   for (const [k, hunks] of Object.entries(v.diffs || {})) {
     if (!hunks.length) continue
@@ -144,8 +141,6 @@ export function viewImpact (id) {
   const examples = applyExampleEdits(S.data.examplesFile.examples, c)
   const counts = { value: 0, schedule: 0, rule: 0, question: 0, text: 0, remove: 0 }
   for (const e of c.edits) counts[e.type === 'remove-question' ? 'remove' : e.type] = (counts[e.type === 'remove-question' ? 'remove' : e.type] || 0) + 1
-  const needs = translationNeeds(c, published())
-  const untranslated = needs.filter(n => !n.es).length
   const routes = [...new Set(c.edits.flatMap(e => e.type === 'text' ? [e.route] : e.type === 'question' ? [e.placement === 'own-screen' ? e.pageRoute : e.route] : []))]
   const draftRun = S.impactFor?.id === c.id ? S.impactFor.run : null
   const diffs = draftRun && I?.base ? differences(I.base, draftRun, examples) : null
@@ -158,7 +153,6 @@ export function viewImpact (id) {
       <div class="kpi ${counts.value + counts.schedule ? 'warn' : ''}"><b>${counts.value + counts.schedule}</b><span>value${counts.value + counts.schedule === 1 ? '' : 's'} changed</span></div>
       <div class="kpi ${counts.rule ? 'warn' : ''}"><b>${counts.rule}</b><span>rule${counts.rule === 1 ? '' : 's'} changed</span></div>
       <div class="kpi ${counts.question ? 'warn' : ''}"><b>${counts.question}</b><span>new question${counts.question === 1 ? '' : 's'}, ${routes.length} screen${routes.length === 1 ? '' : 's'}</span></div>
-      <div class="kpi ${untranslated ? 'bad' : needs.length ? 'ok' : ''}"><b>${needs.length}</b><span>string${needs.length === 1 ? '' : 's'} changed, ${untranslated} await Spanish</span></div>
       <div class="kpi ${diffs?.length ? 'warn' : ''}"><b>${diffs ? `${diffs.length} / ${examples.length}` : '…'}</b><span>worked examples differ</span></div>
       <div class="kpi ok"><b>0</b><span>federal files touched</span></div>
     </div>
@@ -187,7 +181,7 @@ export async function loadImpactRun (id) {
 
 
 export function railFor (c, v) {
-  const req = v?.required || ['policy', 'engineering', ...(c.edits.some(e => e.type === 'question' || e.type === 'text') ? ['translation'] : [])]
+  const req = v?.required || ['policy', 'engineering']
   const has = k => c.approvals.some(a => a.kind === k)
   const n = req.filter(has).length
   const checksOk = v && v.ok
@@ -197,33 +191,12 @@ export function railFor (c, v) {
   const y0 = v?.season?.siteYear || S.data.siteYear
   return `<div class="rail">
     ${stage(st === 'draft' ? 'now' : 'done', 'Draft', `${esc(personName(c.author))}, ${c.edits.length} part${c.edits.length === 1 ? '' : 's'}${c.law ? ', from the law' : ''}`)}
-    ${st === 'published' ? stage('done', 'Checks', `<ul><li>${c.published?.examples ?? '?'} examples passed at publish</li><li>Federal unchanged</li></ul>`) : stage(!v ? 'todo' : checksOk ? 'done' : st === 'draft' ? 'todo' : 'now', 'Checks', v && !v.conflict ? `<ul>${[v.error ? null : 'Rules load, no cycles', v.failing?.length ? `${v.count - v.failing.length} / ${v.count} examples` : `${v.count} / ${v.count} examples`, 'Federal unchanged', v.flowSchema && c.edits.some(e => e.type === 'question' || e.type === 'text') ? 'Flow fits its schema' : null, v.translations?.length ? (v.untranslated?.length ? `${v.untranslated.length} string${v.untranslated.length === 1 ? '' : 's'} await Spanish` : 'Spanish in') : null].filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : v?.conflict ? `<ul><li>${esc(v.conflict)}</li></ul>` : '')}
-    ${stage(st === 'approved' || st === 'published' ? 'done' : st === 'review' ? 'now' : 'todo', `Approvals ${n} / ${req.length}`, `<ul>${req.map(k => `<li>${{ policy: 'Policy', engineering: 'Engineering', translation: 'Spanish' }[k]}${has(k) ? ' ✓' : ''}</li>`).join('')}</ul>`)}
+    ${st === 'published' ? stage('done', 'Checks', `<ul><li>${c.published?.examples ?? '?'} examples passed at publish</li><li>Federal unchanged</li></ul>`) : stage(!v ? 'todo' : checksOk ? 'done' : st === 'draft' ? 'todo' : 'now', 'Checks', v && !v.conflict ? `<ul>${[v.error ? null : 'Rules load, no cycles', v.failing?.length ? `${v.count - v.failing.length} / ${v.count} examples` : `${v.count} / ${v.count} examples`, 'Federal unchanged', v.flowSchema && c.edits.some(e => e.type === 'question' || e.type === 'text') ? 'Flow fits its schema' : null].filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : v?.conflict ? `<ul><li>${esc(v.conflict)}</li></ul>` : '')}
+    ${stage(st === 'approved' || st === 'published' ? 'done' : st === 'review' ? 'now' : 'todo', `Approvals ${n} / ${req.length}`, `<ul>${req.map(k => `<li>${{ policy: 'Policy', engineering: 'Engineering' }[k]}${has(k) ? ' ✓' : ''}</li>`).join('')}</ul>`)}
     ${stage(st === 'published' ? 'done' : st === 'approved' ? 'now' : 'todo', S.data.tools?.gitPr ? 'Pull request' : 'Publish', st === 'published' ? (c.published?.pr ? `<a href="${esc(c.published.pr)}" target="_blank" rel="noopener">${esc(c.published.pr.replace(/^https?:\/\/(www\.)?/, ''))}</a>` : c.published?.commit ? `commit ${esc(c.published.commit.slice(0, 10))}` : `written to ${esc((c.published?.files || []).map(f => f.split('/').pop()).join(', ') || 'the files')}`) : S.data.tools?.gitPr ? 'Opened by the tool, with the plain summary as its description' : 'An engineer writes the files')}
     ${stage(st === 'published' ? 'done' : 'todo', 'Built', y && y > y0 ? `Into the ${y} season site` : `Into the ${y0} season site`)}
     ${stage('todo', 'Live', y && y > y0 ? `When the ${y} season opens, Jan ${y + 1}. The ${y0} site is not rebuilt.` : `On the next build of the live ${y0} site.`)}
   </div>`
-}
-
-export function spanishPanel (c, v) {
-  const needs = v?.translations || translationNeeds(c, published())
-  if (!needs.length) return ''
-  const p = me()
-  const may = ['draft', 'review'].includes(c.status) && (p.role === 'translator' || p.id === c.author || p.role === 'engineer')
-  const rows = needs.map(n => `<div class="tr-row"><div><span class="cite">${esc(n.route.split('/').pop())} · ${esc(n.key)}</span><div class="en">${esc(n.en)}</div></div><div>${may && !n.auto ? `<textarea data-es="${esc(n.route)}|${esc(n.key)}" aria-label="Spanish" placeholder="Español">${esc(n.es || '')}</textarea>` : `<div class="ed ro ${n.es ? '' : 'missing'}">${esc(n.es || 'no Spanish yet')}</div>`}${n.auto ? '<span class="cite">translated by the tool</span>' : ''}</div></div>`)
-  return `<div class="panel"><div class="panel-h">Spanish ${needs.every(n => n.es) ? '<span class="pill ok">complete</span>' : `<span class="pill warn">${needs.filter(n => !n.es).length} to go</span>`}</div><div class="panel-b">
-    <p class="cite" style="margin:0 0 8px">${esc(needs.length)} string${needs.length === 1 ? '' : 's'} this change adds or changes. ${p.role === 'translator' ? 'Enter the Spanish, save, then approve.' : 'The translator (Ana P.) enters it and gives the translation approval; the author may draft it.'}</p>
-    ${rows.join('')}
-    ${may ? `<div class="add-row"><button class="btn sm" data-act="spanish-save" data-id="${c.id}">Save Spanish</button></div>` : ''}
-  </div></div>`
-}
-
-export async function saveSpanish (id) {
-  const spanish = {}
-  for (const t of document.querySelectorAll('[data-es]')) spanish[t.dataset.es] = t.value
-  await api('POST', `/api/changes/${id}/action`, { action: 'spanish', spanish })
-  toast('Spanish saved.')
-  await refresh()
 }
 
 

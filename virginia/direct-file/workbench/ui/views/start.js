@@ -26,10 +26,10 @@ export function viewStart (tab) {
   const does = [
     ['#/lines', 'Read how a line is worked out', `Each of the ${lines.length} Form 760 lines here, as an “if … then … otherwise” sentence beside the section of the Code of Virginia it comes from.`],
     ['#/values', 'See the figures, year by year', `The ${values.length} amounts, rates and thresholds the rules use, with a column per tax year and the source of each.`],
-    ['#/questions', 'See what a filer is asked', `The ${asked.length} questions the Virginia return asks, and the screens that ask them, in English and Spanish.`],
+    ['#/questions', 'See what a filer is asked', `The ${asked.length} questions the Virginia return asks, and the screens that ask them.`],
     ['#/examples', 'Check the rules against households', `${examples.length} worked examples: a household, and what the law says its lines must be. They rerun in your browser.`],
     ['#/changes', 'Change a rule, with review', 'Draft a change to a value, a rule, a question or the words on a screen. It is published only after a policy reviewer and an engineer approve.'],
-    ['#/coverage', 'Read the reports', 'Which lines are modelled and tested, which federal facts Virginia reads, what still needs Spanish, and what has been published.']
+    ['#/coverage', 'Read the reports', 'Which lines are modelled and tested, and which federal facts Virginia reads.']
   ]
 
   const local = edit ? '' : '<span class="pill">For a policy author or an engineer</span>'
@@ -40,8 +40,8 @@ export function viewStart (tab) {
   const panels = {
     about: `
       <p class="start-p">A tax return is computed from rules: figures such as the standard deduction, the arithmetic of each line, the questions a filer answers, and the words on each screen. Those usually live in code that only engineers read, so a change in the law passes through several hands before it reaches the form, and policy staff cannot easily confirm that it arrived intact.</p>
-      <p class="start-p">Here the same rules that run the Virginia return are laid out line by line. A change is drafted in plain language, tested against worked examples as it is typed, approved by a policy reviewer and an engineer (and a translator when words change), and only then written into the files the site is built from.</p>
-      ${STATIC ? '<p class="start-note"><b>You can try it here.</b> Pick who you are in the top right, then change a value, a rule or a screen, send it for review, approve it and publish it. Everything you do is kept in this browser only: nobody else sees it, and “Start over” in the bar above undoes it.</p>' : '<p class="start-note"><b>It is a prototype.</b> There is no sign-in: pick who you are in the top right to see the Workbench as a policy author, a policy reviewer, an engineer or a translator.</p>'}`,
+      <p class="start-p">Here the same rules that run the Virginia return are laid out line by line. A change is drafted in plain language, tested against worked examples as it is typed, approved by a policy reviewer and an engineer, and only then written into the files the site is built from.</p>
+      ${STATIC ? '<p class="start-note"><b>You can try it here.</b> Pick who you are in the top right, then change a value, a rule or a screen, send it for review, approve it and publish it. Everything you do is kept in this browser only: nobody else sees it, and “Start over” in the bar above undoes it.</p>' : '<p class="start-note"><b>It is a prototype.</b> There is no sign-in: pick who you are in the top right to see the Workbench as a policy author, a policy reviewer or an engineer.</p>'}`,
     do: `
       <div class="start-does">${does.map(([href, t, d]) => `<a href="${href}"><b>${esc(t)}</b><span>${esc(d)}</span></a>`).join('')}</div>`,
     try: `
@@ -106,12 +106,11 @@ export function viewStart (tab) {
       <p class="start-p">The Virginia return is built on three open-source IRS libraries: Fact Graph, Form Builder and the Taxpert developer workspace. The Workbench was written for this project and sits beside them. It already shares their files and their engine. “Could be” is what has not been built.</p>
       <div class="start-tools">${TOOLS.map(([t, what, now, next]) => `<section><h3>${t}</h3><p class="cite">${what}</p><p><b>Today.</b> ${now}</p><p><b>Could be.</b> ${next}</p></section>`).join('')}</div>`,
     roles: `
-      <p class="start-p">A change needs more than one person. Pick who you are in the top right to see the Workbench as each of them.</p>
+      <p class="start-p">A change needs more than one person. Pick who you are in the top right to see the Workbench as each of them: the menu on the left shows the pages that person uses.</p>
       <dl class="start-roles">
         <dt>Policy author</dt><dd>Drafts the change: sets values, edits rules, adds questions, edits the words, writes worked examples.</dd>
         <dt>Policy reviewer</dt><dd>Reads the plain summary and confirms it says what the law says.</dd>
         <dt>Engineer</dt><dd>Reads the change as code, approves it, publishes it, and builds what the return cannot model yet.</dd>
-        <dt>Translator</dt><dd>Enters the Spanish for any words a change adds or changes.</dd>
       </dl>`
   }
   const at = TABS.findIndex(([k]) => k === tab)
@@ -145,7 +144,7 @@ const TOOLS = [
     'The worked examples run in the same engine the site runs in the browser, and every rule here is stored as Fact Graph XML. A result here is computed the way the site computes it.',
     'Nothing more is needed. A newer engine is picked up by pointing the Workbench at the new bundle.'],
   ['Form Builder', 'Turns the rules, screens and words into the website',
-    'Publishing a change writes the same three kinds of file Form Builder reads: the fact modules, the screen flow and the Spanish. The next site build carries the change.',
+    'Publishing a change writes the same three kinds of file Form Builder reads: the fact modules, the screen flow and the words on each screen. The next site build carries the change.',
     'A publish could start that build itself and show the real page as the preview. Today the Workbench draws its own preview of a screen.'],
   ['The federal return', 'The IRS reference application: Direct File on Form Builder',
     'A Virginia rule may read a federal fact only if the federal return already hands it to states. The <a href="#/federal">federal facts</a> page lists the ones Virginia reads, and the <a href="#/exports">export contract</a> report checks each one.',

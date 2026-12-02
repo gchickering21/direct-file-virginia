@@ -17,9 +17,6 @@ export function viewHome () {
     for (const c of open.filter(c => c.status === 'approved')) cards.push(`<a class="ok" href="#/change/${c.id}"><b>Publish change #${c.id}</b><span class="cite">Both approvals are in.</span></a>`)
     for (const r of S.data.requests.filter(r => r.status === 'open')) cards.push(`<a class="wait" href="#/requests"><b>Request #${r.id}</b><span class="cite">${esc(r.question)}</span></a>`)
   }
-  if (p.role === 'translator') {
-    for (const c of open.filter(c => ['draft', 'review'].includes(c.status) && c.edits.some(e => e.type === 'question' || e.type === 'text') && !c.approvals.some(a => a.kind === 'translation'))) cards.push(`<a class="wait" href="#/change/${c.id}"><b>Spanish for change #${c.id}</b><span class="cite">“${esc(c.title)}” changes words on the screens</span></a>`)
-  }
   if (p.role === 'policy-author') {
     for (const c of open.filter(c => c.author === p.id)) cards.push(`<a class="${c.status === 'draft' ? '' : 'wait'}" href="#/change/${c.id}"><b>${c.status === 'draft' ? 'Your draft' : 'Your change'} #${c.id}</b><span class="cite">“${esc(c.title)}” · ${STATUS[c.status][0].toLowerCase()}${c.status === 'review' ? `, ${c.approvals.length} of ${c.edits.some(e => e.type === 'question' || e.type === 'text') ? 3 : 2} approvals` : ''}</span></a>`)
     for (const r of S.data.requests.filter(r => r.status === 'open' && r.by === p.id)) cards.push(`<a class="wait" href="#/requests"><b>Request #${r.id} with engineering</b><span class="cite">${esc(r.question)}</span></a>`)

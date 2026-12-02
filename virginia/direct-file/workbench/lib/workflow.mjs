@@ -17,20 +17,20 @@ import { pages } from './flow.js'
 import { gitCommit, gitPullRequest } from './git.mjs'
 import { proposeParts } from './law.js'
 import { parseEs } from './locale.js'
-import { EXAMPLES_FILE, FACTS_DIR, FACT_FILES, FEDERAL_FACTS_DIR, FILES, FLOW_SCHEMA, LOCALES_DIR, SCHEMA, loadEngine, readSources, sandboxFor, schemaFor, shown, siteYear } from './node.mjs'
+import { EXAMPLES_FILE, FACTS_DIR, FACT_FILES, FEDERAL_FACTS_DIR, FILES, FLOW_SCHEMA, SCHEMA, loadEngine, readSources, sandboxFor, schemaFor, shown, siteYear } from './node.mjs'
 import { MODEL_FILE, oracleAvailable, oracleWarnings } from './oracle.mjs'
-import { coverage, exportContract, lineFacts, spanishStatus } from './reports.mjs'
+import { coverage, exportContract, lineFacts } from './reports.mjs'
 import { runExamples, scanFacts } from './sandbox.js'
 import { AUDIT_FILE, HttpError, OPEN, audit, auditEntries, list, load, nextId, now, people, person, save, withLock } from './store.mjs'
 import { COMMON_TAGS, FACT_PATH_RE, ValidationError, checkChangeFields, checkDerived, haveXmllint, schemaError, tagsIn } from './validate.mjs'
-import { applyBaselineEdits, applyChange, applyExampleEdits, fullyTranslated, lineDiff, revertEdits, translationNeeds, valueLiteral } from './xml-edit.js'
+import { applyBaselineEdits, applyChange, applyExampleEdits, lineDiff, revertEdits, valueLiteral } from './xml-edit.js'
 
 export const GIT_COMMIT = process.env.WORKBENCH_GIT_COMMIT === '1'
 // WORKBENCH_GIT_PR=1: each publish goes on its own branch, is pushed, and opens a pull request with gh.
 export const GIT_PR = process.env.WORKBENCH_GIT_PR === '1'
-const TRANSLATED_TYPES = new Set(['question', 'text'])
-const touchesWords = c => (c.edits || []).some(e => TRANSLATED_TYPES.has(e.type))
-export const requiredApprovals = c => ['policy', 'engineering', ...(touchesWords(c) ? ['translation'] : [])]
+const SCREEN_TYPES = new Set(['question', 'text'])
+const touchesWords = c => (c.edits || []).some(e => SCREEN_TYPES.has(e.type))
+export const requiredApprovals = () => ['policy', 'engineering']
 
 export function actor (body) {
   const p = person(body.by)
@@ -65,7 +65,7 @@ export function state () {
 
 export function createChange (body) {
   const p = actor(body)
-  if (!['policy-author', 'engineer'].includes(p.role)) throw new HttpError(403, 'An author or an engineer starts a change; reviewers and translators review.')
+  if (!['policy-author', 'engineer'].includes(p.role)) throw new HttpError(403, 'An author or an engineer starts a change; a reviewer reviews.')
   const fields = checkChangeFields({ ...(body.law ? { law: body.law } : {}), ...(body.title ? { title: body.title } : {}) }, { literalTag: () => null })
   const law = fields.law || null
   const c = {
@@ -79,7 +79,6 @@ export function createChange (body) {
     source: { citation: law?.citation || '', effective: law?.effectiveYear ? `taxable years beginning on or after January 1, ${law.effectiveYear}${law.endsAfter ? ` and ending with ${law.endsAfter}` : ''}` : '' },
     law,
     proposals: null,
-    spanish: {},
     edits: [],
     exampleEdits: [],
     requestIds: [],
@@ -169,12 +168,11 @@ export async function verify (change, src = readSources()) {
   }
   const examples = applyExampleEdits(src.examplesFile.examples, change)
   const baseline = applyBaselineEdits(src.examplesFile.baseline, change)
-  const translations = translationNeeds(change, base)
   const season = { siteYear: siteYear(), effectiveYear: change.law?.effectiveYear || null }
   // Every check below reports `blocked` too: a change that uses a question engineering has not built
   // yet will not load, and that is the reason to give, not the load error.
   const blocked = (change.requestIds || []).map(id => load('requests', id)).filter(r => r && r.status !== 'done').map(r => r.id)
-  const base2 = { files, examples, baseline, src, blocked, count: examples.length, translations, untranslated: translations.filter(t => !t.es), required: requiredApprovals(change), season }
+  const base2 = { files, examples, baseline, src, blocked, count: examples.length, required: requiredApprovals(change), season }
   for (const k of Object.keys(files.facts)) {
     if (files.facts[k] === src.facts[k]) continue
     const bad = schemaError(files.facts[k], SCHEMA, k)
@@ -186,7 +184,7 @@ export async function verify (change, src = readSources()) {
     if (bad) return { ...base2, ok: false, error: bad.replace('FactDictionaryModule.rng', 'FlowConfig.rng') }
   }
   if (files.es !== undefined && files.es !== src.es) {
-    try { parseEs(files.es) } catch (e) { return { ...base2, ok: false, error: `The Spanish file would not read back: ${e.message}` } }
+    try { parseEs(files.es) } catch (e) { return { ...base2, ok: false, error: `The locale file would not read back: ${e.message}` } }
   }
   let xml
   try { xml = sandboxFor({ ...files, federal: src.federal }) } catch (e) { return { ...base2, ok: false, error: e.message } }
@@ -197,8 +195,7 @@ export async function verify (change, src = readSources()) {
   const failing = examples.filter(x => !run.results[x.id].pass).map(x => ({ id: x.id, title: x.title, ...run.results[x.id] }))
   let oracle = null
   try { oracle = oracleWarnings({ facts: files.facts, examples, baseline, results: run.results }) } catch (e) { oracle = { available: true, error: e.message, warnings: [] } }
-  const untranslated = translations.filter(t => !t.es)
-  return { ...base2, ok: failing.length === 0 && blocked.length === 0, failing, oracle, untranslated }
+  return { ...base2, ok: failing.length === 0 && blocked.length === 0, failing, oracle }
 }
 
 
@@ -236,29 +233,13 @@ export async function act (id, body) {
       case 'approve': {
         if (c.status !== 'review') throw new HttpError(409, 'Only a change in review can be approved.')
         if (p.id === c.author) throw new HttpError(403, 'You cannot approve your own change. The engineering approval comes from an engineer who did not write it.')
-        const kind = p.role === 'engineer' ? 'engineering' : p.role === 'policy-reviewer' ? 'policy' : p.role === 'translator' ? 'translation' : null
-        if (!kind) throw new HttpError(403, 'Approvals come from a policy reviewer, an engineer who is not the author, and a translator when words change.')
-        if (kind === 'translation') {
-          if (!touchesWords(c)) throw new HttpError(409, 'This change touches no words on the screens, so it needs no translation approval.')
-          const src = readSources()
-          if (!fullyTranslated(c, { facts: src.facts, flow: src.flow, es: src.es })) throw new HttpError(409, 'Some words still have no Spanish. Enter it on the change page first.')
-        }
+        const kind = p.role === 'engineer' ? 'engineering' : p.role === 'policy-reviewer' ? 'policy' : null
+        if (!kind) throw new HttpError(403, 'Approvals come from a policy reviewer and an engineer who is not the author.')
         if (c.approvals.some(a => a.kind === kind)) throw new HttpError(409, `This change already has its ${kind} approval.`)
         c.approvals.push({ kind, by: p.id, at: now(), note })
         if (note) c.comments.push({ at: now(), by: p.id, text: note })
         log(`approved it (${kind})`)
         if (requiredApprovals(c).every(k => c.approvals.some(a => a.kind === k))) c.status = 'approved'
-        break
-      }
-      case 'spanish': {
-        // The translator (or the author, while drafting) supplies the Spanish for the words a change touches.
-        if (!['draft', 'review'].includes(c.status)) throw new HttpError(409, 'Spanish is entered while a change is a draft or in review.')
-        if (p.role !== 'translator' && p.id !== c.author && p.role !== 'engineer') throw new HttpError(403, 'The translator, the author or an engineer enters the Spanish.')
-        const fields = checkChangeFields({ spanish: body.spanish || {} }, { literalTag: () => null })
-        c.spanish = { ...(c.spanish || {}), ...fields.spanish }
-        for (const k of Object.keys(body.spanish || {})) if (!String(body.spanish[k] || '').trim()) delete c.spanish[k]
-        c.approvals = c.approvals.filter(a => a.kind !== 'translation')
-        log('entered Spanish')
         break
       }
       case 'request-changes':
@@ -278,7 +259,7 @@ export async function act (id, body) {
         log(body.discard ? 'discarded it' : 'took it back to draft')
         break
       case 'publish':
-        if (c.status !== 'approved') throw new HttpError(409, `A change needs ${requiredApprovals(c).length === 3 ? 'all three approvals' : 'both approvals'} before it is published.`)
+        if (c.status !== 'approved') throw new HttpError(409, 'A change needs both approvals before it is published.')
         if (p.role !== 'engineer') throw new HttpError(403, 'An engineer publishes.')
         await withLock('publish', async () => {
           const v = await verify(c)
@@ -286,7 +267,6 @@ export async function act (id, body) {
           if (!v.ok) throw new HttpError(422, v.blocked.length ? `Waits on request #${v.blocked.join(', #')}; nothing was written.` : v.error || 'The checks do not pass, so nothing was written.', { failing: v.failing, blocked: v.blocked })
           // The engine ran for a while: read the files again right before writing, and refuse if
           // anything moved in the meantime rather than write over it.
-          if (v.untranslated?.length) throw new HttpError(422, `${v.untranslated.length} string${v.untranslated.length === 1 ? ' has' : 's have'} no Spanish yet; nothing was written.`)
           const again = readSources()
           const sameFacts = Object.keys(again.facts).length === Object.keys(v.src.facts).length && Object.keys(again.facts).every(k => again.facts[k] === v.src.facts[k])
           if (!sameFacts || ['flow', 'es'].some(k => again[k] !== v.src[k]) || JSON.stringify(again.examplesFile) !== JSON.stringify(v.src.examplesFile)) {
@@ -389,7 +369,7 @@ export async function verifyReport (c) {
   const src = v.src || readSources()
   return {
     ok: v.ok, conflict: v.conflict, error: v.error, failing: v.failing, blocked: v.blocked, count: v.count, oracle: v.oracle,
-    translations: v.translations || [], untranslated: v.untranslated || [], required: v.required || requiredApprovals(c), season: v.season || { siteYear: siteYear(), effectiveYear: c.law?.effectiveYear || null },
+    flowChanged: !!v.files && v.files.flow !== src.flow, required: v.required || requiredApprovals(c), season: v.season || { siteYear: siteYear(), effectiveYear: c.law?.effectiveYear || null },
     flowSchema: haveXmllint() && FLOW_SCHEMA ? shown(FLOW_SCHEMA) : null,
     overlaps: c.status === 'draft' ? overlapping(c).map(o => ({ id: o.id, status: o.status, title: o.title })) : [],
     schema: haveXmllint() ? (SCHEMA ? shown(SCHEMA) : null) : null,
@@ -404,13 +384,6 @@ export function reports (name) {
   const src = readSources()
   if (name === 'coverage') return coverage(src.facts, src.examplesFile.examples)
   if (name === 'exports') return exportContract({ facts: src.facts, federal: src.federal, federalDir: FEDERAL_FACTS_DIR })
-  if (name === 'spanish') {
-    const read = f => { const p = path.join(LOCALES_DIR, f); return fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : null }
-    const flowEn = read('flow_en.yaml')
-    const virginiaEs = read('virginia_es.yaml')
-    if (flowEn === null) throw new HttpError(404, `${shown(path.join(LOCALES_DIR, 'flow_en.yaml'))} is not there. It is generated by a build (make site).`)
-    return { ...spanishStatus({ flowEn, virginiaEs: virginiaEs || '' }), files: { en: shown(path.join(LOCALES_DIR, 'flow_en.yaml')), es: shown(path.join(LOCALES_DIR, 'virginia_es.yaml')) }, esMissing: virginiaEs === null }
-  }
   if (name === 'audit') return { entries: auditEntries(20), file: shown(AUDIT_FILE), gitCommit: GIT_COMMIT, model: shown(MODEL_FILE) }
   throw new HttpError(404, 'No such report.')
 }

@@ -1,5 +1,5 @@
 // The read-only reports: which Form 760 lines the rules cover, which federal facts Virginia reads
-// and whether the federal dictionary exports them, and which Virginia screens have Spanish. All
+// and whether the federal dictionary exports them. All
 // derived from the files at request time, none from a hard-coded list.
 
 import fs from 'node:fs'
@@ -126,58 +126,3 @@ export function exportContract ({ facts, federal, federalDir }) {
   return { rows, unused, federalDictionary: flags.size > 0, gates: [...ALLOWED_GATES] }
 }
 
-// ---------------------------------------------------------------------------------------------
-// Spanish: the Virginia flow's keys in flow_en.yaml against virginia_es.yaml
-
-/**
- * The dotted leaf keys of a YAML mapping file, the way scripts/merge-virginia-es.py walks it:
- * route, then nested keys joined with dots. Only the structure is read; scalar values, quoted or
- * block, single or multi-line, are skipped by indentation. The locale files are plain mappings
- * with no lists, which is all this reads.
- */
-export function yamlKeys (text) {
-  const keys = []
-  const stack = [] // { indent, key }
-  let skipAbove = -1 // inside a scalar value: ignore lines indented deeper than this
-  for (const raw of String(text).split('\n')) {
-    if (!raw.trim() || /^\s*#/.test(raw)) continue
-    const indent = raw.match(/^ */)[0].length
-    if (skipAbove >= 0 && indent > skipAbove) continue
-    skipAbove = -1
-    const m = raw.match(/^ *(?:"([^"]+)"|'([^']+)'|([^\s'"#][^:]*?)):(?:\s+(.*))?$/)
-    if (!m) continue
-    const key = m[1] ?? m[2] ?? m[3]
-    const value = (m[4] || '').trim()
-    while (stack.length && stack[stack.length - 1].indent >= indent) stack.pop()
-    stack.push({ indent, key })
-    if (value !== '' && !value.startsWith('#')) {
-      keys.push(stack.map(s => s.key).join('.'))
-      skipAbove = indent
-    }
-  }
-  return keys
-}
-
-export function spanishStatus ({ flowEn, virginiaEs, prefix = '/your-taxes/virginia/' }) {
-  const en = yamlKeys(flowEn).filter(k => k.startsWith(prefix))
-  const es = yamlKeys(virginiaEs)
-  const enSet = new Set(en)
-  const esSet = new Set(es)
-  const routes = {}
-  for (const k of en) {
-    const route = k.split('.')[0]
-    routes[route] ??= { route, keys: 0, translated: 0, missing: [] }
-    routes[route].keys++
-    if (esSet.has(k)) routes[route].translated++
-    else routes[route].missing.push(k.slice(route.length + 1))
-  }
-  const stale = es.filter(k => !enSet.has(k))
-  return {
-    prefix,
-    english: en.length,
-    translated: en.filter(k => esSet.has(k)).length,
-    missing: en.filter(k => !esSet.has(k)),
-    stale,
-    routes: Object.values(routes),
-  }
-}

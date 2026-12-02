@@ -1,18 +1,13 @@
-// The four read-only reports the server computes from the files: coverage, the export contract,
-// Spanish, history.
+// The two read-only reports the server computes from the files: coverage and the export contract.
 
 import { shortName } from '../model.js'
 import { lineName } from '../chips.js'
-import { published } from '../draft.js'
-import { pages } from '../../lib/flow.js'
-import { $, S, api, canEdit, cite, esc, explain, personName } from '../state.js'
+import { $, S, api, canEdit, cite, esc, explain } from '../state.js'
 import { at } from './rule.js'
 
 export const REPORTS = {
   coverage: ['Coverage', 'Which lines the rules work out, and how many worked examples check each one.'],
   exports: ['Export contract', 'Virginia may read a federal fact only if the federal return already shares it with states. This checks each one. For engineers.'],
-  spanish: ['Spanish', 'How much of each Virginia screen has Spanish.'],
-  history: ['History', 'Every publish: who, when and what changed.'],
 }
 
 export function viewReport () {
@@ -24,9 +19,9 @@ export function viewReport () {
 export async function loadReport (name) {
   const box = $('#report')
   let r
-  try { r = await api('GET', `/api/reports/${name === 'history' ? 'audit' : name}`) } catch (e) { box.innerHTML = `<p class="err">${esc(e.message)}</p>`; return }
+  try { r = await api('GET', `/api/reports/${name}`) } catch (e) { box.innerHTML = `<p class="err">${esc(e.message)}</p>`; return }
   if (!$('#report') || S.route[0] !== name) return
-  box.innerHTML = { coverage: reportCoverage, exports: reportExports, spanish: reportSpanish, history: reportHistory }[name](r)
+  box.innerHTML = { coverage: reportCoverage, exports: reportExports }[name](r)
 }
 
 function reportCoverage (r) {
@@ -43,8 +38,28 @@ function reportCoverage (r) {
       <div class="${r.uncovered.length ? '' : 'ok'}"><b>${r.uncovered.length} with no example yet</b><span class="cite">A rule that no worked example checks</span></div>
     </div>
     ${eg ? explain(`${esc(eg.form === 'Form 760' ? 'Line ' + eg.line : shortName(eg.name))}, ${esc(shortName(eg.name).toLowerCase())}, is checked by ${eg.examples.length} worked examples. A line with 0 has a rule, but nothing yet proves the rule right.`) : ''}
-    ${r.uncovered.length ? `<p><b>No worked example checks:</b> ${r.uncovered.map(p => `<a href="#/rule/${encodeURIComponent(p)}">${esc(shortName(lineName(p)))}</a>`).join(' · ')}.${canEdit() ? ' <a href="#/examples">Add one →</a>' : ''}</p>` : '<p class="res-ok">Every line with a rule is checked by at least one worked example.</p>'}
+    ${r.uncovered.length ? uncoveredPanel(r) : '<p class="res-ok">Every line with a rule is checked by at least one worked example.</p>'}
     <table class="grid"><thead><tr><th class="num">Line</th><th>What it is</th><th>Comes from</th><th>Law</th><th class="num">Examples</th><th>Which</th></tr></thead><tbody>${group('Form 760')}${group('Schedule ADJ')}</tbody></table>`
+}
+
+// The lines with a rule and no worked example, as a short list under each form: the line number,
+// then what the line is. A fact that is on no form goes under "Other".
+function uncoveredPanel (r) {
+  const byPath = new Map(r.lines.map(l => [l.path, l]))
+  const groups = new Map()
+  for (const p of r.uncovered) {
+    const l = byPath.get(p)
+    const form = l?.form || 'Other'
+    const m = (l?.name || '').match(/^(?:Form 760|Schedule ADJ)\s+((?:Lines?|code)\s+[^,]+),\s*(.*)$/i)
+    const label = m ? `<b>${esc(m[1][0].toUpperCase() + m[1].slice(1))}</b><span>${esc(m[2][0].toUpperCase() + m[2].slice(1))}</span>` : `<b></b><span>${esc(l?.name || shortName(lineName(p)))}</span>`
+    if (!groups.has(form)) groups.set(form, [])
+    groups.get(form).push(`<li><a href="#/rule/${encodeURIComponent(p)}">${label}</a></li>`)
+  }
+  const n = r.uncovered.length
+  return `<details class="panel uncovered" open><summary class="panel-h">${n} line${n === 1 ? ' has' : 's have'} a rule but no worked example</summary><div class="panel-b">
+    ${[...groups].map(([form, items]) => `<h3>${esc(form)}</h3><ul>${items.join('')}</ul>`).join('')}
+    ${canEdit() ? '<p style="margin:10px 0 0"><a class="btn sec sm" href="#/examples">Add a worked example →</a></p>' : ''}
+  </div></details>`
 }
 
 function reportExports (r) {
@@ -60,29 +75,4 @@ function reportExports (r) {
       <td>${x.standIn ? `${esc(x.standIn.label)}<br><span class="cite">${esc(x.standIn.type)} · ${esc(x.standIn.source)}</span>` : x.problems.some(p => /stand-in/.test(p)) ? '<span class="res-bad">none</span>' : '<span class="muted">not needed</span>'}</td>
       <td class="cite">${x.files.join(', ')}</td></tr>`).join('')}</tbody></table>
     ${r.unused.length ? `<p class="cite" style="margin-top:10px">Stand-ins nothing reads any more (drop them from federal-inputs.json): ${r.unused.map(esc).join(', ')}</p>` : ''}`
-}
-
-function reportSpanish (r) {
-  const pct = r.english ? Math.round((100 * r.translated) / r.english) : 0
-  let titles = new Map()
-  try { titles = new Map(pages(S.data.flow || '').map(p => [p.route, p.title])) } catch { /* the routes are shown instead */ }
-  return `
-    ${r.esMissing ? `<p class="pill warn" style="display:inline-block">${esc(r.files.es)} is not there.</p>` : ''}
-    <div class="attn">
-      <div class="${r.missing.length ? '' : 'ok'}"><b>${r.translated} of ${r.english} in Spanish</b><span class="cite">${pct}% of the pieces of text on the Virginia screens</span></div>
-      <div class="${r.missing.length ? '' : 'ok'}"><b>${r.missing.length} missing</b><span class="cite">English with no Spanish yet</span></div>
-      <div class="${r.stale.length ? '' : 'ok'}"><b>${r.stale.length} left over</b><span class="cite">Spanish whose English has since changed or gone</span></div>
-    </div>
-    <table class="grid"><thead><tr><th>Screen</th><th class="num">Pieces of text</th><th class="num">In Spanish</th><th>Missing</th></tr></thead><tbody>${r.routes.map(x => `<tr class="${x.missing.length ? 'changed' : ''}"><td>${titles.has(x.route) ? `<a href="#/screen/${encodeURIComponent(x.route)}">${esc(titles.get(x.route))}</a>` : `<code>${esc(x.route)}</code>`}</td><td class="num">${x.keys}</td><td class="num">${x.translated === x.keys ? `<span class="res-ok">${x.translated}</span>` : `<span class="res-bad">${x.translated}</span>`}</td><td class="cite">${x.missing.map(k => `<code>${esc(k)}</code>`).join(' ') || '—'}</td></tr>`).join('')}</tbody></table>
-    ${r.stale.length ? `<h2>Left-over Spanish</h2><p class="cite">Spanish whose English has since changed or gone. For engineers: these are the keys.</p><ul>${r.stale.map(k => `<li><code>${esc(k)}</code></li>`).join('')}</ul>` : ''}`
-}
-
-function reportHistory (r) {
-  return `
-    ${r.entries.length ? `<table class="grid"><thead><tr><th>When</th><th>Change</th><th>By</th><th>Files</th><th>Commit</th></tr></thead><tbody>${r.entries.map(e => `<tr>
-      <td class="cite">${esc(new Date(e.at).toLocaleString())}</td>
-      <td><a href="#/change/${e.change}"><b>#${e.change}</b> ${esc(e.title)}</a><br><span class="cite">${(e.edits || []).map(x => `${x.type}: ${esc(lineName(x.path))}`).join(' · ')}${e.examples ? ` · ${e.examples} examples passing` : ''}</span></td>
-      <td>${esc(e.name || personName(e.by))}</td>
-      <td class="cite">${(e.files || []).map(f => `<code>${esc(f.split('/').pop())}</code>`).join(' ') || '—'}</td>
-      <td class="cite">${e.commit ? `<code>${esc(e.commit.slice(0, 10))}</code>` : '—'}</td></tr>`).join('')}</tbody></table>` : '<div class="empty-state">Nothing has been published yet.</div>'}`
 }

@@ -149,15 +149,6 @@ export function checkChangeFields (body, { literalTag, allowedTags }) {
     if (ends !== null && !(Number.isInteger(ends) && ends >= 2000 && ends <= 2100)) throw new ValidationError('“Ends after” is a four-digit year.')
     out.law = { kind: str(l.kind, 60) || '', citation: str(l.citation, 500) || '', text: str(l.text, 20000) || '', effectiveYear: year, endsAfter: ends }
   }
-  if ('spanish' in body) {
-    if (!body.spanish || typeof body.spanish !== 'object' || Array.isArray(body.spanish)) throw new ValidationError('The Spanish is a map of key to text.')
-    out.spanish = {}
-    for (const [k, v] of Object.entries(body.spanish)) {
-      if (!/^\/your-taxes\/virginia\/[a-z0-9-]+\|[^|]{1,200}$/.test(k)) throw new ValidationError(`“${k.slice(0, 60)}” is not a screen and key.`)
-      if (typeof v !== 'string') throw new ValidationError('Spanish is text.')
-      if (v.trim()) out.spanish[k] = checkInline(v.slice(0, 4000))
-    }
-  }
   if ('proposals' in body) {
     if (body.proposals !== null && (typeof body.proposals !== 'object')) throw new ValidationError('proposals is an object.')
     const pj = body.proposals ? JSON.stringify(body.proposals) : null

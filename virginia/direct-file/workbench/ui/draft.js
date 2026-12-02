@@ -38,7 +38,7 @@ export function saveSoon (c) {
   clearTimeout(saveTimer)
   saveTimer = setTimeout(async () => {
     try {
-      const saved = await api('PUT', `/api/changes/${c.id}`, { change: { title: c.title, summary: c.summary, source: c.source, edits: c.edits, exampleEdits: c.exampleEdits, requestIds: c.requestIds, spanish: c.spanish || {} } })
+      const saved = await api('PUT', `/api/changes/${c.id}`, { change: { title: c.title, summary: c.summary, source: c.source, edits: c.edits, exampleEdits: c.exampleEdits, requestIds: c.requestIds } })
       Object.assign(c, saved)
       renderStrip()
     } catch (e) { toast(e.message, true) }

@@ -251,6 +251,13 @@ pre.xml .hunk { color: #9aa5b1; display: block; }
 .diff-item .sym.add { background: var(--ok); }
 .diff-item .sym.rm { background: var(--bad); }
 .diff-item p { margin: 0 0 3px; }
+.uncovered summary { cursor: pointer; }
+.uncovered h3 { margin: 12px 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--va-muted); }
+.uncovered h3:first-child { margin-top: 0; }
+.uncovered ul { list-style: none; margin: 0; padding: 0; columns: 2 300px; column-gap: 28px; font-size: 14px; }
+.uncovered li { break-inside: avoid; }
+.uncovered li a { display: grid; grid-template-columns: 7.5em 1fr; gap: 8px; padding: 4px 0; text-decoration: none; }
+.uncovered li a:hover span { text-decoration: underline; }
 .approvals { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .appr { border: 1px solid var(--va-line); border-radius: 8px; padding: 12px 14px; background: #fff; }
 .appr.done { border-color: #8fc27c; background: var(--ok-tint); }
@@ -289,8 +296,6 @@ dialog .df { padding: 12px 18px; border-top: 1px solid var(--va-line); display: 
 /* ---------- The law-to-screen views ---------- */
 .wb-top .year select { font: inherit; font-size: 13px; padding: 3px 6px; border-radius: 4px; border: 0; background: rgba(255,255,255,.14); color: #fff; }
 .wb-top .year select option { color: var(--va-ink); }
-.avatar.translator { background: #8168b3; }
-.role.translator { background: var(--req-tint); color: var(--req); }
 .ai { border-color: #c9b8ea; }
 .ai .panel-h.ai-h, .panel-h.ai-h { background: #f8f5fc; color: var(--req); }
 .ai-h .pill { background: var(--req-tint); color: var(--req); }
@@ -352,7 +357,7 @@ table.years td.yr.edited { background: #fffaf0; }
 .files code { overflow-wrap: anywhere; }
 .files .what { color: var(--va-muted); }
 .files .what b { color: var(--va-ink); }
-.word { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.word { display: grid; grid-template-columns: 1fr; gap: 12px; }
 .word.edited .lang:first-child { border-color: var(--va-orange); }
 .lang { border: 1px solid var(--va-line); border-radius: 8px; overflow: hidden; background: #fff; min-width: 0; }
 .lang-h { padding: 7px 12px; background: var(--va-navy-tint); font-weight: 700; font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid var(--va-line); }
@@ -381,9 +386,4 @@ table.years td.yr.edited { background: #fffaf0; }
 .stage.todo { color: var(--va-muted); border-style: dashed; }
 .stage ul { margin: 4px 0 0; padding-left: 16px; }
 .stage li { margin-bottom: 2px; }
-.approvals.three { grid-template-columns: 1fr 1fr 1fr; }
-.tr-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 8px 0; border-top: 1px solid var(--va-line); font-size: 13.5px; }
-.tr-row:first-of-type { border-top: 0; }
-.tr-row .en { margin-top: 2px; white-space: pre-wrap; overflow-wrap: anywhere; }
-.tr-row textarea { min-height: 60px; font-size: 13.5px; }
-@media (max-width: 1100px) { .qb, .sbs, .word, .tr-row, .seasons { grid-template-columns: 1fr; } .kpis { grid-template-columns: repeat(3, 1fr); } .rail { grid-template-columns: repeat(2, 1fr); } .approvals.three { grid-template-columns: 1fr; } }
+@media (max-width: 1100px) { .qb, .sbs, .seasons { grid-template-columns: 1fr; } .kpis { grid-template-columns: repeat(3, 1fr); } .rail { grid-template-columns: repeat(2, 1fr); } .approvals.three { grid-template-columns: 1fr; } }

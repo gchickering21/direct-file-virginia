@@ -5,7 +5,7 @@ change from the law, set values by tax year, change rules in plain language, add
 return does not ask yet, and change the words on a screen.
 
 The workbench checks each change against worked examples. It publishes only after a policy
-reviewer, an engineer and (when words change) a translator have approved. Publishing writes the
+reviewer and an engineer have approved. Publishing writes the
 change into the Virginia fact modules (`facts/virginia*.xml`, whichever holds the fact),
 `flow/your-taxes-virginia.xml` and `locales/virginia_es.yaml`.
 
@@ -40,15 +40,14 @@ The port is 3011 because 3008 is the site and 3009 is Author Mode (`AUTHOR_PORT`
 
 ## How it is used
 
-Pick who you are in the top right, and the tax year you are looking at beside the title. Five
-fictional people stand for the four roles ([data/people.json](data/people.json)):
+Pick who you are in the top right, and the tax year you are looking at beside the title. Four
+fictional people stand for the three roles ([data/people.json](data/people.json)):
 
 | Role | Can |
 |---|---|
 | Policy author (Morgan T.) | Start a change (from the law or by title), set values by year, edit rules, add questions, edit screen text, write worked examples, ask engineering for what the return cannot model, send a draft for review |
 | Policy reviewer (Jordan R.) | Give the policy approval: does it say what the law says? |
 | Engineer (Alex K., Sam P.) | Edit too, give the engineering approval, publish, and build what was requested |
-| Translator (Ana P.) | Enter the Spanish for the words a change adds or changes, and give the translation approval, on changes that touch words |
 
 There are two engineers because the engineering approval must come from an engineer who is not the
 author. With one, a change an engineer started could never be published.
@@ -91,38 +90,36 @@ The work goes like this:
    style check: one question, under twenty words, spoken to "you", no legal words), the kind of
    answer (yes/no, dollars, a date, a number), who gets asked (everyone, or only filers who answered
    yes to an existing question: that becomes the screen's condition), where in the flow (a follow-up
-   on an existing screen, or its own screen right after it, which renumbers "Question N of M" in
-   English and Spanish), and the help text with the law. A preview draws the page as the filer sees
+   on an existing screen, or its own screen right after it, which renumbers "Question N of M"),
+   and the help text with the law. A preview draws the page as the filer sees
    it. Saving puts one `question` edit in the draft, which at publish writes the writable fact, the
-   `df-screen` block with its `<fg-set>`, the Spanish keys (English, flagged "needs translation"),
+   `df-screen` block with its `<fg-set>`, its keys in `virginia_es.yaml` (holding the English, flagged "needs translation"),
    and a starting answer in the examples' baseline. The new fact is in the rule editor's picker at
    once, as *Asked · in draft*, so the exception can be written in the same draft.
-4. **Change the words** (Screens filers see → a screen). Each paragraph and heading is editable in
-   English with its Spanish beside it. A typed figure that matches a value ("$4,000") can be made
+4. **Change the words** (Screens filers see → a screen). Each paragraph and heading is editable.
+   A typed figure that matches a value ("$4,000") can be made
    live, which replaces it with `<fg-show>` of the value so the next change never leaves it stale;
    the panel on the right lists everywhere else the figure is typed. A changed English string gets a
-   new content-addressed key; the Spanish is carried to the new key and marked out of date until the
-   translator replaces it.
+   new content-addressed key; its entry in `virginia_es.yaml` is carried to the new key and flagged
+   "needs translation". The workbench has no page for translating: that file is edited by hand.
 5. **Watch the worked examples.** Every edit reruns all of them in the browser and shows which
    households get a different result. If the law now says the new answer, "Expected: update" puts
    the new expected answer into the same change, so the reviewer sees it. An example for a later
    year sets `/taxYear` in its inputs. "What it touches" on the change page is the footprint on one
-   page: values, rules, questions, strings (and how many await Spanish), examples that move, federal
+   page: values, rules, questions, examples that move, federal
    files (always zero), and the screen before and after.
 6. **Send for review.** The server refuses if the examples do not pass, the rules do not load, a
    changed file would not fit its schema (the facts' `FactDictionaryModule.rng`, the flow's
    `FlowConfig.rng`), a value has no source, a new question has no law, the draft waits on a request,
    or another open change already edits one of the same facts (one change per fact at a time).
-7. **Approvals.** The reviewer reads the plain summary; the engineer reads the code diff; when
-   words change, the translator enters the Spanish on the change page and gives the third approval,
-   which the server refuses while any string is still English. The author cannot approve their own
+7. **Approvals.** The reviewer reads the plain summary; the engineer reads the code diff. The author cannot approve their own
    change, whichever role they have. The rail across the top of the change shows where it is: draft,
    checks, approvals, publish (or pull request), built into which season's site, live when.
 8. **Publish** (an engineer). The server applies the change to the files *as they are at that
    moment*, reruns every example, reads the files once more, and writes nothing unless all of that
    holds. If someone changed the same rule in the meantime, it reports a conflict instead of
    overwriting their work. Every publish is appended to `data/audit.jsonl` (who, when, which change,
-   which files, the commit or pull request if any), which the History page shows and which is meant
+   which files, the commit or pull request if any), which is meant
    to be committed. **Roll back** on a published change drafts a new change that undoes it (values,
    rules, text, the question and its screen and words, the examples it added), through the same
    checks and approvals; nothing is edited in place.
@@ -141,16 +138,14 @@ Four read-only pages, each computed from the files as they are when you open it:
 |---|---|
 | **Coverage** | Every Form 760 line and Schedule ADJ item the rules name (found by the `Form 760 Line N` / `Schedule ADJ Line N` pattern in `<Name>`): whether it is modelled (`<Derived>`), a records stand-in (`<Writable>` with a `<Placeholder>`, Lines 20 to 22), or a filer question (`<Writable>`), and how many worked examples assert on it. Modelled lines no example checks are called out |
 | **Export contract** | Every federal fact the Virginia modules read, whether the federal dictionary exports it to states (`stateSystems="true"` or `mef="true"`, the rule in ADR-001 and `scripts/check-virginia-exports.py`), the stand-in in `federal-inputs.json` and its type, with mismatches flagged |
-| **Spanish** | The Virginia screens' English keys in `locales/flow_en.yaml` (generated by a build) with no entry in `locales/virginia_es.yaml`, and stale Spanish keys the English no longer has. The same key logic as `scripts/merge-virginia-es.py` |
-| **History** | The last twenty publishes from `data/audit.jsonl` |
 
-They are at `/api/reports/coverage`, `exports`, `spanish` and `audit` as JSON, for scripts.
+They are at `/api/reports/coverage`, `exports` and `audit` as JSON, for scripts.
 
 ### Committing each publish, or opening a pull request
 
 Off by default, so the workbench's writes do not get in the way of whoever is committing the
 checkout. With `WORKBENCH_GIT_COMMIT=1`, a publish also runs `git add` and `git commit` on the files
-it wrote (the fact files, the flow, the Spanish and the examples, those that changed), in the
+it wrote (the fact files, the flow, `virginia_es.yaml` and the examples, those that changed), in the
 repository that holds them. The message is the change's title and plain summary with a
 `Workbench-Change: #N` trailer, and the commit hash is recorded in the change and in the audit log.
 Files outside any repository are written and not committed.
@@ -189,13 +184,13 @@ the file, or if it throws, verify goes on as before. `WORKBENCH_MODEL=…` point
 | `lib/git.mjs` | A commit, or a branch and pull request, per publish when asked for |
 | `check.mjs` | The command-line check: `node workbench/check.mjs [--change <id>]` |
 | `lib/sandbox.js` | The Virginia sandbox and the example runner. Runs in the browser and in Node |
-| `lib/xml-edit.js` | Applying a change to the files (values, schedules by year, rules, questions, text, their reversal), the source sentence, conflict detection, the translation needs, the line diff |
+| `lib/xml-edit.js` | Applying a change to the files (values, schedules by year, rules, questions, text, their reversal), the source sentence, conflict detection, the line diff |
 | `lib/flow.js` | The Virginia flow file: its pages, screens, texts and questions, each with the locale key form-builder gives it; inserting a screen, replacing a text, renumbering eyebrows |
 | `lib/locale.js` | `locales/virginia_es.yaml` read and edited as text: set, rename and remove a key, keep the translator's formatting |
 | `lib/md5.js` | MD5, because the locale keys are `tag-` plus six hex digits of the MD5 of the element's inner markup |
 | `lib/law.js` | What a pasted law seems to touch: values by citation and figure, screens by figure |
 | `lib/validate.mjs` | What the server accepts: the shape of a change, each literal type, a rule's XML (one `<Derived>`, known operators only), the schema through xmllint |
-| `lib/reports.mjs` | Coverage, the export contract, the Spanish status, and the small YAML key reader they use |
+| `lib/reports.mjs` | Coverage and the export contract |
 | `lib/oracle.mjs` | The hook for `scripts/lib/virginia-model.cjs` |
 | `lib/node.mjs` | Where the files are (every `facts/virginia*.xml` is a module); loading the engine in Node |
 | `ui/` | The page: `app.js` (the entry point), `state.js` (`S` and the shared helpers), `shell.js` (the router and chrome), `draft.js` (the active draft), `runner.js` (the examples in a worker, the impact of a draft), `local.js` (the hosted copy's stand-in for the server), `chips.js`, `dialogs.js`, `events.js` (the click, change and input handlers), `model.js` (rules as trees, plain language ⇄ XML; values by year), `worker.js`; and one module per view under `ui/views/`: start, home, values, rule, examples, changes, requests, lists, reports, questions, screens, law |
@@ -248,7 +243,7 @@ it. The Values page recognises the switch shape and shows it as columns; any oth
 levels for tables and lists and under the fact path for `<fg-set>`. `lib/flow.js` computes the same
 keys from the flow source (168 of the Virginia screens' 169 keys matched when it was written; the
 one that did not was a quoted string, which is why text is canonicalised first), so the workbench
-can write the Spanish for a screen that has not been built yet and move Spanish when the English
+can write the keys for a screen that has not been built yet and move a key when the English
 changes. "Question N of M" is the one string it translates itself.
 
 **Nothing from the page is trusted.** The server checks every edit before it is saved and again
@@ -272,13 +267,13 @@ WORKBENCH_FACTS_DIR=/tmp/wb/facts WORKBENCH_FLOW_DIR=/tmp/wb/flow WORKBENCH_LOCA
 WORKBENCH_EXAMPLES=/tmp/wb/examples.json WORKBENCH_DATA_DIR=/tmp/wb/data PORT=3019 node workbench/server.mjs
 ```
 
-Without `WORKBENCH_FLOW_DIR` and `WORKBENCH_LOCALES_DIR` the copy edits the real flow and Spanish
+Without `WORKBENCH_FLOW_DIR` and `WORKBENCH_LOCALES_DIR` the copy edits the real flow and locale
 files; without a flow file beside the rules at all, questions and words cannot be edited and the page
 says so.
 
 The copy of the facts directory may carry its own `FactDictionaryModule.rng`; otherwise the real one
 is used. The export contract reads the federal modules from the real directory when the copy holds
-only the Virginia files. `WORKBENCH_LOCALES_DIR` does the same for the Spanish page.
+only the Virginia files.
 
 ## What it does not do yet
 

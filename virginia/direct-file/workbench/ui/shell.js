@@ -33,7 +33,7 @@ export function render () {
   renderStrip()
   renderNav()
   const [view, arg] = S.route
-  const views = { '': viewStart, start: viewStart, lines: viewHome, values: viewYears, rule: viewRule, examples: viewExamples, changes: viewChanges, change: viewChange, requests: viewRequests, federal: viewFederal, all: viewAll, coverage: viewReport, exports: viewReport, spanish: viewReport, history: viewReport, questions: viewQuestions, question: viewQuestionBuilder, screens: viewScreens, screen: viewScreen }
+  const views = { '': viewStart, start: viewStart, lines: viewHome, values: viewYears, rule: viewRule, examples: viewExamples, changes: viewChanges, change: viewChange, requests: viewRequests, federal: viewFederal, all: viewAll, coverage: viewReport, exports: viewReport, questions: viewQuestions, question: viewQuestionBuilder, screens: viewScreens, screen: viewScreen }
   let fn = views[view] || viewStart
   if (view === 'change' && S.route[2] === 'impact') fn = viewImpact
   if (view !== 'question') clearQuestionState()
@@ -81,6 +81,7 @@ export function renderStrip () {
 
 function renderNav () {
   const [view] = S.route
+  showNavFor(me().role)
   for (const a of document.querySelectorAll('[data-nav]')) a.classList.toggle('on', (a.dataset.nav === 'start' && (!view || view === 'start')) || a.dataset.nav === view || ((view === 'lines' || view === 'rule') && a.dataset.nav === 'home') || (view === 'change' && a.dataset.nav === 'changes'))
   const facts = [...S.model.facts.values()]
   $('#n-values').textContent = facts.filter(f => f.kind === 'value').length
@@ -94,7 +95,7 @@ function renderNav () {
   const stems = Object.keys(S.data.paths.facts)
   const first = S.data.paths.facts[stems[0]] || ''
   $('#file-info').innerHTML = STATIC
-    ? `The ${stems.length} Virginia rule modules as they were at commit ${esc(STATIC.commit || '?')}. What you change here stays in this browser.`
+    ? 'What you change here stays in this browser.'
     : `Reading the ${stems.length} Virginia modules in <code title="${esc(stems.map(k => S.data.paths.facts[k]).join('\n'))}">${esc(first.replace(/\/[^/]*$/, '').split('/').pop() || 'facts')}/</code>${first.startsWith('/') ? ' (a copy: WORKBENCH_FACTS_DIR)' : ''} live. Edits here touch them only when a change is published.`
 }
 
@@ -115,4 +116,22 @@ export function route () {
   S.route = location.hash.replace(/^#\/?/, '').split('/')
   if (S.route[0] !== 'rule') S.rule = Object.fromEntries(Object.entries(S.rule).filter(([p]) => activeChange()?.edits.some(e => e.path === p)))
   if (S.data) { render(); $('#main').focus({ preventScroll: true }); window.scrollTo(0, 0) }
+}
+
+/**
+ * The side menu for a role: a link marked data-for="<roles>" is shown only to those roles, and a
+ * section heading with no link left under it is hidden too. A hidden page still opens from a link
+ * elsewhere; the menu only leaves out what that role has no use for.
+ */
+function showNavFor (role) {
+  let sect = null
+  let any = false
+  const close = () => { if (sect) sect.hidden = !any }
+  for (const el of document.querySelectorAll('nav.side > *')) {
+    if (el.classList.contains('sect')) { close(); sect = el; any = false } else if (el.matches('a[data-nav]')) {
+      el.hidden = !!el.dataset.for && !el.dataset.for.split(' ').includes(role)
+      if (!el.hidden) any = true
+    }
+  }
+  close()
 }

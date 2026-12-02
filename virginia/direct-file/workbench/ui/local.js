@@ -15,7 +15,7 @@
 // copy; the live Workbench talks to its server.
 
 import { proposeParts } from '../lib/law.js'
-import { applyBaselineEdits, applyChange, applyExampleEdits, fullyTranslated, lineDiff, revertEdits, translationNeeds } from '../lib/xml-edit.js'
+import { applyBaselineEdits, applyChange, applyExampleEdits, lineDiff, revertEdits } from '../lib/xml-edit.js'
 import { run } from './runner.js'
 
 const KEY = 'wb-try'
@@ -67,7 +67,7 @@ export async function state () {
 }
 
 const touchesWords = c => (c.edits || []).some(e => e.type === 'question' || e.type === 'text')
-const required = c => ['policy', 'engineering', ...(touchesWords(c) ? ['translation'] : [])]
+const required = () => ['policy', 'engineering']
 const overlapping = (c, changes) => { const mine = new Set((c.edits || []).filter(e => e.path).map(e => e.path)); return changes.filter(o => o.id !== c.id && OPEN.includes(o.status) && (o.edits || []).some(e => mine.has(e.path))) }
 
 /** The server's verify(), with the examples run by the page's own worker. */
@@ -79,9 +79,8 @@ async function verify (c, st) {
   }
   const examples = applyExampleEdits(st.examplesFile.examples, c)
   const baseline = applyBaselineEdits(st.examplesFile.baseline, c)
-  const translations = translationNeeds(c, src)
   const blocked = (c.requestIds || []).map(id => st.requests.find(r => r.id === id)).filter(r => r && r.status !== 'done').map(r => r.id)
-  const out = { files, src, blocked, count: examples.length, translations, untranslated: translations.filter(t => !t.es), required: required(c), season: { siteYear: st.siteYear, effectiveYear: c.law?.effectiveYear || null } }
+  const out = { files, src, blocked, count: examples.length, required: required(c), season: { siteYear: st.siteYear, effectiveYear: c.law?.effectiveYear || null } }
   const r = await run(files, examples, baseline)
   if (r.error || !r.results) return { ...out, ok: false, error: r.error || 'The worked examples did not run.' }
   const failing = examples.filter(x => !r.results[x.id]?.pass).map(x => ({ id: x.id, title: x.title, ...r.results[x.id] }))
@@ -96,7 +95,7 @@ async function verifyReport (id) {
   const changed = v.files ? [...Object.keys(v.files.facts).filter(k => v.files.facts[k] !== st.facts[k]).map(k => [k, lineDiff(st.facts[k], v.files.facts[k])]), ...['flow', 'es'].filter(k => v.files[k] !== undefined && st[k] !== undefined && v.files[k] !== st[k]).map(k => [k, lineDiff(st[k], v.files[k])])] : null
   return {
     local: true, ok: v.ok, conflict: v.conflict, error: v.error, failing: v.failing, blocked: v.blocked, count: v.count, oracle: null,
-    translations: v.translations || [], untranslated: v.untranslated || [], required: v.required || required(c), season: v.season || { siteYear: st.siteYear, effectiveYear: c.law?.effectiveYear || null },
+    required: v.required || required(c), season: v.season || { siteYear: st.siteYear, effectiveYear: c.law?.effectiveYear || null },
     overlaps: c.status === 'draft' ? overlapping(c, st.changes).map(o => ({ id: o.id, status: o.status, title: o.title })) : [],
     schema: null, flowSchema: null, diffs: changed ? Object.fromEntries(changed) : null,
   }
@@ -112,14 +111,14 @@ async function open (id) {
 }
 
 async function createChange (st, p, body) {
-  if (!['policy-author', 'engineer'].includes(p.role)) throw fail('An author or an engineer starts a change; reviewers and translators review.')
+  if (!['policy-author', 'engineer'].includes(p.role)) throw fail('An author or an engineer starts a change; a reviewer reviews.')
   const law = body.law ? { kind: String(body.law.kind || ''), citation: String(body.law.citation || ''), text: String(body.law.text || ''), effectiveYear: Number(body.law.effectiveYear) || null, endsAfter: Number(body.law.endsAfter) || null } : null
   const c = {
     id: Math.max(0, ...st.changes.map(x => x.id)) + 1,
     title: String(body.title || law?.citation || 'Untitled change').slice(0, 200),
     summary: '', author: p.id, status: 'draft', created: now(), updated: now(),
     source: { citation: law?.citation || '', effective: law?.effectiveYear ? `taxable years beginning on or after January 1, ${law.effectiveYear}${law.endsAfter ? ` and ending with ${law.endsAfter}` : ''}` : '' },
-    law, proposals: null, spanish: {}, edits: [], exampleEdits: [], requestIds: [], approvals: [], comments: [],
+    law, proposals: null, edits: [], exampleEdits: [], requestIds: [], approvals: [], comments: [],
     history: [{ at: now(), by: p.id, what: law ? `started the draft from ${law.kind || 'the law'}: ${law.citation || 'no citation'}` : 'started the draft' }],
   }
   if (law && (law.text || law.citation)) {
@@ -144,7 +143,7 @@ async function updateChange (id, p, body) {
   if (c.status !== 'draft') throw fail('Only a draft can be edited. Ask for changes to send it back.')
   if (p.id !== c.author && p.role !== 'engineer') throw fail('Only the author, or an engineer helping, can edit this draft.')
   if (!body.change || typeof body.change !== 'object') throw fail('Nothing to save.')
-  for (const k of ['title', 'summary', 'source', 'edits', 'exampleEdits', 'requestIds', 'spanish']) if (k in body.change) c[k] = copy(body.change[k])
+  for (const k of ['title', 'summary', 'source', 'edits', 'exampleEdits', 'requestIds']) if (k in body.change) c[k] = copy(body.change[k])
   c.updated = now()
   return keep()
 }
@@ -180,26 +179,13 @@ async function act (id, p, body) {
     case 'approve': {
       if (c.status !== 'review') throw fail('Only a change in review can be approved.')
       if (p.id === c.author) throw fail('You cannot approve your own change. The engineering approval comes from an engineer who did not write it.')
-      const kind = p.role === 'engineer' ? 'engineering' : p.role === 'policy-reviewer' ? 'policy' : p.role === 'translator' ? 'translation' : null
-      if (!kind) throw fail('Approvals come from a policy reviewer, an engineer who is not the author, and a translator when words change.')
-      if (kind === 'translation') {
-        if (!touchesWords(c)) throw fail('This change touches no words on the screens, so it needs no translation approval.')
-        if (!fullyTranslated(c, { facts: st.facts, flow: st.flow, es: st.es })) throw fail('Some words still have no Spanish. Enter it on the change page first.')
-      }
+      const kind = p.role === 'engineer' ? 'engineering' : p.role === 'policy-reviewer' ? 'policy' : null
+      if (!kind) throw fail('Approvals come from a policy reviewer and an engineer who is not the author.')
       if (c.approvals.some(a => a.kind === kind)) throw fail(`This change already has its ${kind} approval.`)
       c.approvals.push({ kind, by: p.id, at: now(), note })
       if (note) c.comments.push({ at: now(), by: p.id, text: note })
       log(`approved it (${kind})`)
       if (required(c).every(k => c.approvals.some(a => a.kind === k))) c.status = 'approved'
-      break
-    }
-    case 'spanish': {
-      if (!['draft', 'review'].includes(c.status)) throw fail('Spanish is entered while a change is a draft or in review.')
-      if (p.role !== 'translator' && p.id !== c.author && p.role !== 'engineer') throw fail('The translator, the author or an engineer enters the Spanish.')
-      c.spanish = { ...(c.spanish || {}) }
-      for (const [k, v] of Object.entries(body.spanish || {})) { if (String(v || '').trim()) c.spanish[k] = String(v); else delete c.spanish[k] }
-      c.approvals = c.approvals.filter(a => a.kind !== 'translation')
-      log('entered Spanish')
       break
     }
     case 'request-changes':
@@ -219,12 +205,11 @@ async function act (id, p, body) {
       log(body.discard ? 'discarded it' : 'took it back to draft')
       break
     case 'publish': {
-      if (c.status !== 'approved') throw fail(`A change needs ${required(c).length === 3 ? 'all three approvals' : 'both approvals'} before it is published.`)
+      if (c.status !== 'approved') throw fail('A change needs both approvals before it is published.')
       if (p.role !== 'engineer') throw fail('An engineer publishes.')
       const v = await verify(c, st)
       if (v.conflict) throw fail(v.conflict)
       if (!v.ok) throw fail(v.blocked.length ? `Waits on request #${v.blocked.join(', #')}; nothing was published.` : v.error || 'The checks do not pass, so nothing was published.', { failing: v.failing, blocked: v.blocked })
-      if (v.untranslated?.length) throw fail(`${v.untranslated.length} string${v.untranslated.length === 1 ? ' has' : 's have'} no Spanish yet; nothing was published.`)
       const files = [...Object.keys(v.files.facts).filter(k => v.files.facts[k] !== st.facts[k]).map(k => st.paths.facts[k] || k), ...['flow', 'es'].filter(k => v.files[k] !== undefined && v.files[k] !== st[k]).map(k => st.paths[k]), ...(c.exampleEdits.length ? [st.paths.examples] : [])]
       c.status = 'published'
       c.published = { at: now(), by: p.id, files, examples: v.count, season: v.season, local: true }

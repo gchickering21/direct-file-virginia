@@ -28,7 +28,7 @@ const STATUTE_RE = /\b58\.1-(3\d\d(?:\.\d+)?)\b/g
 export const cite = s => esc(s).replace(STATUTE_RE, (m, sec) => `<a class="statute" href="https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-${sec}/" target="_blank" rel="noopener">${m}</a>`)
 export const me = () => S.data.people.find(p => p.id === S.me) || S.data.people[0]
 export const personName = id => S.data.people.find(p => p.id === id)?.name || id
-export const ROLE = { 'policy-author': 'Policy author', 'policy-reviewer': 'Policy reviewer', engineer: 'Engineer', translator: 'Translator' }
+export const ROLE = { 'policy-author': 'Policy author', 'policy-reviewer': 'Policy reviewer', engineer: 'Engineer' }
 export const STATUS = { draft: ['Draft', 'warn'], review: ['In review', 'blue'], approved: ['Approved', 'ok'], published: ['Published', ''], discarded: ['Discarded', ''] }
 // The hosted copy: workbench/snapshot.mjs writes the page and every GET answer as files, for a static
 // host (docs/hosting.md). The page it writes sets window.WB_STATIC. There is no server there, so every

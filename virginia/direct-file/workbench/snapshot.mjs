@@ -41,7 +41,7 @@ write('index.html', page.replace(marker, `<script>window.WB_STATIC = ${JSON.stri
 
 // Every GET the page makes, as the file ui/state.js maps it to.
 write('api/state.json', state())
-for (const name of ['coverage', 'exports', 'spanish', 'audit']) {
+for (const name of ['coverage', 'exports', 'audit']) {
   try { write(`api/reports/${name}.json`, reports(name)) } catch (e) { write(`api/reports/${name}.json`, { error: e.message }) }
 }
 const changes = list('changes')

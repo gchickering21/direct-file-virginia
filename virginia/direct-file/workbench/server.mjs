@@ -75,7 +75,7 @@ const server = http.createServer(async (req, res) => {
       if (p.startsWith('/lib/') && p.endsWith('.js')) return staticFile(res, path.join(WORKBENCH, 'lib'), p.slice(5))
       if (p === '/api/state') return json(res, 200, state())
       let m
-      if ((m = p.match(/^\/api\/reports\/(coverage|exports|spanish|audit)$/))) return json(res, 200, reports(m[1]))
+      if ((m = p.match(/^\/api\/reports\/(coverage|exports|audit)$/))) return json(res, 200, reports(m[1]))
       if ((m = p.match(/^\/api\/changes\/(\d+)\/verify$/))) {
         const c = load('changes', m[1])
         if (!c) throw new HttpError(404, 'No such change.')

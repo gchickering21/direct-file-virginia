@@ -454,42 +454,6 @@ export function applyBaselineEdits (baseline, change) {
   return out
 }
 
-/**
- * The words a change adds or changes, with the Spanish it has for each: for the translator's
- * list and the translation check. Each is { route, key, en, es, auto }.
- */
-export function translationNeeds (change, files) {
-  const out = []
-  const add = (route, key, en) => {
-    const es = spanishFor(change, route, key)
-    const auto = autoSpanish(en)
-    out.push({ route, key, en, es: es || auto || null, auto: !!auto && !es })
-  }
-  for (const e of change.edits || []) {
-    if (e.type === 'text') add(e.route, keyFor(e.tag || 'p', e.after), e.after)
-    if (e.type === 'question') {
-      const route = e.placement === 'own-screen' ? e.pageRoute : e.route
-      if (e.placement === 'own-screen') add(route, 'title', e.pageTitle || e.question)
-      for (const k of questionKeys(e)) add(route, k.key, k.en)
-    }
-  }
-  if (files?.flow !== undefined) {
-    // Renumbered eyebrows are translated by the tool; they are listed so the reviewer sees them.
-    try {
-      const before = pages(files.flow)
-      const after = pages(applyChange(files, change).flow)
-      for (const p of after) {
-        const old = before.find(x => x.route === p.route)
-        for (const t of p.texts) if (/\bva-eyebrow\b/.test(t.class) && autoSpanish(t.inner) && !old?.texts.some(x => x.key === t.key)) add(p.route, t.key, t.inner)
-      }
-    } catch { /* a conflict is reported elsewhere */ }
-  }
-  return out
-}
-
-/** Whether every word a change touches has Spanish. */
-export const fullyTranslated = (change, files) => translationNeeds(change, files).every(n => n.es)
-
 /** The edits that undo a published change, as a new change's edits. */
 export function revertEdits (change) {
   const out = []
