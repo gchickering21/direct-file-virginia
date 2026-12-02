@@ -8,7 +8,7 @@ import { chipName } from '../chips.js'
 import { askText } from '../dialogs.js'
 import { activeChange, draftFiles, ensureDraft, saveSoon } from '../draft.js'
 import { render, route } from '../shell.js'
-import { $, S, canEdit, cite, esc, toast } from '../state.js'
+import { $, S, STATIC, answerWord, canEdit, cite, esc, explain, forEveryone, me, plainText, toast } from '../state.js'
 
 export const ANSWERS = [['boolean', 'Yes / No', 'a true-or-false fact the rule editor can test'], ['dollar', 'Dollar amount', 'an amount it can add or compare'], ['day', 'Date', 'a date'], ['int', 'Number', 'a whole number']]
 
@@ -18,14 +18,16 @@ export function viewQuestions () {
   const ps = pages(flow)
   const facts = [...S.model.facts.values()].filter(f => f.kind === 'asked')
   const draftQ = new Set(c?.edits.filter(e => e.type === 'question').map(e => e.path) || [])
-  const rows = ps.flatMap(p => p.questions.map(q => `<tr class="${draftQ.has(q.path) ? 'changed' : ''}"><td><b>${esc(q.question)}</b><br><code class="cite">${esc(q.path)}</code></td><td>${esc(humanize(q.type))}</td><td><a href="#/screen/${encodeURIComponent(p.route)}">${esc(p.title)}</a>${q.screen?.condition && q.screen.condition.path !== '/vaIsResident' ? `<br><span class="cite">only when ${esc(chipName(q.screen.condition.path))} is yes</span>` : ''}</td><td>${draftQ.has(q.path) ? `<span class="pill warn">In your draft</span> <a class="btn quiet sm" href="#/question/edit/${encodeURIComponent(q.path)}">Edit</a>` : facts.find(f => f.path === q.path) ? '<span class="pill ok">Published</span>' : '<span class="pill">On the screen only</span>'}</td></tr>`))
-  return `<div class="toolbar"><div><h1>Questions asked of the filer</h1><p class="sub" style="margin:0">Everything the Virginia screens ask that no federal fact answers. ${canEdit() ? 'A new rule that needs something the return does not know starts here.' : ''}</p></div>${canEdit() ? '<div class="acts"><a class="btn" href="#/question/new">+ Ask the filer something new</a></div>' : ''}</div>
+  const rows = ps.flatMap(p => p.questions.map(q => `<tr class="${draftQ.has(q.path) ? 'changed' : ''}"><td><b>${esc(plainText(q.question))}</b></td><td>${esc(answerWord(q.type) || 'A choice from a list')}</td><td><a href="#/screen/${encodeURIComponent(p.route)}">${esc(p.title)}</a>${!forEveryone(q.screen?.condition?.path) ? `<br><span class="cite">only if: ${esc(chipName(q.screen.condition.path))}</span>` : ''}</td><td>${draftQ.has(q.path) ? `<span class="pill warn">In your draft</span> <a class="btn quiet sm" href="#/question/edit/${encodeURIComponent(q.path)}">Edit</a>` : facts.find(f => f.path === q.path) ? '' : '<span class="pill">Corrects a federal answer</span>'}</td></tr>`))
+  const eg = ps.flatMap(p => p.questions.map(q => ({ p, q }))).find(x => !forEveryone(x.q.screen?.condition?.path) && S.model.facts.get(x.q.path)?.kind === 'asked' && S.model.facts.get(x.q.screen.condition.path)?.kind === 'asked')
+  return `<div class="toolbar"><div><h1>Questions asked of the filer</h1><p class="sub" style="margin:0">What the Virginia screens ask a filer: only what the federal return does not already answer.</p></div>${canEdit() ? '<div class="acts"><a class="btn" href="#/question/new">+ Ask the filer something new</a></div>' : ''}</div>
+    ${eg ? explain(`“${esc(plainText(eg.q.question))}” is on the <a href="#/screen/${encodeURIComponent(eg.p.route)}">${esc(eg.p.title)}</a> screen. Only a filer who said yes to “${esc(chipName(eg.q.screen.condition.path))}” is asked it.`) : ''}
     <table class="grid"><thead><tr><th>Question</th><th>Answer</th><th>Screen</th><th></th></tr></thead><tbody>${rows.join('') || '<tr><td colspan="4" class="muted">No questions.</td></tr>'}</tbody></table>`
 }
 
 const qState = {}
 export function viewQuestionBuilder (arg) {
-  if (!canEdit()) return '<p>Reviewers review; switch to an author or engineer to add a question.</p>'
+  if (!canEdit()) return STATIC ? '<p>Adding a question needs your own copy of the Workbench. <a href="#/questions">Back to the questions</a></p>' : '<p>A policy author or an engineer adds a question. Switch who you are in the top right.</p>'
   if (S.data.flow === undefined) return `<p class="err">The flow file is not beside the rules (${esc(S.data.paths.flow)}), so questions cannot be added here.</p>`
   const c = activeChange()
   const editing = arg && arg.startsWith('edit/') ? decodeURIComponent(arg.slice(5)) : null
@@ -49,12 +51,12 @@ export function viewQuestionBuilder (arg) {
   return `
     <div class="crumb"><a href="#/questions">Questions asked</a> › ${existing ? 'Edit' : 'New'}</div>
     <h1>Ask the filer something new</h1>
-    <p class="sub">Five answers. The tool writes the fact, the screen and the words. ${c ? `Goes into draft #${c.id}.` : 'Saving starts a draft.'}</p>
+    <p class="sub">Five steps. The preview on the right is the screen as a filer will see it. ${c ? `Goes into draft #${c.id}.` : 'Saving starts a draft.'}</p>
     <div class="qb">
       <div>
         <div class="field-row"><label for="q-text"><span class="step-n">1</span>What do you need to know?</label><input type="text" id="q-text" data-q="question" value="${esc(st.question)}" style="width:100%" placeholder="Is the person this account is for someone with a disability?"><div class="lint">${lint.map(l => `<span class="${l.ok ? '' : 'w'}">${esc(l.text)}</span>`).join('')}</div><div class="hint">Name in the code: <code>${esc(path)}</code> <button class="btn quiet sm" data-act="q-path">change</button></div></div>
         <div class="field-row"><span class="lbl"><span class="step-n">2</span>What kind of answer?</span>${ANSWERS.map(([k, l, why]) => `<button type="button" class="choice ${st.answerType === k ? 'on' : ''}" data-act="q-answer" data-value="${k}" title="${esc(why)}">${l}</button>`).join('')}<div class="hint">${esc(ANSWERS.find(a => a[0] === st.answerType)?.[2] || '')}.</div>${st.answerType === 'boolean' ? `<div style="display:flex;gap:8px;margin-top:6px"><input type="text" data-q="yes" value="${esc(st.yes)}" style="width:160px" aria-label="Wording for yes"><input type="text" data-q="no" value="${esc(st.no)}" style="width:200px" aria-label="Wording for no"></div>` : ''}</div>
-        <div class="field-row"><label for="q-cond"><span class="step-n">3</span>Who gets asked?</label><select id="q-cond" data-q="condition" style="width:100%"><option value="/vaIsResident" ${st.condition === '/vaIsResident' ? 'selected' : ''}>Every Virginia resident</option>${askedFacts.map(f => `<option value="${esc(f.path)}" ${st.condition === f.path ? 'selected' : ''}>Only filers who answered Yes to: ${esc(f.name)}</option>`).join('')}</select><div class="hint">Everyone else never sees it. The same choice becomes the screen's condition and keeps a rule from reading an answer that was never given.</div></div>
+        <div class="field-row"><label for="q-cond"><span class="step-n">3</span>Who gets asked?</label><select id="q-cond" data-q="condition" style="width:100%"><option value="/vaIsResident" ${st.condition === '/vaIsResident' ? 'selected' : ''}>Every Virginia resident</option>${askedFacts.map(f => `<option value="${esc(f.path)}" ${st.condition === f.path ? 'selected' : ''}>Only filers who answered Yes to: ${esc(f.name)}</option>`).join('')}</select><div class="hint">Nobody else sees the question.</div></div>
         <div class="field-row"><label for="q-route"><span class="step-n">4</span>Where in the flow?</label><select id="q-route" data-q="route" style="width:100%">${ps.filter(p => !/correct/.test(p.route) || p.route === st.route).map(p => `<option value="${esc(p.route)}" ${st.route === p.route ? 'selected' : ''}>${esc(p.title)}${p.questions.length ? ` (${p.questions.length} question${p.questions.length > 1 ? 's' : ''})` : ''}</option>`).join('')}</select>
           <div style="margin-top:6px"><button type="button" class="choice ${st.placement === 'follow-up' ? 'on' : ''}" data-act="q-place" data-value="follow-up">Follow-up on that screen</button><button type="button" class="choice ${st.placement === 'own-screen' ? 'on' : ''}" data-act="q-place" data-value="own-screen">Its own screen, right after it</button></div>
           ${st.placement === 'own-screen' ? `<div style="display:grid;gap:6px;margin-top:6px"><input type="text" data-q="pageTitle" value="${esc(st.pageTitle)}" placeholder="Screen title, e.g. Account beneficiary" aria-label="Screen title"><input type="text" data-q="pageRoute" value="${esc(st.pageRoute)}" placeholder="/your-taxes/virginia/virginia-beneficiary" aria-label="Route"></div><div class="hint">A new screen joins the “Question N of M” count; the others are renumbered, in English and Spanish.</div>` : '<div class="hint">A follow-up keeps “Question N of M” as it is.</div>'}</div>
@@ -62,8 +64,8 @@ export function viewQuestionBuilder (arg) {
         <div class="add-row"><button class="btn" data-act="q-save">${existing ? 'Update in my draft' : 'Put in my draft'}</button>${existing ? `<button class="btn danger" data-act="q-remove" data-path="${esc(existing.path)}">Remove from draft</button>` : ''}<a class="btn quiet" href="#/questions">Cancel</a></div>
       </div>
       <div class="stack">
-        <div><div class="cap">Preview · as the filer sees it</div>${preview}<p class="cite" style="margin:6px 0 0">A rendering of the page by the workbench; dashed outline marks what this adds. The site build is the real page.</p></div>
-        <div class="panel"><div class="panel-h">Files it writes <span class="pill">engineer's view</span></div><div class="panel-b files">${files.map(([f, w]) => `<div><code>${esc(f.split('/').pop())}</code><span class="what">${w}</span></div>`).join('')}</div></div>
+        <div><div class="cap">Preview · as the filer sees it</div>${preview}<p class="cite" style="margin:6px 0 0">The dashed outline marks what this adds.</p></div>
+        ${me().role === 'engineer' ? `<div class="panel"><div class="panel-h">Files it writes <span class="pill">engineer's view</span></div><div class="panel-b files">${files.map(([f, w]) => `<div><code>${esc(f.split('/').pop())}</code><span class="what">${w}</span></div>`).join('')}</div></div>` : ''}
       </div>
     </div>`
 }
@@ -112,7 +114,7 @@ export function renderPagePreview (flow, route, baseFlow) {
       const ctl = q.type === 'boolean' ? '<div class="radio"><i class="on"></i> Yes</div><div class="radio"><i></i> No</div>' : q.type === 'dollar' ? '<span class="box-in">$ 0</span>' : q.type === 'date' ? '<span class="box-in">mm / dd / yyyy</span>' : q.type === 'enum' ? '<span class="box-in">Choose ▾</span>' : '<span class="box-in">0</span>'
       items.push(`<div class="q ${isNew ? 'new' : ''}"><div class="qlabel">${esc(q.question)}</div>${ctl}</div>`)
     }
-    const cond = sc.condition && sc.condition.path !== '/vaIsResident' ? `<div class="cond">shown when ${esc(chipName(sc.condition.path))} is ${sc.condition.operator === 'isFalse' ? 'no' : 'yes'}</div>` : ''
+    const cond = sc.condition && !forEveryone(sc.condition.path) ? `<div class="cond">shown when ${esc(chipName(sc.condition.path))} is ${sc.condition.operator === 'isFalse' ? 'no' : 'yes'}</div>` : ''
     parts.push(`<div class="screen">${cond}${items.join('')}</div>`)
   }
   return `<div class="scr"><div class="scr-top"><span>Commonwealth of Virginia · File your Virginia return</span><i>Demonstration</i></div><div class="scr-b"><div class="ptitle">${esc(page.title)}</div>${parts.join('')}<span class="go">Continue</span></div></div>`

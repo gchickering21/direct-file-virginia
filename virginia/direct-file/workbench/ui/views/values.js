@@ -1,13 +1,13 @@
 // Values by tax year: a column per year, a figure set by a law for that year or carried forward;
 // the source panel, the season panel, and the worked-examples impact panel the other views share.
 
-import { formatResult, literalLabel } from '../model.js'
+import { feedsLines, formatResult, literalLabel, shortName } from '../model.js'
 import { scheduleDerived, valueAt } from '../../lib/xml-edit.js'
 import { lineName } from '../chips.js'
 import { activeChange, draftFiles, ensureDraft, published, saveSoon } from '../draft.js'
 import { differences, run } from '../runner.js'
 import { render } from '../shell.js'
-import { S, canEdit, cite, esc, normalizeAmount, toast, validAmount } from '../state.js'
+import { S, canEdit, cite, esc, explain, normalizeAmount, toast, validAmount } from '../state.js'
 
 const YEARS = () => { const y0 = S.data.siteYear; const set = new Set([y0, y0 + 1, y0 + 2, y0 + 3]); for (const f of S.model.facts.values()) for (const s of f.schedule?.steps || []) set.add(s.year); if (S.year) set.add(S.year); return [...set].sort() }
 const yearLabel = y => `Tax year ${y}`
@@ -50,10 +50,12 @@ export function viewYears () {
   const values = [...S.model.facts.values()].filter(f => f.kind === 'value')
   const draft = c ? draftFiles(c).files : null
   let section = null
+  // One heading per section of the file, and none when every value sits under the same one.
+  const sections = new Set(values.map(f => f.section)).size
   const rows = values.map(f => {
     const e = c?.edits.find(x => (x.type === 'schedule' || x.type === 'value') && x.path === f.path)
     const sched = e ? scheduleFromEdit(e, f) : f.schedule
-    const head = f.section !== section ? `<tr class="group"><td colspan="${years.length + 2}">${esc(f.section || 'Values')}</td></tr>` : ''
+    const head = sections > 1 && f.section !== section ? `<tr class="group"><td colspan="${years.length + 2}">${esc(f.section || 'Values')}</td></tr>` : ''
     section = f.section
     const cells = years.map((y, i) => {
       const v = valueAt(sched, y)
@@ -66,31 +68,52 @@ export function viewYears () {
       return `<td class="num yr ${changed ? 'edited' : ''}">${canEdit() ? `<input class="val ${changed ? 'edited' : ''} ${set ? 'set' : 'carry'}" data-act="year-cell" data-path="${esc(f.path)}" data-year="${y}" data-tag="${sched.tag}" value="${esc(set ? v : '')}" placeholder="${esc(set ? '' : '→ ' + label)}" aria-label="${esc(f.name)}, ${y}" title="${set ? 'Set for ' + y : 'Carried forward from the year before; type to set it'}">` : `<span class="${set ? 'set' : 'carry'}">${esc(label)}</span>`}${ends ? '<span class="ends">ends</span>' : ''}</td>`
     }).join('')
     return `${head}<tr class="${e ? 'changed' : ''}">
-      <td><b>${esc(f.name)}</b>${e ? `<br><button class="btn quiet sm" data-act="year-undo" data-path="${esc(f.path)}">undo</button>` : ''}<br><span class="cite">${cite(f.citation)} · <a href="#/rule/${encodeURIComponent(f.path)}">used by Line ${esc(feedsLabel(f))}</a></span></td>
+      <td><b>${esc(f.name)}</b>${e ? `<br><button class="btn quiet sm" data-act="year-undo" data-path="${esc(f.path)}">undo</button>` : ''}<br><span class="cite">${[cite(f.citation), feedsLink(f)].filter(Boolean).join(' · ')}</span></td>
       ${cells}
-      <td class="cite">${esc(f.literal.tag === 'Rational' ? 'rate, as a fraction' : f.literal.tag === 'Dollar' ? 'dollars' : f.literal.tag.toLowerCase())}</td>
+      <td class="cite">${esc(f.literal.tag === 'Rational' ? 'rate' : f.literal.tag === 'Dollar' ? 'dollars' : f.literal.tag.toLowerCase())}</td>
     </tr>`
   }).join('')
   const eff = c?.law?.effectiveYear
   return `
     <div class="toolbar"><div><h1>Values by tax year</h1>
-      <p class="sub" style="margin:0">A solid figure is set by a law for that year; a grey arrow carries the year before forward. ${canEdit() ? 'Type into a year to set it there; the source for the change is on the right.' : 'You are reviewing, so these are read-only.'} Behind each row is one rule on the return's tax year, so a season's site picks its own figure.</p></div>
-      <div class="acts">${eff ? `<span class="pill warn">This change: ${yearLabel(eff)} and after</span>` : ''}<span class="pill">Site is built for ${S.data.siteYear}</span></div></div>
+      <p class="sub" style="margin:0">The amounts, rates and limits the rules use, one column per tax year.${canEdit() ? ' Type into a year to change a figure from that year on.' : ''}</p></div>
+      <div class="acts">${eff ? `<span class="pill warn">This change: ${yearLabel(eff)} and after</span>` : ''}</div></div>
+    ${valuesExample(values, years)}
     <div class="split">
       <div>
         <table class="grid years"><thead><tr><th>Value</th>${years.map(y => `<th class="num">${y}${y === S.data.siteYear ? '<br><span class="cite">live site</span>' : y === eff ? '<br><span class="cite">this change</span>' : ''}</th>`).join('')}<th>Kind</th></tr></thead><tbody>${rows}</tbody></table>
-        <p class="cite">Rates are stored as fractions (575/10000 is 5.75%). Type a fraction or a decimal. To end a value after a year, set the next year to 0.</p>
+        ${canEdit() ? '<p class="cite">Type a rate as a decimal (0.0575 for 5.75%) or a fraction. To end a value after a year, set the next year to 0.</p>' : ''}
       </div>
       <div class="stack">
-        ${c ? sourcePanelFor(c) : '<div class="panel"><div class="panel-h">No draft open</div><div class="panel-b">Edit any value to start a change, or <button class="btn quiet sm" data-act="new-change">start one from the law</button>. It goes nowhere until it is reviewed and published.</div></div>'}
+        ${c ? sourcePanelFor(c) : canEdit() ? '<div class="panel"><div class="panel-h">No draft open</div><div class="panel-b">Edit any value to start a change, or <button class="btn quiet sm" data-act="new-change">start one from the law</button>. Nothing is published until it is reviewed.</div></div>' : ''}
         ${seasonPanel(c)}
         <div class="panel" id="impact-panel">${impactPanelBody()}</div>
-        ${c ? `<div class="panel"><div class="panel-h">What the XML tab shows <span class="pill">engineer's view</span></div><div class="panel-b">${c.edits.filter(e => e.type === 'schedule').slice(0, 1).map(e => `<p class="cite" style="margin:0 0 6px"><code>${esc(e.path)}</code></p><pre class="xml">${esc(scheduleDerived({ tag: e.tag, base: e.base, steps: e.steps }))}</pre>`).join('') || '<p class="cite" style="margin:0">A value set for one year stays a plain figure. The first value set for a later year shows its rule here: a switch on the return\'s tax year, newest first.</p>'}</div></div>` : ''}
+        ${c?.edits.some(e => e.type === 'schedule') ? `<div class="panel"><div class="panel-h">The same change as code <span class="pill">engineer's view</span></div><div class="panel-b">${c.edits.filter(e => e.type === 'schedule').slice(0, 1).map(e => `<p class="cite" style="margin:0 0 6px"><code>${esc(e.path)}</code></p><pre class="xml">${esc(scheduleDerived({ tag: e.tag, base: e.base, steps: e.steps }))}</pre>`).join('')}</div></div>` : ''}
       </div>
     </div>`
 }
 
-function feedsLabel (f) { const l = S.model.usedBy.get(f.path) || []; const lines = [...new Set(l.map(p => S.model.facts.get(p)?.line?.label).filter(Boolean))]; return lines.join(', ') || '—' }
+/** "feeds Line 11": the nearest Form 760 line a value reaches, as a link to that line's rule. */
+function feedsLink (f) {
+  const label = feedsLines(S.model, f.path, 1)[0]
+  if (!label) return ''
+  const line = [...S.model.facts.values()].find(x => x.line?.label === label && x.kind !== 'options')
+  return line ? `<a href="#/rule/${encodeURIComponent(line.path)}">feeds Line ${esc(label)}</a>` : `feeds Line ${esc(label)}`
+}
+
+/** The example box: the first value, what it is this year, and what the next column means. */
+function valuesExample (values, years) {
+  const f = values[0]
+  if (!f) return ''
+  const [y0, y1] = years
+  const now = literalLabel(f.schedule.tag, valueAt(f.schedule, y0))
+  const carried = !f.schedule.steps.some(s => s.year === y1)
+  const name = `“${esc(shortName(f.name))}”`
+  const example = canEdit()
+    ? `To change ${name} for ${y1}, type the new amount in the ${y1} column of its row. ${y0} keeps ${esc(now)}.`
+    : `${name} is ${esc(now)} for ${y0}. ${carried ? `No law has changed it for ${y1}, so ${y1} shows the same figure in grey.` : `A law sets a new figure for ${y1}.`}`
+  return explain(example, '<span class="set">Bold</span>: set by a law for that year. <span class="carry">Grey</span>: carried forward from the year before.')
+}
 
 function sourcePanelFor (c) {
   const needs = c.edits.some(e => e.type === 'value' || e.type === 'schedule')
@@ -110,7 +133,6 @@ export function seasonPanel (c) {
       <div class="season ${first && first <= y0 ? 'hot' : ''}"><b>${seasonOf(y0)} · live now</b>${first && first <= y0 ? 'This change is for the season that is live: publishing rebuilds the live site.' : `Filers doing ${y0} returns. ${c ? 'Unchanged by this change.' : ''}`}</div>
       <div class="season ${first && first > y0 ? 'hot' : ''}"><b>${first && first > y0 ? seasonOf(first) : seasonOf(y0 + 1)}</b>${first && first > y0 ? `Built from the ${first} column. This change goes in that build, whenever it is approved.` : 'Built from the next column when the season turns.'}</div>
     </div>
-    <p class="cite" style="margin:8px 0 0">The site's year is <code>/taxYear</code> in <code>constants.xml</code> (${y0}). A value set for a later year is a rule on it, so no build step has to know about years.</p>
   </div></div>`
 }
 

@@ -60,6 +60,8 @@ export function coverage (facts, examples) {
 // The export contract: what scripts/check-virginia-exports.py checks, as a page
 
 const ALLOWED_GATES = new Set(['/filerResidenceAndIncomeState'])
+// The sandbox always carries two filers and sets this flag on each itself, so it needs no stand-in.
+const SANDBOX_IMPLICIT = new Set(['/filers/*/isPrimaryFiler'])
 
 /** Every (module, path) in the federal dictionary with its <Export …/> attributes and declared type. */
 export function federalFacts (federalDir) {
@@ -95,18 +97,22 @@ export function exportContract ({ facts, federal, federalDir }) {
     }
   }
   const rows = [...seen.values()].sort((a, b) => a.module.localeCompare(b.module) || a.path.localeCompare(b.path)).map(d => {
-    const lookup = d.path.startsWith('/primaryFiler/') ? d.path.replace('/primaryFiler/', '/filers/*/') : d.path
+    // A filer's own fact is read through /primaryFiler, through Virginia's /vaSpouse, or relatively from inside
+    // /filers; all three are the one federal fact /filers/*/x (scripts/check-virginia-exports.py does the same).
+    // A path that starts ../ is read from inside a collection of the same module: the one fact there with that name.
+    const inCollection = d.path.startsWith('../') ? [...flags.keys()].filter(k => k.startsWith(`${d.module}:`) && k.endsWith(`/*/${d.path.slice(3)}`)) : []
+    const lookup = inCollection.length === 1 ? inCollection[0].slice(d.module.length + 1) : d.path.replace(/^\/(primaryFiler|vaSpouse|secondaryFiler)\//, '/filers/*/')
     const fed = flags.get(`${d.module}:${lookup}`)
     const gate = ALLOWED_GATES.has(d.path)
     const exported = !!fed && (/stateSystems="true"/.test(fed.attrs) || /mef="true"/.test(fed.attrs))
-    const s = standIn.get(d.path)
+    const s = standIn.get(d.path) || standIn.get(lookup)
     const sandboxType = s ? (s.type === 'count' ? 'boolean (per item)' : s.type === 'dollarList' ? 'dollar (per item)' : s.type) : null
     const fedType = fed?.type ? TYPE_ALIAS[fed.type] || fed.type : null
     const problems = []
     if (!flags.size) { /* no federal dictionary beside the copy: say nothing about exports */ } else if (!fed) problems.push('not in the federal dictionary')
     else if (!exported && !gate) problems.push(`not exported to states (${fed.attrs || 'no <Export>'})`)
-    if (!s) problems.push('no sandbox stand-in in federal-inputs.json')
-    else if (s.module && s.module !== d.module) problems.push(`stand-in says module ${s.module}`)
+    if (!s && !SANDBOX_IMPLICIT.has(lookup)) problems.push('no sandbox stand-in in federal-inputs.json')
+    else if (s?.module && s.module !== d.module) problems.push(`stand-in says module ${s.module}`)
     if (s && fedType && sandboxType && !sandboxType.startsWith(fedType) && !(fedType === 'collection')) problems.push(`federal type ${fedType}, stand-in ${sandboxType}`)
     return {
       module: d.module, path: d.path, files: [...d.files], gate,

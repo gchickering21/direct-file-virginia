@@ -155,10 +155,19 @@ dl.start-roles dt { font-weight: 700; }
   dl.start-roles dd { padding-top: 2px; }
   .start-next .btn { white-space: normal; }
 }
+/* ---------- The example box under a page's title ---------- */
+.explain { max-width: 52rem; margin: 0 0 16px; padding: 9px 14px; background: var(--va-navy-tint); border-left: 4px solid var(--va-orange); border-radius: 0 4px 4px 0; font-size: 14px; }
+.explain p { margin: 0; }
+.explain p + p { margin-top: 5px; }
+.explain .key { color: var(--va-muted); font-size: 13.5px; }
 /* ---------- Home ---------- */
 .attn { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin-bottom: 16px; }
 .attn a { text-decoration: none; color: inherit; border: 1px solid var(--va-line); border-radius: 6px; padding: 10px 12px; background: #fff; border-top: 3px solid var(--va-orange); font-size: 13.5px; }
 .attn a b { display: block; font-size: 14.5px; }
+.attn > div { border: 1px solid var(--va-line); border-radius: 6px; padding: 10px 12px; background: #fff; border-top: 3px solid var(--va-orange); font-size: 13.5px; }
+.attn > div b { display: block; font-size: 14.5px; }
+.attn > div.wait { border-top-color: #8168b3; }
+.attn > div.ok { border-top-color: var(--ok); }
 .attn a.wait { border-top-color: #8168b3; }
 .attn a.ok { border-top-color: var(--ok); }
 .lines { display: grid; gap: 8px; }

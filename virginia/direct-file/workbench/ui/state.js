@@ -57,6 +57,19 @@ export async function api (method, url, body) {
   return json
 }
 
+/** The box under a page's title: one worked example, and, when a page needs it, how to read it. Both are HTML. */
+export const explain = (example, key) => `<div class="explain">${example ? `<p><b>Example.</b> ${example}</p>` : ''}${key ? `<p class="key">${key}</p>` : ''}</div>`
+
+const ANSWER_WORDS = { boolean: 'Yes or no', dollar: 'Dollar amount', day: 'Date', date: 'Date', int: 'Number', count: 'Number', enum: 'A choice from a list', string: 'Text' }
+/** The kind of answer a fact holds, in a reader's words ("Yes or no" for boolean). */
+export const answerWord = type => ANSWER_WORDS[String(type || '').toLowerCase()] || (type ? String(type) : '')
+
+/** A screen condition that holds for every filer the Virginia screens are shown to, so it is not worth saying. */
+export const forEveryone = path => !path || path === '/vaIsResident' || path === '/vaReturnIsOffered'
+
+/** Flow markup as a sentence: a live figure (<fg-show>) becomes the year or "(amount)", other tags go. */
+export const plainText = html => String(html || '').replace(/<fg-show path="\/taxYear"\s*\/>/g, String(S.year || S.data?.siteYear || '')).replace(/<fg-show[^>]*\/>/g, '(amount)').replace(/<[^>]+>/g, '')
+
 export function toast (msg, bad) {
   const t = $('#toast')
   t.textContent = msg

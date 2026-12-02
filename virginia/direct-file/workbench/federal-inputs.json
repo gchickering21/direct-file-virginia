@@ -35,7 +35,7 @@
       "path": "/taxYear",
       "type": "int",
       "label": "Tax year",
-      "source": "constants.xml, exported to MeF; the season the site is built for. A value that changes by year is a rule on this",
+      "source": "The tax year the site is built for",
       "module": "constants"
     },
     {

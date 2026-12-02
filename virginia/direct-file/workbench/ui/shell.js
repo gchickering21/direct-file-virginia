@@ -66,7 +66,7 @@ function renderStaticStrip () {
   if (!strip) return
   if (!STATIC) { strip.hidden = true; return }
   strip.hidden = false
-  strip.innerHTML = `<span><b>Read-only copy.</b> Built from the rules at commit ${esc(STATIC.commit || '?')} on ${esc(STATIC.built || '?')}. Browse the lines, the values, the worked examples and the reports. To change anything, run the Workbench on your own machine: <code>make workbench</code>.</span>`
+  strip.innerHTML = `<span><b>Read-only copy</b>, built ${esc(STATIC.built || '?')}. To change anything, run the Workbench on your own machine: <code>make workbench</code>.</span>`
 }
 
 export function renderStrip () {

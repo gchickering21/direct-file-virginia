@@ -8,7 +8,7 @@ import { chipName, lineName, statusPill } from '../chips.js'
 import { activeChange, published } from '../draft.js'
 import { computeImpact, differences, run } from '../runner.js'
 import { refresh, render } from '../shell.js'
-import { $, ROLE, S, api, canEdit, cite, esc, me, personName, toast } from '../state.js'
+import { $, ROLE, S, STATIC, api, canEdit, cite, esc, explain, me, personName, toast } from '../state.js'
 import { proposalsPanel } from './law.js'
 import { ANSWERS, renderPagePreview } from './questions.js'
 import { at, renderRoot } from './rule.js'
@@ -19,8 +19,9 @@ export function viewChanges () {
     <td>${esc(personName(c.author))}</td><td>${statusPill(c)}</td>
     <td>${['policy', 'engineering', ...(c.edits.some(e => e.type === 'question' || e.type === 'text') ? ['translation'] : [])].map(k => c.approvals.some(a => a.kind === k) ? `<span class="pill ok">${k} ✓</span>` : `<span class="pill">${k}</span>`).join(' ')}</td>
     <td class="cite">${new Date(c.updated).toLocaleString()}</td></tr>`).join('')
-  return `<div class="toolbar"><div><h1>Changes</h1><p class="sub" style="margin:0">Every change goes draft → checks → approvals (policy, engineering, and Spanish when words change) → published into the right season's build.</p></div>${canEdit() ? '<div class="acts"><button class="btn" data-act="new-change">+ Start a change from the law</button></div>' : ''}</div>
-    ${rows ? `<table class="grid"><thead><tr><th>#</th><th>Change</th><th>Author</th><th>Status</th><th>Approvals</th><th>Updated</th></tr></thead><tbody>${rows}</tbody></table>` : '<div class="empty-state">No changes yet. Edit a value or a rule to start one.</div>'}`
+  return `<div class="toolbar"><div><h1>Changes</h1><p class="sub" style="margin:0">A change goes through four steps: draft, checks, approvals, published.</p></div>${canEdit() ? '<div class="acts"><button class="btn" data-act="new-change">+ Start a change from the law</button></div>' : ''}</div>
+    ${explain('Raising the standard deduction. The author types the new figure and where it comes from. The worked examples rerun. A policy reviewer and an engineer approve, and an engineer publishes. Words on a screen also need the translator.')}
+    ${rows ? `<table class="grid"><thead><tr><th>#</th><th>Change</th><th>Author</th><th>Status</th><th>Approvals</th><th>Updated</th></tr></thead><tbody>${rows}</tbody></table>` : `<div class="empty-state">${STATIC ? 'No changes in this copy. On your own copy, editing a value, a rule or a screen starts one.' : 'No changes yet. Edit a value, a rule or a screen to start one.'}</div>`}`
 }
 
 export function viewChange (id) {
@@ -97,7 +98,7 @@ export async function loadVerify (id) {
     $('#verify-pill').innerHTML = ''
     const r = $('#rail'); if (r) r.innerHTML = railFor(c0, null)
     const sp = $('#spanish-panel'); if (sp) sp.innerHTML = ''
-    $('#code-diff').innerHTML = '<p class="muted">Published; the diff is in the files (and in git, when publishes are committed).</p>'
+    $('#code-diff').innerHTML = '<p class="muted">Published. The change is in the files now.</p>'
     return
   }
   let v
@@ -123,7 +124,7 @@ export async function loadVerify (id) {
     }
     if (v.overlaps?.length) rows.push(li('bad', '!', `Change${v.overlaps.length > 1 ? 's' : ''} ${v.overlaps.map(o => `<a href="#/change/${o.id}">#${o.id}</a> (${esc(o.status)})`).join(', ')} already edit${v.overlaps.length > 1 ? '' : 's'} a fact this draft edits. It cannot go to review until that is published or dropped.`))
   }
-  $('#verify').innerHTML = `<ul class="checks">${rows.join('')}</ul><p class="cite" style="margin:8px 0 0">The server reruns these at publish, against the files as they are then, and writes nothing unless they pass. Same check from a terminal: <code>node workbench/check.mjs --change ${id}</code></p>`
+  $('#verify').innerHTML = `<ul class="checks">${rows.join('')}</ul><p class="cite" style="margin:8px 0 0">These run again at publish. Nothing is written unless they pass.</p>`
   $('#verify-pill').innerHTML = v.ok ? '<span class="pill ok">pass</span>' : '<span class="pill bad">not yet</span>'
   if (c0) { const r = $('#rail'); if (r) r.innerHTML = railFor(c0, v); const sp = $('#spanish-panel'); if (sp) sp.innerHTML = spanishPanel(c0, v) }
   const d = []
@@ -164,7 +165,7 @@ export function viewImpact (id) {
     ${files.conflict ? `<p class="err">${esc(files.conflict)}</p>` : ''}
     <h2>Worked examples that move</h2>
     ${diffs ? (rows.length ? `<table class="grid"><thead><tr><th>Example</th><th>Lines</th><th>Expected?</th></tr></thead><tbody>${rows.join('')}</tbody></table>` : '<p class="res-ok">No example gets a different result.</p>') : '<p class="muted"><span class="spin"></span> Running every example with this change…</p>'}
-    <p class="cite">All ${examples.length} run in the browser. The server reruns them, and the independent model, before anything is written.</p>
+    <p class="cite">All ${examples.length} run again before anything is published.</p>
     ${routes.length ? `<h2>Before and after</h2><div class="sbs">${routes.slice(0, 2).map(r => `<div><div class="cap">Live · ${S.data.siteYear} season</div>${renderPagePreview(S.data.flow, r, null)}</div><div><div class="cap">With this change${c.law?.effectiveYear ? ` · ${c.law.effectiveYear} season` : ''}</div>${renderPagePreview(files.files.flow, r, S.data.flow)}</div>`).join('')}</div>` : ''}`
 }
 

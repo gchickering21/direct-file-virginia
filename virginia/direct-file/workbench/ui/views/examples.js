@@ -8,20 +8,23 @@ import { lineName, resultCell } from '../chips.js'
 import { activeChange, draftFiles, ensureDraft, published, saveSoon } from '../draft.js'
 import { run } from '../runner.js'
 import { render } from '../shell.js'
-import { $, S, canEdit, cite, esc, toast } from '../state.js'
+import { $, S, canEdit, cite, esc, explain, toast } from '../state.js'
 import { at } from './rule.js'
 
 export function viewExamples () {
   const c = activeChange()
+  const eg = S.data.examplesFile.examples[0]
+  const [egPath, egValue] = Object.entries(eg?.expect || {})[0] || []
   return `
     <div class="toolbar">
       <div><h1>Worked examples</h1>
-      <p class="sub" style="margin:0">A household, and what the law says some of its lines must be. Every change reruns all of them. ${c ? `Showing results with draft #${c.id}.` : 'Showing results with the published rules.'}</p></div>
+      <p class="sub" style="margin:0">Each is a household, and what the law says its lines must be. They all rerun whenever a rule changes. ${c ? `Showing results with draft #${c.id}.` : ''}</p></div>
       <div class="acts">
         <select data-act="filter" aria-label="Show">${[['all', 'All examples'], ['fail', 'Only ones that differ']].map(([k, l]) => `<option value="${k}" ${S.filter === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
         ${canEdit() ? '<button class="btn" data-act="example-new">+ New example</button>' : ''}
       </div>
     </div>
+    ${egPath ? explain(`“${esc(eg.title)}”: for this household the law says ${esc(lineName(egPath))} must be ${esc(formatResult(egValue))}. The rules are run on the same household and the two are compared.`, '<span class="res-ok">✓</span> the rules give what the law says. <span class="res-bad">✗</span> they give something else.') : ''}
     ${examplesTable()}`
 }
 

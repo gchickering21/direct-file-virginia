@@ -6,7 +6,7 @@ import { chip, describeAny, lineStatus } from '../chips.js'
 import { activeChange, ensureDraft, published, saveSoon } from '../draft.js'
 import { run } from '../runner.js'
 import { render } from '../shell.js'
-import { S, STATUS, canEdit, cite, esc } from '../state.js'
+import { S, STATUS, answerWord, canEdit, cite, esc } from '../state.js'
 import { impactPanelBody } from './values.js'
 
 export function ruleState (fact) {
@@ -31,12 +31,12 @@ export function viewRule (path) {
   const edited = c?.edits.some(e => e.path === f.path)
   let body
   if (f.kind === 'asked') {
-    body = `<p>This is a question the filer answers${f.writable.type ? ` (${esc(humanize(f.writable.type))})` : ''}. Its wording is on <a href="#/screens">its screen</a>; a new question is added with the <a href="#/question/new">question builder</a>, and anything the return cannot model yet is a request to engineering.</p><button class="btn sec sm" data-act="new-request">Ask engineering →</button>`
+    body = `<p>The filer answers this${f.writable.type ? ` (${esc(answerWord(f.writable.type).toLowerCase())})` : ''}. It is listed under <a href="#/questions">Questions asked</a>.</p>`
   } else if (f.kind === 'options') {
-    body = '<p>A fixed list of choices. Engineering maintains these.</p>'
+    body = '<p>A fixed list of choices.</p>'
   } else if (st.tab === 'xml') {
     const text = st.xmlText ?? stripMarks(derivedXml(st.tree))
-    body = `<p class="cite">The same rule as code. ${editable ? 'Edit it here and apply; the plain-language view updates from it.' : ''}</p>
+    body = `<p class="cite">The same rule as code: <code>${esc(f.path)}</code> in <code title="${esc(S.data.paths.facts[f.file])}">${esc((S.data.paths.facts[f.file] || f.file).split('/').pop())}</code>. ${editable ? 'Edit it here and apply; the plain-language view updates from it.' : ''}</p>
       <textarea class="code" id="xml-text" ${editable ? '' : 'readonly'} spellcheck="false" aria-label="Rule XML">${esc(text)}</textarea>
       ${st.xmlError ? `<p class="err">${esc(st.xmlError)}</p>` : ''}
       ${editable ? '<div class="add-row"><button class="btn sm" data-act="xml-apply">Apply XML</button><button class="btn quiet sm" data-act="xml-reset">Reset to the plain view</button></div>' : ''}`
@@ -45,7 +45,7 @@ export function viewRule (path) {
     body = `<p>Feeds Form 760 ${feedsLines(S.model, f.path, 20).map(l => 'Line ' + l).join(', ') || '(no line directly)'}.</p>
       <p><b>Used directly by</b></p><div class="expr" style="display:grid;gap:6px">${users.map(u => chip(u.path)).join('') || '<span class="muted">Nothing</span>'}</div>`
   } else {
-    body = `${renderRoot(st.tree, editable)}
+    body = `${st.tree?.tag === 'Switch' ? '<p class="cite" style="margin:0 0 10px">Read from the top: the first case that is true decides the amount.</p>' : ''}${renderRoot(st.tree, editable)}
       <div class="legend"><span><span class="ty asked">Asked</span> the filer answers it</span><span><span class="ty federal">Federal</span> from the federal return</span><span><span class="ty calc">Calc</span> another rule</span><span><span class="ty value">Value</span> from the values table</span><span><span class="ty req">Requested</span> engineering is adding it</span></div>`
   }
   return `
@@ -57,7 +57,6 @@ export function viewRule (path) {
           <div class="card-h">
             <div><h2>${esc(f.name)}</h2>
               <div class="cite">${cite(f.description)}</div>
-              <div class="cite" style="margin-top:2px"><code>${esc(f.path)}</code> in <code title="${esc(S.data.paths.facts[f.file])}">${esc((S.data.paths.facts[f.file] || f.file).split('/').pop())}</code></div>
             </div>
             ${f.kind === 'rule' ? `<div class="tabs" role="tablist">${[['plain', 'Plain language'], ['xml', 'XML'], ['used', 'Used by']].map(([k, l]) => `<button role="tab" aria-selected="${st.tab === k}" data-act="tab" data-tab="${k}">${l}</button>`).join('')}</div>` : ''}
           </div>
@@ -68,7 +67,7 @@ export function viewRule (path) {
       <div class="stack">
         ${f.kind === 'rule' ? `<div class="panel"><div class="panel-h">Checks</div><div class="panel-b" id="rule-checks">${ruleChecksBody()}</div></div>` : ''}
         <div class="panel" id="impact-panel">${impactPanelBody()}</div>
-        ${editable ? `<div class="panel"><div class="panel-h">Need something the return doesn't know?</div><div class="panel-b"><p style="margin:0 0 8px">If the rule turns on something only the filer can say, add the question: the tool writes the fact, the screen and the words, and it is in the picker at once. If the return cannot model it at all, ask engineering.</p><div class="add-row"><a class="btn sm" href="#/question/new">+ Add a question</a><button class="btn sec sm" data-act="new-request">Ask engineering →</button></div></div></div>` : ''}
+        ${editable ? `<div class="panel"><div class="panel-h">Need something the return doesn't know?</div><div class="panel-b"><p style="margin:0 0 8px">Add a question for the filer, and use its answer in this rule straight away. For anything the return cannot work out yet, ask engineering.</p><div class="add-row"><a class="btn sm" href="#/question/new">+ Add a question</a><button class="btn sec sm" data-act="new-request">Ask engineering →</button></div></div></div>` : ''}
       </div>
     </div>`
 }

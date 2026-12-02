@@ -1,19 +1,19 @@
 // Requests to engineering: what the return cannot model yet, as a spec policy staff write.
 
-import { humanize } from '../model.js'
 import { activeChange } from '../draft.js'
 import { refresh } from '../shell.js'
-import { $, S, api, canEdit, cite, esc, me, personName, toast } from '../state.js'
+import { $, S, api, answerWord, canEdit, cite, esc, explain, me, personName, toast } from '../state.js'
 
 export function viewRequests () {
   const rows = [...S.data.requests].reverse().map(r => `<div class="panel" style="margin-bottom:12px"><div class="panel-h"><span>Request #${r.id}: ${esc(r.question)}</span>${r.status === 'open' ? '<span class="pill req">Open</span>' : '<span class="pill ok">Built</span>'}</div>
     <div class="panel-b"><p style="margin:0 0 6px"><b>The law:</b> ${esc(r.law)}</p>
-    <p style="margin:0 0 6px"><b>Answer:</b> ${esc(humanize(r.answerType))}${r.factPath ? ` · will be <code>${esc(r.factPath)}</code>` : ''}${r.forChange ? ` · for change <a href="#/change/${r.forChange}">#${r.forChange}</a>` : ''} · asked by ${esc(personName(r.by))}</p>
+    <p style="margin:0 0 6px"><b>Answer:</b> ${esc(answerWord(r.answerType))}${r.factPath ? ` · will be <code>${esc(r.factPath)}</code>` : ''}${r.forChange ? ` · for change <a href="#/change/${r.forChange}">#${r.forChange}</a>` : ''} · asked by ${esc(personName(r.by))}</p>
     ${r.examples ? `<p style="margin:0 0 6px"><b>Must get right:</b> ${esc(r.examples)}</p>` : ''}
     ${r.comments.map(m => `<p class="cite" style="margin:2px 0">${esc(personName(m.by))}: ${esc(m.text)}</p>`).join('')}
     ${me().role === 'engineer' ? `<div class="add-row">${r.status === 'open' ? `<button class="btn sm" data-act="req-done" data-id="${r.id}">Mark built</button>` : `<button class="btn quiet sm" data-act="req-reopen" data-id="${r.id}">Reopen</button>`}</div>` : ''}
     </div></div>`).join('')
-  return `<div class="toolbar"><div><h1>Requests to engineering</h1><p class="sub" style="margin:0">When a rule needs the return to know something new (a new question, a new screen, Spanish wording), policy staff ask here, and engineering builds it.</p></div>${canEdit() ? '<div class="acts"><button class="btn" data-act="new-request">+ New request</button></div>' : ''}</div>
+  return `<div class="toolbar"><div><h1>Requests to engineering</h1><p class="sub" style="margin:0">When a rule needs something the return cannot work out yet, policy staff describe it here and engineering builds it.</p></div>${canEdit() ? '<div class="acts"><button class="btn" data-act="new-request">+ New request</button></div>' : ''}</div>
+    ${explain('Suppose a new law treats small gambling prizes differently from large ones, and the return cannot tell them apart. The author writes what the law says, the question to ask, and a household it must get right. The rule can be written straight away. It goes to review once engineering has built the question.')}
     ${rows || '<div class="empty-state">No requests yet.</div>'}`
 }
 

@@ -3,7 +3,7 @@
 
 import { derivedTree, describePath, elementKids, humanize, literalLabel, shortName } from '../model.js'
 import { lineStatus } from '../chips.js'
-import { S, STATUS, canEdit, cite, esc, me, personName } from '../state.js'
+import { S, STATUS, canEdit, cite, esc, explain, me, personName } from '../state.js'
 
 export function viewHome () {
   const p = me()
@@ -28,11 +28,11 @@ export function viewHome () {
   return `
     <div class="toolbar">
       <div><h1>Form 760: resident return</h1>
-      <p class="sub" style="margin:0 0 4px;max-width:46rem">Every line of Virginia's Form 760 that this prototype computes. Open a line to read its rule in plain words beside the law it comes from, and the worked examples that check it.</p>
-      <p class="sub" style="margin:0">${lines.length} lines · ${[...S.model.facts.values()].filter(f => f.kind === 'value').length} values · ${S.data.examplesFile.examples.length} worked examples</p></div>
+      <p class="sub" style="margin:0;max-width:46rem">Each line of Virginia's Form 760 as a rule. Open one to read it in plain words beside the law it comes from.</p></div>
       <div class="acts"><input type="search" id="line-search" placeholder="Search rules, lines or § …" aria-label="Search" value="${esc(S.search || '')}" style="width:280px">${canEdit() ? '<button class="btn" data-act="new-change">+ Start a change from the law</button>' : ''}</div>
     </div>
     ${cards.length ? `<div class="attn">${cards.join('')}</div>` : ''}
+    ${lineExample(lines)}
     <div class="lines" id="line-list">${lines.map(f => {
       const c = lineStatus(f.path)
       const tree = f.kind === 'rule' ? derivedTree(f) : null
@@ -46,6 +46,15 @@ export function viewHome () {
         ${c ? `<span class="pill ${STATUS[c.status][1]}">${STATUS[c.status][0]} · #${c.id}</span>` : ''}
       </a>`
     }).join('')}</div>`
+}
+
+/** The example box: a line whose rule uses answers from the filer, named with what the list says about it. */
+function lineExample (lines) {
+  const f = lines.find(l => l.line.label === '13') || lines.find(l => l.kind === 'rule')
+  if (!f) return ''
+  const asked = f.deps.filter(d => S.model.facts.get(d)?.kind === 'asked').length
+  return explain(`Open <a href="#/rule/${encodeURIComponent(f.path)}">${esc(lineLabel(f))}, ${esc(shortName(f.name))}</a>${asked && f.line.label === '13' ? ` to see how ${asked === 1 ? 'one answer' : `${asked} answers`} from the filer and a limit set by law become one amount` : ' to read its rule'}.`,
+    'Under each line is the shape of its rule. On the right is the section of the Code of Virginia it comes from.')
 }
 
 /** "Line 16", or "Lines 19a to 22" for a fact whose name covers a run of lines (two rows would otherwise both read "Line 19a"). */

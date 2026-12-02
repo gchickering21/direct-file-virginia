@@ -4,14 +4,15 @@
 import { shortName } from '../model.js'
 import { lineName } from '../chips.js'
 import { published } from '../draft.js'
-import { $, S, api, cite, esc, personName } from '../state.js'
+import { pages } from '../../lib/flow.js'
+import { $, S, api, canEdit, cite, esc, explain, personName } from '../state.js'
 import { at } from './rule.js'
 
 export const REPORTS = {
-  coverage: ['Coverage', 'Every Form 760 line and Schedule ADJ item the rules name, how it is modelled, and which worked examples check it.'],
-  exports: ['Export contract', 'Every federal fact the Virginia modules read: whether the federal dictionary exports it to states (ADR-001), and how the sandbox stands it in.'],
-  spanish: ['Spanish', 'The Virginia screens\' English keys in flow_en.yaml against virginia_es.yaml: what has no Spanish yet, and what is stale.'],
-  history: ['History', 'The last twenty publishes, from data/audit.jsonl.'],
+  coverage: ['Coverage', 'Which lines the rules work out, and how many worked examples check each one.'],
+  exports: ['Export contract', 'Virginia may read a federal fact only if the federal return already shares it with states. This checks each one. For engineers.'],
+  spanish: ['Spanish', 'How much of each Virginia screen has Spanish.'],
+  history: ['History', 'Every publish: who, when and what changed.'],
 }
 
 export function viewReport () {
@@ -29,53 +30,55 @@ export async function loadReport (name) {
 }
 
 function reportCoverage (r) {
-  const STATUSES = { modelled: ['Modelled', 'ok'], 'records stand-in': ['Records stand-in', 'blue'], 'filer question': ['Filer question', 'warn'], other: ['Other', ''] }
-  const row = l => `<tr class="${l.examples.length === 0 && l.status === 'modelled' ? 'changed' : ''}"><td class="num">${esc(l.line)}</td><td><a href="#/rule/${encodeURIComponent(l.path)}">${esc(shortName(l.name))}</a><br><code class="cite">${esc(l.path)}</code></td><td><span class="pill ${STATUSES[l.status][1]}">${STATUSES[l.status][0]}</span></td><td class="cite">${cite(l.citation)}</td><td class="num">${l.examples.length ? `<b>${l.examples.length}</b>` : '<span class="res-bad">0</span>'}</td><td class="cite">${l.examples.map(esc).join(', ')}</td></tr>`
+  const STATUSES = { modelled: ['Rule', 'ok'], 'records stand-in': ['From records', 'blue'], 'filer question': ['Asked', 'warn'], other: ['Other', ''] }
+  const title = id => S.data.examplesFile.examples.find(x => x.id === id)?.title || id
+  const eg = r.lines.find(l => l.examples.length > 1)
+  const row = l => `<tr class="${l.examples.length === 0 && l.status === 'modelled' ? 'changed' : ''}"><td class="num">${esc(l.line)}</td><td><a href="#/rule/${encodeURIComponent(l.path)}">${esc(shortName(l.name))}</a></td><td><span class="pill ${STATUSES[l.status][1]}">${STATUSES[l.status][0]}</span></td><td class="cite">${cite(l.citation)}</td><td class="num">${l.examples.length ? `<b>${l.examples.length}</b>` : '<span class="res-bad">0</span>'}</td><td class="cite">${l.examples.map(id => esc(title(id))).join(', ')}</td></tr>`
   const group = form => { const ls = r.lines.filter(l => l.form === form); return ls.length ? `<tr class="group"><td colspan="6">${form}</td></tr>${ls.map(row).join('')}` : '' }
   return `
     <div class="attn">
-      <a href="#/coverage"><b>${r.counts.modelled || 0} modelled</b><span class="cite">Derived from other facts (a rule)</span></a>
-      <a class="wait" href="#/coverage"><b>${r.counts['records stand-in'] || 0} records stand-ins</b><span class="cite">Writable with a placeholder: Virginia Tax's own records, which the prototype cannot reach</span></a>
-      <a class="wait" href="#/coverage"><b>${r.counts['filer question'] || 0} filer questions</b><span class="cite">Writable: the filer answers</span></a>
-      <a class="${r.uncovered.length ? '' : 'ok'}" href="#/coverage"><b>${r.uncovered.length} uncovered</b><span class="cite">Modelled lines no worked example asserts on, of ${r.examples} examples</span></a>
+      <div><b>${r.counts.modelled || 0} worked out by a rule</b><span class="cite">From other lines, values and answers</span></div>
+      <div class="wait"><b>${r.counts['records stand-in'] || 0} from records</b><span class="cite">Payments Virginia Tax already holds</span></div>
+      <div class="wait"><b>${r.counts['filer question'] || 0} asked of the filer</b><span class="cite">The filer types the amount</span></div>
+      <div class="${r.uncovered.length ? '' : 'ok'}"><b>${r.uncovered.length} with no example yet</b><span class="cite">A rule that no worked example checks</span></div>
     </div>
-    ${r.uncovered.length ? `<p><b>No worked example checks:</b> ${r.uncovered.map(p => `<a href="#/rule/${encodeURIComponent(p)}">${esc(lineName(p))}</a>`).join(', ')}. <a href="#/examples">Add one →</a></p>` : '<p class="res-ok">Every modelled line is asserted on by at least one worked example.</p>'}
-    ${r.noFact.length ? `<p class="cite">Form 760 lines with no fact at all (not in this prototype's scope): ${r.noFact.join(', ')}.</p>` : ''}
-    <table class="grid"><thead><tr><th class="num">Line</th><th>Fact</th><th>How</th><th>Law</th><th class="num">Examples</th><th>Which</th></tr></thead><tbody>${group('Form 760')}${group('Schedule ADJ')}</tbody></table>`
+    ${eg ? explain(`${esc(eg.form === 'Form 760' ? 'Line ' + eg.line : shortName(eg.name))}, ${esc(shortName(eg.name).toLowerCase())}, is checked by ${eg.examples.length} worked examples. A line with 0 has a rule, but nothing yet proves the rule right.`) : ''}
+    ${r.uncovered.length ? `<p><b>No worked example checks:</b> ${r.uncovered.map(p => `<a href="#/rule/${encodeURIComponent(p)}">${esc(shortName(lineName(p)))}</a>`).join(' · ')}.${canEdit() ? ' <a href="#/examples">Add one →</a>' : ''}</p>` : '<p class="res-ok">Every line with a rule is checked by at least one worked example.</p>'}
+    <table class="grid"><thead><tr><th class="num">Line</th><th>What it is</th><th>Comes from</th><th>Law</th><th class="num">Examples</th><th>Which</th></tr></thead><tbody>${group('Form 760')}${group('Schedule ADJ')}</tbody></table>`
 }
 
 function reportExports (r) {
   const bad = r.rows.filter(x => x.problems.length)
   return `
     ${r.federalDictionary ? '' : '<p class="pill warn" style="display:inline-block">No federal dictionary beside this copy of the facts, so export flags are not checked; only the stand-ins are.</p>'}
-    <p>${bad.length ? `<span class="res-bad">${bad.length} of ${r.rows.length} federal facts have a problem.</span>` : `<span class="res-ok">All ${r.rows.length} federal facts Virginia reads are exported to states (or are the residency gate) and have a stand-in of the right type.</span>`} Same check from a terminal: <code>python3 scripts/check-virginia-exports.py</code>.</p>
+    <p>${bad.length ? `<span class="res-bad">${bad.length} of ${r.rows.length} federal facts have a problem.</span>` : `<span class="res-ok">All ${r.rows.length} federal facts Virginia reads are exported to states (or are the residency gate) and have a stand-in of the right type.</span>`}</p>
     <table class="grid"><thead><tr><th>Federal fact</th><th>Module</th><th>Exported</th><th>Type</th><th>Sandbox stand-in</th><th>Read by</th></tr></thead><tbody>${r.rows.map(x => `<tr class="${x.problems.length ? 'changed' : ''}">
       <td><code>${esc(x.path)}</code>${x.gate ? ' <span class="pill">gate</span>' : ''}${x.problems.length ? `<br><span class="res-bad">${x.problems.map(esc).join('; ')}</span>` : ''}</td>
       <td>${esc(x.module)}</td>
       <td>${!r.federalDictionary ? '<span class="muted">?</span>' : x.exported ? '<span class="res-ok">yes</span>' : x.gate ? '<span class="pill">gate, computes nothing</span>' : '<span class="res-bad">no</span>'}${x.exportAttrs !== null ? `<br><code class="cite">&lt;Export${esc(x.exportAttrs ? ' ' + x.exportAttrs : '')}/&gt;</code>` : ''}</td>
       <td class="cite">${esc(x.federalType || '—')}</td>
-      <td>${x.standIn ? `${esc(x.standIn.label)}<br><span class="cite">${esc(x.standIn.type)} · ${esc(x.standIn.source)}</span>` : '<span class="res-bad">none</span>'}</td>
+      <td>${x.standIn ? `${esc(x.standIn.label)}<br><span class="cite">${esc(x.standIn.type)} · ${esc(x.standIn.source)}</span>` : x.problems.some(p => /stand-in/.test(p)) ? '<span class="res-bad">none</span>' : '<span class="muted">not needed</span>'}</td>
       <td class="cite">${x.files.join(', ')}</td></tr>`).join('')}</tbody></table>
     ${r.unused.length ? `<p class="cite" style="margin-top:10px">Stand-ins nothing reads any more (drop them from federal-inputs.json): ${r.unused.map(esc).join(', ')}</p>` : ''}`
 }
 
 function reportSpanish (r) {
   const pct = r.english ? Math.round((100 * r.translated) / r.english) : 0
+  let titles = new Map()
+  try { titles = new Map(pages(S.data.flow || '').map(p => [p.route, p.title])) } catch { /* the routes are shown instead */ }
   return `
     ${r.esMissing ? `<p class="pill warn" style="display:inline-block">${esc(r.files.es)} is not there.</p>` : ''}
     <div class="attn">
-      <a class="${r.missing.length ? '' : 'ok'}" href="#/spanish"><b>${r.translated} of ${r.english} keys</b><span class="cite">${pct}% of the Virginia screens' English has Spanish</span></a>
-      <a class="${r.missing.length ? '' : 'ok'}" href="#/spanish"><b>${r.missing.length} missing</b><span class="cite">English keys with no Spanish entry</span></a>
-      <a class="${r.stale.length ? '' : 'ok'}" href="#/spanish"><b>${r.stale.length} stale</b><span class="cite">Spanish keys the English no longer has (the English changed, so the key did)</span></a>
+      <div class="${r.missing.length ? '' : 'ok'}"><b>${r.translated} of ${r.english} in Spanish</b><span class="cite">${pct}% of the pieces of text on the Virginia screens</span></div>
+      <div class="${r.missing.length ? '' : 'ok'}"><b>${r.missing.length} missing</b><span class="cite">English with no Spanish yet</span></div>
+      <div class="${r.stale.length ? '' : 'ok'}"><b>${r.stale.length} left over</b><span class="cite">Spanish whose English has since changed or gone</span></div>
     </div>
-    <p class="cite">Keys are form-builder's, content-addressed on the English: <code>${esc(r.files.en)}</code> (generated by a build) against <code>${esc(r.files.es)}</code>. Same check, and the merge: <code>python3 scripts/merge-virginia-es.py</code>.</p>
-    <table class="grid"><thead><tr><th>Screen</th><th class="num">Keys</th><th class="num">Spanish</th><th>Missing</th></tr></thead><tbody>${r.routes.map(x => `<tr class="${x.missing.length ? 'changed' : ''}"><td><code>${esc(x.route)}</code></td><td class="num">${x.keys}</td><td class="num">${x.translated === x.keys ? `<span class="res-ok">${x.translated}</span>` : `<span class="res-bad">${x.translated}</span>`}</td><td class="cite">${x.missing.map(k => `<code>${esc(k)}</code>`).join(' ') || '—'}</td></tr>`).join('')}</tbody></table>
-    ${r.stale.length ? `<h2>Stale Spanish keys</h2><p class="cite">In virginia_es.yaml, not in flow_en.yaml. Find the new key for the same English and move the Spanish under it.</p><ul>${r.stale.map(k => `<li><code>${esc(k)}</code></li>`).join('')}</ul>` : ''}`
+    <table class="grid"><thead><tr><th>Screen</th><th class="num">Pieces of text</th><th class="num">In Spanish</th><th>Missing</th></tr></thead><tbody>${r.routes.map(x => `<tr class="${x.missing.length ? 'changed' : ''}"><td>${titles.has(x.route) ? `<a href="#/screen/${encodeURIComponent(x.route)}">${esc(titles.get(x.route))}</a>` : `<code>${esc(x.route)}</code>`}</td><td class="num">${x.keys}</td><td class="num">${x.translated === x.keys ? `<span class="res-ok">${x.translated}</span>` : `<span class="res-bad">${x.translated}</span>`}</td><td class="cite">${x.missing.map(k => `<code>${esc(k)}</code>`).join(' ') || '—'}</td></tr>`).join('')}</tbody></table>
+    ${r.stale.length ? `<h2>Left-over Spanish</h2><p class="cite">Spanish whose English has since changed or gone. For engineers: these are the keys.</p><ul>${r.stale.map(k => `<li><code>${esc(k)}</code></li>`).join('')}</ul>` : ''}`
 }
 
 function reportHistory (r) {
   return `
-    <p class="cite">Every publish appends a line to <code>${esc(r.file)}</code>, which is meant to be committed. ${r.gitCommit ? 'Each publish is also a git commit (WORKBENCH_GIT_COMMIT=1).' : 'Set <code>WORKBENCH_GIT_COMMIT=1</code> to have each publish commit the files it wrote, with the change number as a trailer.'}</p>
     ${r.entries.length ? `<table class="grid"><thead><tr><th>When</th><th>Change</th><th>By</th><th>Files</th><th>Commit</th></tr></thead><tbody>${r.entries.map(e => `<tr>
       <td class="cite">${esc(new Date(e.at).toLocaleString())}</td>
       <td><a href="#/change/${e.change}"><b>#${e.change}</b> ${esc(e.title)}</a><br><span class="cite">${(e.edits || []).map(x => `${x.type}: ${esc(lineName(x.path))}`).join(' · ')}${e.examples ? ` · ${e.examples} examples passing` : ''}</span></td>
