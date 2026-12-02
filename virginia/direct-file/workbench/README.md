@@ -2,17 +2,18 @@
 
 A place where policy staff and engineers change the Virginia return together. Policy staff start a
 change from the law, set values by tax year, change rules in plain language, add a question the
-return does not ask yet, and change the words on a screen. The workbench writes the change into
-the Virginia fact modules (`facts/virginia*.xml`, whichever holds the fact), `flow/your-taxes-virginia.xml`
-and `locales/virginia_es.yaml`, checks it
-against worked examples, and publishes it only after a policy reviewer, an engineer and (when words
-change) a translator have approved.
+return does not ask yet, and change the words on a screen.
 
-It is the working version of two mockup sets, rules-workbench (values, rules, examples, review,
-requests) and law-to-screen (the law, tax years, the question builder, the words, the footprint,
-the publish rail), kept as course material in the repository's `report/mockups/`. It is a
-prototype: there is no sign-in, and the review workflow is stored in local files; a pull request per
-publish is optional (`WORKBENCH_GIT_PR=1`).
+The workbench checks each change against worked examples. It publishes only after a policy
+reviewer, an engineer and (when words change) a translator have approved. Publishing writes the
+change into the Virginia fact modules (`facts/virginia*.xml`, whichever holds the fact),
+`flow/your-taxes-virginia.xml` and `locales/virginia_es.yaml`.
+
+It is a prototype. There is no sign-in, and the review workflow is stored in local files; a pull
+request per publish is optional (`WORKBENCH_GIT_PR=1`). It is the built version of two mockup
+sets kept as course material in the repository's `report/mockups/`: rules-workbench (values,
+rules, examples, review, requests) and law-to-screen (the law, tax years, the question builder,
+the words, the footprint, the publish rail).
 
 ```bash
 make workbench          # http://localhost:3011   (or: node workbench/server.mjs)
@@ -255,8 +256,8 @@ schema. The value is written with a function replacement, so `$&` in it cannot e
 take one more, so two clicks cannot interleave and two publishes cannot race for the file.
 
 **The seed examples** were checked two ways when they were written: by the engine, and by the
-independent model of the rules in `scripts/virginia-cases.cjs`, which is written from the Code of
-Virginia rather than from the modules. The two agreed on every line.
+independent model of the rules in `scripts/lib/virginia-model.cjs`, which is written from the Code
+of Virginia rather than from the modules. The two agreed on every line.
 
 **Trying it without touching the real files.** Point it at copies:
 

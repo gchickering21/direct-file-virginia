@@ -6,6 +6,7 @@ Licence: the Virginia additions are CC0 1.0, public domain, like the IRS code th
 - Published: 2026-11-02
 - Status: accepted (class project, Digital Public Infrastructure, Georgetown; not an IRS or Virginia Tax decision)
 - Amends: [ADR-002](002-virginia-scope-extended.md), whose decisions stand; this record is about the shape of the files, not the rules
+- Amended by: [ADR-004](004-the-virginia-site-beside-the-irs-trees.md), which moved the folder these decisions describe to `virginia/direct-file/`
 
 ## Primary author(s)
 

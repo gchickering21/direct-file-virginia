@@ -1,13 +1,13 @@
 # How the pieces fit
 
-One page for anyone who wants to understand the machine before, or instead of, reading the
-code. Two diagrams: the layers, and the path from an edit to a screen. GitHub draws them;
-in an editor that does not, the text under each says the same thing.
+This page is for anyone who wants to understand how the project is put together before, or
+instead of, reading the code. It has two diagrams: the layers, and the path from an edit to a
+screen. GitHub draws them. In an editor that does not, the text under each says the same thing.
 
 ## 1. The layers
 
-Four IRS libraries stacked, and the Virginia work as one thin layer on top, beside the federal
-rules rather than inside them.
+The IRS's code is three libraries with a reference application built on them. The Virginia
+work is one thin layer on top, beside the federal rules and not inside them.
 
 ```mermaid
 flowchart TB
@@ -27,7 +27,7 @@ flowchart TB
         fg["fact-graph 3.1<br/>Scala, cross-compiled: a JVM jar for the tests,<br/>a Scala.js bundle (factgraph-3.1.0.js) for the browser"]
         tp["taxpert<br/>the developer workspace: Scenario, Browse All,<br/>Author Mode, Fact Explorer"]
     end
-    rules -. "reads only facts the federal return<br/>exports to states (17 paths), enforced by<br/>scripts/check-virginia-exports.py" .-> fed
+    rules -. "reads only facts the federal return<br/>exports to states (19 paths), enforced by<br/>scripts/check-virginia-exports.py" .-> fed
     screens --> fed
     VA --> PORT
     PORT --> fb
@@ -54,16 +54,18 @@ In words, bottom to top:
   transpiled from the 2025 service onto Form Builder. It is where the federal rules and screens
   live, untouched by the Virginia work.
 - **Virginia** is ten rule modules, fourteen screens, a handful of browser scripts, the
-  Workbench and the checks, all in the Virginia site, a copy of the port's folder changed beside
-  the IRS trees, which are never edited. The dotted line
-  is the one design rule: a Virginia fact may read a federal fact only if the federal return
-  already exports it to states, so the same module would be fed by the federal state API if
-  that service came back.
+  Workbench and the checks. All of it is in the Virginia site, which is a copy of the port's
+  folder, changed beside the IRS trees. The IRS trees themselves are never edited.
+
+The dotted line in the diagram is the one design rule. A Virginia fact may read a federal fact
+only if the federal return already exports it to states. That way the same module would be fed
+by the federal state API if that service came back.
 
 ## 2. From an edit to a screen
 
-What happens when someone changes a figure, and what happens when a filer loads a page.
-There is no server at runtime: the site is files, and the engine runs in the browser.
+This diagram shows what happens when someone changes a figure, and what happens when a filer
+loads a page. There is no server at runtime: the site is files, and the engine runs in the
+browser.
 
 ```mermaid
 flowchart LR
@@ -87,15 +89,17 @@ flowchart LR
 
 In words:
 
-1. **A change is written into the source tree** by one of three hands: the Workbench (which
-   writes the XML and the Spanish and runs the worked examples first), an editor, or Author
-   Mode. Every tax-year figure goes into `virginiaConstants.xml`; every rule names its law.
+1. **A change is written into the source tree** in one of three ways: through the Workbench
+   (which runs the worked examples first, then writes the XML and the Spanish), in an editor,
+   or through Author Mode. Every tax-year figure goes into `virginiaConstants.xml`, and every
+   rule names its law.
 2. **The generator rebuilds the site.** `make dev` keeps a watcher running and regenerates in
    about twenty seconds; `make demo` does the same inside Docker; `make site` builds once. The
    output is a folder of HTML and a `resources/` folder with the engine bundle, the merged
    dictionary, the scripts and the data files.
-3. **Something serves the folder.** Locally the generator's own server or nginx; publicly any
-   static host, since nothing runs on the server side (`docs/hosting.md`).
+3. **Something serves the folder.** Locally that is the generator's own server or nginx.
+   Publicly it can be any static host, since nothing runs on the server side
+   (`docs/hosting.md`).
 4. **The browser does the rest.** It loads the engine and the dictionary, restores the filer's
    graph from session storage, evaluates every condition, and renders the page. Each answer
    is written into the graph and the page updates. The Virginia scripts add the parts a state

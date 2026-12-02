@@ -3,22 +3,21 @@
 One page for the Office of the Chief Transformation Officer, Commonwealth of Virginia.
 From a Georgetown graduate course project, fall 2026. Demonstration only; files nothing.
 
-**The question.** Virginia has an income tax and no free filing tool of its own: Virginia Free
-File sends eligible residents to commercial software, and the General Assembly's 2026 act (ch. 31)
-requires Virginia Tax to offer its own free service from tax year 2028 and to consider the IRS's
-published Direct File code for it. The IRS built
-Direct File, ran it in 25 states, published its code into the public domain, and suspended
-it in 2025. It then kept the reusable part: the rules engine became a standalone library,
-a presentation layer grew on it, two irs.gov tools were rebuilt on it in 2026, and the IRS
-ported Direct File's whole interview onto that stack as a reference application. Could
-Virginia build its own return on that?
+**The question.** Virginia has an income tax and no free filing tool of its own. Virginia Free
+File sends eligible residents to commercial software, and the General Assembly's 2026 act
+(ch. 31) requires Virginia Tax to offer its own free service from tax year 2028 and to
+consider the IRS's published Direct File code for it. The IRS built Direct File, ran it in 25
+states, published its code into the public domain, and suspended it in 2025. It then kept the
+reusable part: the rules engine became a standalone library, a presentation layer grew on it,
+two irs.gov tools were rebuilt on it in 2026, and the IRS ported Direct File's whole interview
+onto that stack as a reference application. Could Virginia build its own return on that?
 
-**What we did.** Added a Virginia return to the IRS's port, as prototype rules rather than a
+**What we did.** We added a Virginia return to the IRS's port, as prototype rules and not a
 full form: Form 760 from Line 1 to Line 36 for a W-2 filer, single or joint, tax year 2024.
-Ten small XML rule files, one per section of the return, and fourteen screens, in English and Spanish. Every rule cites its
-section of Title 58.1 and its line of the instructions. Nothing in the IRS's engine or
-libraries was changed. The change set is ordinary commits that apply to a fresh clone of
-the IRS repository.
+It is ten small XML rule files, one per section of the return, and fourteen screens, in
+English and Spanish. Every rule cites its section of Title 58.1 and its line of the
+instructions. Nothing in the IRS's engine or libraries was changed. The change set is one
+patch that applies to a fresh clone of the IRS repository.
 
 **What a resident sees.** Most of the return is already filled in: name, filing status,
 date of birth and income from the federal return; wages and Virginia withholding from the
@@ -58,9 +57,9 @@ of this kind in an afternoon; the Virginia files drop into it. A rules workbench
 repository lets policy staff change a figure or a rule in plain language, against worked
 examples, with a policy and an engineering approval before it is published.
 
-**Where it is.** github.com/gchickering21/direct-file-virginia, public; the demo site, with
-nothing to install, at gchickering21.github.io/direct-file-virginia. `handoff/README.md` there
-says how to take the change set without the course project.
-Public domain, CC0, no branding, no endorsement claimed.
+**Where it is.** The code is public at github.com/gchickering21/direct-file-virginia. The demo
+site, with nothing to install, is at gchickering21.github.io/direct-file-virginia.
+`handoff/README.md` in the repository says how to take the change set without the course
+project. Public domain, CC0, no branding, no endorsement claimed.
 
 Graham Chickering, Georgetown University.

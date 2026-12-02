@@ -1,8 +1,9 @@
 # Under the hood: what is behind each link
 
-For anyone who scanned the poster and opened the links. Each section below is one link on that
-page, in the same order: what you are looking at, what builds it, and where it lives in this
-repository. The diagrams are in [architecture.md](architecture.md); this page is the walk-through.
+This page is for anyone who scanned the poster and opened the start page. Each section below is
+one link on that page, in the same order: what you are looking at, what builds it, and where it
+lives in this repository. The diagrams are in [architecture.md](architecture.md); this page is
+the walk-through.
 
 **The one idea.** The IRS published the code behind Direct File, and then three
 smaller pieces of it as libraries anyone can build on: **Fact Graph**, the rules engine; **Form
@@ -143,4 +144,5 @@ applications. The Virginia work is the one application copied out and changed be
 Makefile and the scripts that build and check it, and the write-up. The [README](../README.md)
 says where to start by who you are; [handoff/BRIEF.md](../handoff/BRIEF.md) is the one-page
 argument for a state; [surfaces.md](surfaces.md) is the admin pages for someone running it
-locally. Everything written here is public domain, CC0; the IRS's code carries its own licence.
+locally. Everything written for this project is dedicated to the public domain under CC0. The
+IRS's code is a work of the United States government: public domain in the US and CC0 worldwide.

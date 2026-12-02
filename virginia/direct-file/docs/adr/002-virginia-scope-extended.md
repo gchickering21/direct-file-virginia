@@ -6,7 +6,7 @@ Licence: the Virginia additions are CC0 1.0, public domain, like the IRS code th
 - Published: 2026-11-02
 - Status: accepted (class project, Digital Public Infrastructure, Georgetown; not an IRS or Virginia Tax decision)
 - Amends: [ADR-001](001-virginia-state-return.md), whose decision, integration rule and non-goals stand
-- Amended by: [ADR-003](003-the-layout-for-growth.md), which split `virginia.xml` into the `facts/virginia*.xml` modules and made the constants block the `virginiaConstants.xml` module; the file names in this record are as of its date
+- Amended by: [ADR-003](003-the-layout-for-growth.md), which split `virginia.xml` into the `facts/virginia*.xml` modules and made the constants block the `virginiaConstants.xml` module; the file names in this record are as of its date. And by [ADR-004](004-the-virginia-site-beside-the-irs-trees.md), which moved the Virginia site to `virginia/direct-file/` and made the handoff one patch
 
 ## Primary author(s)
 
@@ -150,7 +150,8 @@ From cheap to dear, each one a Makefile target at the repository root:
 4. **axe** (`make a11y`): WCAG 2.0 and 2.1 A and AA over every Virginia screen,
    with a correction round open and the military questions answered yes.
 5. **The port's own suite and `make handoff-verify`**, which clones the IRS repository at
-   the pin, applies the patch series and runs layer 1 inside it.
+   the pin, applies the change set and runs layer 1 inside it. (A patch series when this
+   record was written; one patch since ADR-004.)
 
 ## Consequences
 

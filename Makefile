@@ -124,10 +124,10 @@ doctor: ## is this machine ready? Docker or JDK 21 + sbt, Node 22, python3, xmll
 stats: ## the true counts (facts, screens, questions, demos, households, a11y routes, workbench examples); STATS=--check against the docs
 	python3 $(PORT)/scripts/virginia-stats.py $(STATS)
 
-handoff: ## write the Virginia change set as patches on IRS-Public/form-builder-examples (handoff/patches/)
+handoff: ## write the Virginia change set as one patch on IRS-Public/form-builder-examples, with its changelog (handoff/patches/)
 	handoff/export.sh
 
-handoff-verify: ## clone the IRS repo at the pin, apply the patches there, run the schema, export and Spanish checks (needs network)
+handoff-verify: ## clone the IRS repo at the pin, apply the patch there, run the schema, export and Spanish checks (needs network)
 	handoff/verify.sh
 
 bump-pin: ## move one IRS pin: make bump-pin REPO=form-builder-examples SHA=<40 chars> [APPLY=1]; a dry run with a drift report otherwise

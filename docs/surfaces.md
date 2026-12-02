@@ -1,8 +1,9 @@
 # The surfaces: what each page and tool is for
 
-Seven ways to look at or change the Virginia return. The start page and the Workbench are ours;
-Scenario, Browse All, Author Mode and Fact Explorer are the IRS's developer workspace, shipped
-with the site. All but Fact Explorer run from this repository.
+There are eight ways to look at or change the Virginia return. The start page, the proof page
+and the Workbench were built for this project. Scenario, Browse All, Author Mode and Fact
+Explorer are the IRS's developer workspace, shipped with the site. All eight run from this
+repository, and the last column says how to open each one.
 
 | Surface | What it shows | Who it is for | How to open it |
 |---|---|---|---|
@@ -33,8 +34,9 @@ with the site. All but Fact Explorer run from this repository.
 ## The Workbench's roles
 
 There is no sign-in. Pick who you are in the top right. Five fictional people stand for four
-roles: a policy author, a policy reviewer, two engineers (the engineering approval must come
-from an engineer who is not the author), and a translator. Publishing writes the files and
-appends to `workbench/data/audit.jsonl`; with `WORKBENCH_GIT_COMMIT=1` it also commits, and
-with `WORKBENCH_GIT_PR=1` it opens a pull request. `virginia/direct-file/workbench/README.md`
-is the full record.
+roles: a policy author, a policy reviewer, two engineers and a translator. There are two
+engineers because the engineering approval must come from an engineer who is not the author.
+
+Publishing writes the files and appends to `workbench/data/audit.jsonl`. With
+`WORKBENCH_GIT_COMMIT=1` it also commits, and with `WORKBENCH_GIT_PR=1` it opens a pull request.
+`virginia/direct-file/workbench/README.md` has the full description.
