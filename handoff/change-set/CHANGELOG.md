@@ -477,3 +477,40 @@ make check passes: the counts and the fact paths the docs cite still agree with 
 ## ...
 
 
+## docs(handoff): the package in three folders by reader; the patch built on demand; what is unused removed
+
+The handoff folder was six files side by side. It is now three folders, one per reader:
+guide/ (five pages in order, for an engineer), policy/ (for an analyst: the policy map, the
+hand checks, what is not modelled, the Form 760 field map, local taxes, the sources) and
+change-set/ (the diff). The policy map and the field map are split with their rows word for
+word; the policy map's table is grouped under the rule module that computes each row.
+handoff/README.md and handoff/BRIEF.md keep their paths.
+
+Whose work is what is now written down. guide/2-whose-work-is-what.md draws the line between
+the IRS's code and ours, and export.sh writes change-set/FILES.md from the two trees: of the
+IRS application's 324 files at the pin, 304 are as published, 20 carry an edit, and 152 files
+are added.
+
+virginia.patch is no longer kept in git. It is the difference between two folders already in
+the repository, four megabytes that GitHub will not display, and `make handoff` writes it in
+a second. The changelog stays committed beside it.
+
+New targets, in a "Hand it off" group: handoff-files (prints the file list), handoff-check
+(no network: the links in handoff/ resolve and the generated files are current) and
+handoff-workspace DIR=... (clones the four IRS repositories at their pins and applies the
+patch; the tree it produces has the same hash as virginia/direct-file).
+
+Removed as unused: the targets and scripts that ran the 2025 archive (its pin stays in
+IRS_PINS.md with the one git clone the port's `make transpile` needs), the eleven older
+target names, the root `make workbench-check` (make check runs the same examples),
+report/PLAN.md, and an unlinked screenshot. docs/surfaces.md is folded into
+docs/under-the-hood.md as its last section. handoff/policy/sources.md is the only sources
+file; report/SOURCES.md was its original and is gone.
+
+In the Virginia site: the two doc checks read the new handoff paths, the start page's links
+follow the moved pages, the demo-links hint names docs/under-the-hood.md, and ADR-003 notes
+that `make fetch-archive` was removed. No rule, screen or test changes.
+
+make check, make handoff-check and make handoff-verify pass.
+
+
