@@ -183,6 +183,9 @@ virginia:
   demo:
     label: Demostración
     text: Un prototipo de clase. No es un servicio de Virginia Tax. No se presenta nada.
+  tools:
+    show: Mostrar las herramientas de desarrollo del IRS
+    hide: Ocultar las herramientas de desarrollo del IRS
   masthead:
     kicker: Mancomunidad de Virginia
     name: Declaración del estado de Virginia

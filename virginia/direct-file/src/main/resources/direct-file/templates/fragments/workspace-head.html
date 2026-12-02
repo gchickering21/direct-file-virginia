@@ -9,6 +9,35 @@
   Every URL is built from ${basePath}, so nothing here repeats this app's route prefix.
 */-->
 <th:block th:fragment="workspace-head">
+    <!-- The IRS's developer workspace, off for a visitor and on for a developer.
+
+         An --auditMode build puts the workspace's bars above every screen and tints every computed
+         value, which is what someone working on the flow wants and what someone opening the hosted
+         demonstration for the first time cannot tell from the return itself. So: on by default on
+         localhost, off by default anywhere else, and the visitor's own choice once they have made one
+         (the switch fragments/workspace-enable.html draws at the foot of the page, or ?tools=1 /
+         ?tools=0 on any screen's address). The choice is kept in localStorage.
+
+         A plain script, first in <head>, so the class is on <html> before anything paints:
+         styles/components/virginia.css hides the workspace's elements under it, and
+         workspace-enable.html does not switch the workspace on. Browse All is the workspace all the
+         way down, its bar is how you get around it, and it is somewhere a visitor goes on purpose,
+         so it is left alone: no class, no switch. -->
+    <script>
+        (function () {
+            if (location.pathname.indexOf('/all-screens') !== -1) return
+            var key = 'direct-file:devTools', choice = null
+            try {
+                var asked = new URLSearchParams(location.search).get('tools')
+                if (asked === '1' || asked === '0') localStorage.setItem(key, asked === '1' ? 'on' : 'off')
+                choice = localStorage.getItem(key)
+            } catch (e) { /* storage blocked: the default below */ }
+            var local = location.hostname === 'localhost' || location.hostname === '127.0.0.1'
+            var on = choice ? choice === 'on' : local
+            window.vaDevTools = { on: on, key: key }
+            if (!on) document.documentElement.classList.add('va-tools-off')
+        })()
+    </script>
     <!--/*
       TX-3. The whole workspace in one module: the global nav, the audit panel, the tool dock, the
       screens toolbar and the favicon override, with all fourteen of taxpert's template files

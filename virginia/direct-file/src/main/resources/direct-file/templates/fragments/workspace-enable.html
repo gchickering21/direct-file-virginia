@@ -6,9 +6,27 @@
   scaffold names no path inside taxpert — see fragments/workspace-head.html.
 */-->
 <th:block th:fragment="workspace-enable">
+    <!--/* The switch for the IRS's developer workspace on a product page: see the note at the top of
+           fragments/workspace-head.html, which decides whether it is on and sets window.vaDevTools.
+           Hidden until the script below fills it, and never filled on Browse All, which has no such
+           choice. The words are locale strings, so they follow the page's language. */-->
+    <button type="button" class="va-tools-switch" id="va-tools-switch" hidden
+            th:data-show="#{virginia.tools.show}" th:data-hide="#{virginia.tools.hide}"></button>
     <script type="module" th:inline="javascript">
         import { enable } from /*[[|${basePath}/resources/vendor/taxpert/dist/js/taxpert.js|]]*/ ''
-        enable()
+        const tools = window.vaDevTools
+        if (!tools || tools.on) enable()
+        if (tools) {
+            const button = document.getElementById('va-tools-switch')
+            button.textContent = tools.on ? button.dataset.hide : button.dataset.show
+            button.hidden = false
+            button.addEventListener('click', () => {
+                try { localStorage.setItem(tools.key, tools.on ? 'off' : 'on') } catch (e) { return }
+                const url = new URL(window.location.href)
+                url.searchParams.delete('tools')
+                window.location.replace(url)
+            })
+        }
 
         // The Scenario picker's three dropdowns. Registered from here rather than by overriding the
         // scaffold's audit-panel.html the way credit-assistant does: the only thing this application

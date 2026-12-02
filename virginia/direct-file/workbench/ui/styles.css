@@ -123,7 +123,7 @@ table.grid input.val.edited { border: 2px solid var(--va-orange); }
 .attn a.wait { border-top-color: #8168b3; }
 .attn a.ok { border-top-color: var(--ok); }
 .lines { display: grid; gap: 8px; }
-.line { display: grid; grid-template-columns: 80px minmax(0,1fr) 170px 150px; gap: 14px; align-items: center; border: 1px solid var(--va-line); border-radius: 6px; padding: 10px 14px; background: #fff; text-decoration: none; color: inherit; }
+.line { display: grid; grid-template-columns: 120px minmax(0,1fr) 170px 150px; gap: 14px; align-items: center; border: 1px solid var(--va-line); border-radius: 6px; padding: 10px 14px; background: #fff; text-decoration: none; color: inherit; }
 .line:hover { border-color: #a9aeb1; }
 .line.busy { border-color: var(--va-orange); background: #fffaf3; }
 .line .no { font-family: var(--serif); font-weight: 700; color: var(--va-navy); }

@@ -210,6 +210,10 @@ virginia:
   demo:
     label: Demonstration
     text: A class prototype. Not a Virginia Tax service. Nothing is filed.
+  # The switch for the IRS's developer workspace (templates/fragments/workspace-enable.html).
+  tools:
+    show: Show the IRS developer tools
+    hide: Hide the IRS developer tools
   masthead:
     kicker: Commonwealth of Virginia
     name: Virginia State Return

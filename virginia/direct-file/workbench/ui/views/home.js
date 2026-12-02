@@ -28,6 +28,7 @@ export function viewHome () {
   return `
     <div class="toolbar">
       <div><h1>Form 760: resident return</h1>
+      <p class="sub" style="margin:0 0 4px;max-width:46rem">Every line of Virginia's Form 760 that this prototype computes. Open a line to read its rule in plain words beside the law it comes from, and the worked examples that check it.</p>
       <p class="sub" style="margin:0">${lines.length} lines · ${[...S.model.facts.values()].filter(f => f.kind === 'value').length} values · ${S.data.examplesFile.examples.length} worked examples</p></div>
       <div class="acts"><input type="search" id="line-search" placeholder="Search rules, lines or § …" aria-label="Search" value="${esc(S.search || '')}" style="width:280px">${canEdit() ? '<button class="btn" data-act="new-change">+ Start a change from the law</button>' : ''}</div>
     </div>
@@ -37,14 +38,20 @@ export function viewHome () {
       const tree = f.kind === 'rule' ? derivedTree(f) : null
       const cases = tree?.tag === 'Switch' ? elementKids(tree).length : 0
       const asked = f.deps.filter(d => S.model.facts.get(d)?.kind === 'asked').length
-      const kind = f.kind === 'asked' ? 'Asked of the filer' : f.kind === 'value' ? `Value: ${literalLabel(f.literal.tag, f.literal.value)}${f.schedule?.steps.length ? ' (by year)' : ''}` : [cases ? `Rule with ${cases} cases` : shape(tree), asked ? `${asked} question${asked > 1 ? 's' : ''} asked` : ''].filter(Boolean).join(' · ')
+      const kind = f.kind === 'asked' ? 'Asked of the filer' : f.kind === 'value' ? `Value: ${literalLabel(f.literal.tag, f.literal.value)}${f.schedule?.steps.length ? ' (by year)' : ''}` : [cases ? `Depends on the filer's situation (${cases} cases)` : shape(tree), asked ? `${asked} question${asked > 1 ? 's' : ''} asked` : ''].filter(Boolean).join(' · ')
       return `<a class="line ${c ? 'busy' : ''}" href="#/rule/${encodeURIComponent(f.path)}" data-search="${esc((f.name + ' ' + f.citation + ' ' + f.path + ' line ' + f.line.label).toLowerCase())}">
-        <span class="no">Line ${esc(f.line.label)}</span>
+        <span class="no">${esc(lineLabel(f))}</span>
         <div><div class="t">${esc(shortName(f.name))}</div><div class="kind">${esc(kind)}</div></div>
-        <span class="cite">${cite(f.citation)}</span>
-        ${c ? `<span class="pill ${STATUS[c.status][1]}">${STATUS[c.status][0]} · #${c.id}</span>` : '<span class="pill ok">Published</span>'}
+        <span class="cite">${esc(f.citation)}</span>
+        ${c ? `<span class="pill ${STATUS[c.status][1]}">${STATUS[c.status][0]} · #${c.id}</span>` : ''}
       </a>`
     }).join('')}</div>`
+}
+
+/** "Line 16", or "Lines 19a to 22" for a fact whose name covers a run of lines (two rows would otherwise both read "Line 19a"). */
+function lineLabel (f) {
+  const run = /Form 760 Lines (\d+[a-z]?) to (\d+[a-z]?)/.exec(f.name)
+  return run ? `Lines ${run[1]} to ${run[2]}` : `Line ${f.line.label}`
 }
 
 /** What kind of rule a line is, in a few words, for the home page. */
@@ -52,11 +59,12 @@ function shape (tree) {
   if (!tree) return 'Rule'
   const n = elementKids(tree).length
   switch (tree.tag) {
-    case 'Dependency': return `Same as: ${describePath(S.model, tree.attrs.path).label}`
+    case 'Dependency': return `Copied from: ${describePath(S.model, tree.attrs.path).label}`
     case 'Add': return `Adds up ${n} amounts`
     case 'Subtract': return 'One amount minus others'
     case 'Multiply': return 'An amount times a rate'
-    case 'GreaterOf': case 'LesserOf': return 'An amount with a limit'
+    case 'GreaterOf': return `The larger of ${n} amounts`
+    case 'LesserOf': return `The smaller of ${n} amounts`
     case 'Round': return 'Rounded to the dollar'
     case 'CollectionSum': return 'A total across forms'
     case 'Count': return 'A count'

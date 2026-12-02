@@ -76,6 +76,37 @@ body:has(.va-masthead) main a.usa-link {
   margin: 0;
 }
 
+/* The IRS's developer workspace, switched off for a visitor (templates/fragments/workspace-head.html
+   sets the class before the page paints; workspace-enable.html then leaves the workspace off, so
+   its stylesheet, its fact links and its tint on computed values never arrive). */
+.va-tools-off {
+  taxpert-global-nav,
+  taxpert-screens-toolbar,
+  taxpert-audit-panel,
+  taxpert-tool-dock,
+  .tool-dock {
+    display: none !important;
+  }
+}
+
+/* The switch that brings it back, or puts it away: a small button in the corner of every screen. */
+.va-tools-switch {
+  background: var(--va-navy);
+  border: 1px solid white;
+  border-radius: 4px;
+  bottom: 0.75rem;
+  color: white;
+  cursor: pointer;
+  font-size: var(--font-size-2xs);
+  left: 0.75rem;
+  padding: 0.375rem 0.75rem;
+  position: fixed;
+  z-index: 400;
+  &:hover { background: var(--va-navy-dark); }
+  &:focus-visible { outline: 0.25rem solid #2491ff; outline-offset: 0.125rem; }
+  @media print { display: none; }
+}
+
 .va-demo-strip {
   background: var(--va-orange-tint);
   border-bottom: 1px solid #f5c89a;
@@ -368,8 +399,9 @@ body:has(.va-masthead) main a.usa-link {
   padding: 0 1.5rem;
   /* fg-show sits inside a fact-link anchor; link blue on navy fails contrast. */
   a { color: inherit; }
-  /* Audit mode tints every fg-show light yellow, which hides white text; a white tint keeps the cue. */
-  fg-show { background-color: rgb(255 255 255 / 0.14); }
+  /* Audit mode tints every fg-show light yellow, which hides white text; a white tint keeps the cue.
+     Only while the workspace is on: with it put away there is no cue to keep. */
+  :root:not(.va-tools-off) & fg-show { background-color: rgb(255 255 255 / 0.14); }
 }
 
 .flow p.va-result--label {
@@ -602,7 +634,7 @@ body:has(.va-masthead) main a.usa-link {
   z-index: 1;
   p { font-size: var(--font-size-xs); margin: 0; }
   a { color: inherit; }
-  fg-show { background-color: rgb(255 255 255 / 0.14); }
+  :root:not(.va-tools-off) & fg-show { background-color: rgb(255 255 255 / 0.14); }
 }
 
 @media (max-height: 560px) {

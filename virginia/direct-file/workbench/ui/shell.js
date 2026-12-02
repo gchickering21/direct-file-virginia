@@ -44,6 +44,8 @@ export function render () {
 
 function renderWho () {
   const sel = $('#who-select')
+  // The read-only copy has nothing to approve or publish, so who you are changes nothing there.
+  if (STATIC) sel.closest('.who').style.display = 'none'
   sel.innerHTML = S.data.people.map(p => `<option value="${p.id}" ${p.id === S.me ? 'selected' : ''}>${esc(p.name)}</option>`).join('')
   const p = me()
   $('#who-role').textContent = ROLE[p.role]
@@ -63,7 +65,7 @@ function renderStaticStrip () {
   if (!strip) return
   if (!STATIC) { strip.hidden = true; return }
   strip.hidden = false
-  strip.innerHTML = `<span><b>Read-only copy.</b> Built from the rules at commit ${esc(STATIC.commit || '?')} on ${esc(STATIC.built || '?')}. Browse the lines, the values, the worked examples and the reports; pick a person to see their view. To change anything, run the Workbench on your own machine: <code>make workbench</code>.</span>`
+  strip.innerHTML = `<span><b>Read-only copy.</b> Built from the rules at commit ${esc(STATIC.commit || '?')} on ${esc(STATIC.built || '?')}. Browse the lines, the values, the worked examples and the reports. To change anything, run the Workbench on your own machine: <code>make workbench</code>.</span>`
 }
 
 export function renderStrip () {

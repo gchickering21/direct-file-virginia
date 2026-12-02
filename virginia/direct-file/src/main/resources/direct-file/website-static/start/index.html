@@ -8,7 +8,17 @@
 
      The household cards are drawn from ../data/virginia-demos.json, the one list of the demos, so
      a demo added there appears here without an edit; the list in <noscript> and the fallback below
-     it are the same four by hand, for a browser with scripts off or a fetch that fails. -->
+     it are the same four by hand, for a browser with scripts off or a fetch that fails.
+
+     The sections below the introduction are tabs. In the markup they are plain sections under a row
+     of in-page links, which is what a browser with scripts off shows; the script at the foot turns
+     the row into a tablist and shows one section at a time. Each tab has an address (#households,
+     #look-for, #under-the-hood, #read, #how-it-works), and so does anything inside one: a link to
+     #va-workbench-item opens the tab that holds it. "Under the hood" has a second row of tabs inside
+     it, one per origin (#from-the-irs, #built-here, #both-together), made the same way.
+
+     The writing rule for this page: one idea to a sentence, and an item is a name, a line saying
+     what it is, and its link on a line of its own. -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -34,11 +44,54 @@
     .va-card__actions { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
     .va-card__actions .usa-button { margin: 0; }
     .va-start ol li, .va-start ul li { max-width: 44rem; line-height: 1.5; margin-bottom: 0.4rem; }
-    .va-start__tools { list-style: none; padding: 0; }
-    .va-start__tools li { padding: 0.6rem 0; border-bottom: 1px solid var(--va-line); }
-    .va-start__tools strong { color: var(--va-navy); }
+    /* An item: its name, a line saying what it is, and its link on a line of its own. */
+    .va-items { list-style: none; padding: 0; margin: 0.5rem 0 0; }
+    .va-items > li { padding: 0.9rem 0; margin: 0; border-bottom: 1px solid var(--va-line); }
+    .va-items p { margin: 0.2rem 0 0; }
+    .va-items .va-item__name { margin: 0; font-weight: 700; font-size: 1.05rem; color: var(--va-navy); }
+    .va-items .va-item__go { margin-top: 0.4rem; font-weight: 700; display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
+    .va-item__go a { white-space: nowrap; }
+    /* Numbered steps: the number in a navy disc, a name, then a short line or two. */
+    .va-steps { list-style: none; counter-reset: va-step; padding: 0; margin: 1.25rem 0 0; }
+    .va-steps > li { counter-increment: va-step; position: relative; padding: 0 0 1.25rem 3rem; margin: 0; }
+    .va-steps > li::before { content: counter(va-step); position: absolute; left: 0; top: 0; width: 2rem; height: 2rem; border-radius: 50%; background: var(--va-navy); color: #fff; font-weight: 700; display: grid; place-items: center; }
+    .va-steps p { margin: 0.2rem 0 0; }
+    .va-steps .va-step__name { margin: 0; padding-top: 0.2rem; font-weight: 700; font-size: 1.05rem; color: var(--va-navy); }
+    /* Which part is whose, as two short rows. */
+    .va-key { list-style: none; padding: 0.75rem 1rem; margin: 1rem 0 0; max-width: 44rem; background: var(--va-navy-tint); border-radius: 4px; }
+    .va-start .va-key li { margin: 0; padding: 0.2rem 0; }
+    .va-start .va-start__small { font-size: 0.9rem; color: var(--va-muted); }
     .va-start__footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--va-line); color: var(--va-muted); font-size: 0.9rem; }
     .va-start__fallback { padding-left: 1.25rem; }
+    /* The tabs. The row scrolls sideways on a narrow screen rather than wrapping, and stays at the
+       top of the window while a long section scrolls under it. */
+    .va-tabs { display: flex; gap: 0.25rem; margin: 1.75rem 0 0; overflow-x: auto; position: sticky; top: 0; z-index: 1; background: #fff; box-shadow: inset 0 -1px 0 var(--va-line); }
+    .va-tabs a { padding: 0.75rem 1rem; color: var(--va-muted); font-weight: 700; text-decoration: none; white-space: nowrap; border-bottom: 4px solid transparent; }
+    .va-tabs a:hover { color: var(--va-navy); border-bottom-color: var(--va-line); }
+    .va-tabs a[aria-selected="true"] { color: var(--va-navy); border-bottom-color: var(--va-orange); }
+    .va-tabs a:focus-visible { outline: 0.25rem solid #2491ff; outline-offset: -0.25rem; }
+    .va-panel { scroll-margin-top: 4rem; }
+    .va-panel:focus-visible { outline: 0.25rem solid #2491ff; outline-offset: 0.5rem; }
+    .va-start--tabs .va-panel h2 { margin-top: 1.5rem; }
+    /* The second row, inside a tab: buttons, not underlines, so the two rows do not read as one. */
+    .va-tabs.va-tabs--sub { position: static; box-shadow: none; gap: 0.5rem; margin-top: 1rem; padding: 0.25rem 0.25rem 0.25rem 0; flex-wrap: wrap; overflow: visible; }
+    .va-tabs--sub a { padding: 0.4rem 0.9rem; border: 1px solid var(--va-navy); border-radius: 999px; color: var(--va-navy); font-size: 0.95rem; }
+    .va-tabs--sub a:hover { background: var(--va-navy-tint); border-color: var(--va-navy); }
+    .va-tabs--sub a[aria-selected="true"] { background: var(--va-navy); color: #fff; border-color: var(--va-navy); }
+    .va-tabs--sub a:focus-visible { outline-offset: 0.125rem; }
+    .va-start--tabs .va-panel .va-panel h3 { margin-top: 1.25rem; }
+    /* Where a thing came from: the IRS's, unchanged; written for this project; or the two together.
+       The words carry it, the colour only repeats them. */
+    .va-src { display: inline-block; font-size: 0.75rem; font-weight: 700; line-height: 1.2; padding: 0.15rem 0.5rem; border-radius: 3px; border: 1px solid var(--va-navy); margin-right: 0.35rem; white-space: nowrap; vertical-align: 0.1em; }
+    .va-src--irs { background: var(--va-navy); color: #fff; }
+    .va-src--ours { background: var(--va-orange-tint); color: var(--va-navy); border-color: var(--va-orange); }
+    .va-src--both { background: var(--va-navy-tint); color: var(--va-navy); }
+    .va-start h3 { color: var(--va-navy); font-size: 1.05rem; line-height: 1.4; margin: 1.75rem 0 0; max-width: 44rem; }
+    .va-start h3 .va-src { vertical-align: 0.15em; }
+    @media print {
+      .va-tabs { display: none; }
+      .va-panel[hidden] { display: block; }
+    }
   </style>
 </head>
 <body>
@@ -73,12 +126,26 @@
 
   <main id="main-content" class="va-start">
     <div>
-      <h1>A Virginia state return, computed from the federal one, on the IRS's published code</h1>
-      <p class="va-start__lede">The IRS built Direct File, published its source into the public domain, and suspended it in 2025. This prototype adds a Virginia return (Form 760) on top of that code. Most of the return is already filled in from the federal answers; the filer corrects what is wrong, answers four questions nobody reports for them, and sees the return.</p>
-      <p>Pick a household below. Each opens on the Virginia intro with that person's federal return already answered. Click <strong>Next</strong> through the screens, or jump straight to the return. Opening a household replaces whatever is in this browser tab's session.</p>
+      <h1>Virginia's state tax return, built on the IRS's Direct File</h1>
+      <p class="va-start__lede">The IRS built Direct File, a free way to file a federal return, and published its code. This prototype adds Virginia's return, Form 760, to that code.</p>
+      <p>Most of the Virginia return fills itself in from the federal answers. The filer checks it, answers four questions, and sees the result.</p>
     </div>
 
-    <h2 id="households">Pick a household</h2>
+    <div class="va-tabs" id="va-tabs">
+      <a href="#households">Households</a>
+      <a href="#look-for">What to look for</a>
+      <a href="#under-the-hood">Under the hood</a>
+      <a href="#read">Read</a>
+      <a href="#how-it-works">How it works</a>
+    </div>
+
+    <section class="va-panel" id="households">
+    <h2>Pick a household</h2>
+    <p>Each one opens a Virginia return with the federal answers already filled in. Click <strong>Next</strong> to go through it screen by screen.</p>
+    <ul class="va-key">
+      <li><span class="va-src va-src--irs">From the IRS</span> The federal screens, and the engine that does the arithmetic.</li>
+      <li><span class="va-src va-src--ours">Built for this project</span> The fourteen Virginia screens, their rules and their Spanish.</li>
+    </ul>
     <div id="va-households">
       <ul class="va-start__fallback">
         <li><a href="../../your-taxes/virginia/virginia-intro/?demo=1">Riley Rappahannock</a>, Richmond, single, $33k: the plain case. Owes $698.</li>
@@ -87,41 +154,187 @@
         <li><a href="../../your-taxes/virginia/virginia-intro/?demo=4">Taylor York</a>, Williamsburg, single, active duty, $27k: the military pay subtraction; a ZIP that crosses three localities. Refund $151.</li>
       </ul>
     </div>
+    <p class="va-start__small">The four households are invented: IRS sample returns with Virginia details added. Opening one replaces the household already open in this browser tab.</p>
+    </section>
 
+    <section class="va-panel" id="look-for">
     <h2>What to look for</h2>
-    <ol>
-      <li><strong>What Virginia already has.</strong> The second screen groups what is known by where it came from: Virginia Tax's own records, the W-2 the employer filed, the federal return. Nothing on it was typed.</li>
-      <li><strong>A correction, and what it changed.</strong> Say something is wrong, change a W-2, and the next screen shows what moved and by how much.</li>
-      <li><strong>Four questions, then the return.</strong> Locality (proposed from the ZIP code), military pay, Commonwealth Savers, untaxed purchases. Then Form 760 line by line, with a Change link on every answer and a "why this number" under the lines that need one.</li>
-      <li><strong>The same in Spanish.</strong> Every Virginia screen is translated: <a href="../../es/your-taxes/virginia/virginia-intro/?demo=1">Riley's return, en español</a>.</li>
+    <p><span class="va-src va-src--ours">Built for this project</span> Four things to notice as you click through. Every screen here is a Virginia one.</p>
+    <ol class="va-steps">
+      <li>
+        <p class="va-step__name">What Virginia already has</p>
+        <p>The second screen shows what Virginia knows before you type anything.</p>
+        <p>It is grouped by source: Virginia Tax's own records, the employer's W-2, and the federal return.</p>
+      </li>
+      <li>
+        <p class="va-step__name">A correction, and what it changed</p>
+        <p>Say something is wrong and change a W-2. The next screen shows what moved, and by how much.</p>
+      </li>
+      <li>
+        <p class="va-step__name">Four questions, then the return</p>
+        <p>Where you lived, military pay, Commonwealth Savers, and untaxed purchases.</p>
+        <p>Then Form 760, line by line. Every answer has a Change link, and some lines explain why the number is what it is.</p>
+      </li>
+      <li>
+        <p class="va-step__name">The same in Spanish</p>
+        <p>Every Virginia screen is translated.</p>
+        <p><a href="../../es/your-taxes/virginia/virginia-intro/?demo=1">Open Riley's return, <span lang="es">en español</span></a></p>
+      </li>
     </ol>
+    </section>
 
+    <section class="va-panel" id="under-the-hood">
     <h2>Look under the hood</h2>
-    <ul class="va-start__tools">
-      <li><strong>Browse All</strong>: every screen in the flow, federal and Virginia, with the condition that shows or hides it. <a href="../../all-screens/">Open the list</a> (built into the developer site; a plain production build leaves it out).</li>
-      <li id="va-explorer-item" hidden><strong>The Fact Explorer</strong>: the whole dictionary, federal and Virginia, drawn as one graph: every fact, what it reads and who reads it. The IRS's own tool, built over this site. <a href="../../../../fact-explorer/direct-file">Open the Fact Explorer</a> (a large page; give it a moment).</li>
-      <li><strong>The fact dictionary</strong>: every rule the engine runs, federal and Virginia, as one XML file. The Virginia facts are the ones whose paths begin with <code>/va</code>. <a href="../fact-dictionary.xml">Open it</a>.</li>
-      <li id="va-workbench-item"><strong>The Rules Workbench</strong>: Form 760 line by line with the statute beside each, where policy staff change a figure or a rule in plain language and watch worked examples rerun. <span id="va-workbench-where"><a href="../../workbench/">Open the read-only copy</a>: the lines, the values by year, the examples and the reports, built into this site. Editing needs the live one, on your own machine: <code>make workbench</code>.</span></li>
-      <li><strong>The federal return</strong>: the port of Direct File's own interview, untouched. <a href="../../">Start from the first federal screen</a>.</li>
-      <li><strong>The proof</strong>: what the checks found for this build. Fifty households against an independent model of the rules, axe over every screen in both languages, the test suite. <a href="../proof/">Open the proof page</a>.</li>
-      <li id="va-mockups-item" hidden><strong>The design mockups</strong>, the pages this was built from: <a href="../../mockups/law-to-screen.html">law to screen</a>, a change followed from an Act to the filer's screen; <a href="../../mockups/rules-workbench.html">the rules workbench</a>; <a href="../../mockups/virginia-theme.html">the Virginia theme</a>. Course material, not part of the handoff.</li>
-      <li><strong>The code</strong>: <a href="https://github.com/gchickering21/direct-file-virginia">github.com/gchickering21/direct-file-virginia</a>, public domain.</li>
-    </ul>
+    <p>The tools and files behind the screens, sorted by where they came from.</p>
 
+    <div class="va-tabs va-tabs--sub" data-label="Where it came from">
+      <a href="#from-the-irs">From the IRS</a>
+      <a href="#built-here">Built for this project</a>
+      <a href="#both-together">Both together</a>
+    </div>
+
+    <section class="va-panel" id="from-the-irs">
+    <h3><span class="va-src va-src--irs">From the IRS</span> Published by the IRS, used here unchanged</h3>
+    <ul class="va-items">
+      <li>
+        <p class="va-item__name">The federal return</p>
+        <p>The IRS's own Direct File questions, untouched.</p>
+        <p class="va-item__go"><a href="../../">Start from the first federal screen</a></p>
+      </li>
+      <li>
+        <p class="va-item__name">Browse All</p>
+        <p>Every screen on one page, federal and Virginia, with the rule that shows or hides each one.</p>
+        <p class="va-item__go"><a href="../../all-screens/">Open the list</a></p>
+      </li>
+      <li id="va-explorer-item" hidden>
+        <p class="va-item__name">The Fact Explorer</p>
+        <p>Every rule, federal and Virginia, drawn as one graph. It is a large page, so give it a moment.</p>
+        <p class="va-item__go"><a href="../../../../fact-explorer/direct-file">Open the Fact Explorer</a></p>
+      </li>
+      <li>
+        <p class="va-item__name">The developer tools on each screen</p>
+        <p>The IRS's workspace, for loading a household and inspecting any figure. It is put away on this site so that you see the return first.</p>
+        <p>To bring it back, use <strong>Show the IRS developer tools</strong> in the corner of any screen.</p>
+      </li>
+    </ul>
+    </section>
+
+    <section class="va-panel" id="built-here">
+    <h3><span class="va-src va-src--ours">Built for this project</span> Written for the Virginia return</h3>
+    <ul class="va-items">
+      <li id="va-workbench-item">
+        <p class="va-item__name">The Rules Workbench</p>
+        <p>Form 760 line by line, with the law beside each line.</p>
+        <p>Policy staff change a figure or a rule in plain language, and watch worked examples rerun.</p>
+        <p class="va-item__go" id="va-workbench-where"><a href="../../workbench/">Open the read-only copy</a></p>
+        <p class="va-start__small" id="va-workbench-note">To edit, run it on your own machine: <code>make workbench</code>.</p>
+      </li>
+      <li>
+        <p class="va-item__name">The proof</p>
+        <p>What the checks found for this build: fifty households, an accessibility scan of every screen, and the test suite.</p>
+        <p class="va-item__go"><a href="../proof/">Open the proof page</a></p>
+      </li>
+      <li id="va-mockups-item" hidden>
+        <p class="va-item__name">The design mockups</p>
+        <p>The three pages this was designed from. Course material, not part of the handoff.</p>
+        <p class="va-item__go"><a href="../../mockups/law-to-screen.html">Law to screen</a><a href="../../mockups/rules-workbench.html">The rules workbench</a><a href="../../mockups/virginia-theme.html">The Virginia theme</a></p>
+      </li>
+    </ul>
+    </section>
+
+    <section class="va-panel" id="both-together">
+    <h3><span class="va-src va-src--both">Both</span> The IRS's work, with the Virginia layer beside it</h3>
+    <ul class="va-items">
+      <li>
+        <p class="va-item__name">The fact dictionary</p>
+        <p>Every rule the engine runs, as one XML file.</p>
+        <p>Virginia's rules have paths that begin with <code>/va</code>. The rest are the IRS's, unchanged.</p>
+        <p class="va-item__go"><a href="../fact-dictionary.xml">Open the dictionary</a></p>
+      </li>
+      <li>
+        <p class="va-item__name">The code</p>
+        <p>The IRS's four published code trees, never edited, with the Virginia work beside them. Public domain.</p>
+        <p class="va-item__go"><a href="https://github.com/gchickering21/direct-file-virginia">github.com/gchickering21/direct-file-virginia</a></p>
+      </li>
+    </ul>
+    </section>
+    </section>
+
+    <section class="va-panel" id="read">
     <h2>Read</h2>
-    <p>The write-up, rendered on GitHub. Start with the brief if you have five minutes, the architecture page if you want to know how it works, the handoff if you are a state.</p>
-    <ul class="va-start__tools">
-      <li><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/handoff/BRIEF.md">The brief</a>: one page for the Commonwealth. The question, what was built, what it proves, what it leaves out.</li>
-      <li><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/docs/architecture.md">How the pieces fit</a>: the layers and the path from an edit to a screen, as two diagrams, and what each check proves.</li>
-      <li><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/README.md">The README</a>, <a href="https://github.com/gchickering21/direct-file-virginia/blob/main/GETTING_STARTED.md">Getting started</a> and <a href="https://github.com/gchickering21/direct-file-virginia/blob/main/CONTRIBUTING.md">Contributing</a>: running it, changing it.</li>
-      <li><a href="https://github.com/gchickering21/direct-file-virginia/tree/main/virginia/direct-file/docs/adr">The decision records</a>: the scope and the integration rule (001), the extended scope and the IRS files touched (002), the layout for growth (003), the Virginia site beside the IRS trees (004).</li>
-      <li><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/handoff/README.md">The handoff</a>, with <a href="https://github.com/gchickering21/direct-file-virginia/blob/main/handoff/POLICY_MAP.md">the policy map</a> (one row per rule: Form 760 line, Code section, facts, hand-check values) and <a href="https://github.com/gchickering21/direct-file-virginia/blob/main/handoff/FORM_760_FIELD_MAP.md">the Form 760 field map</a> (every field on the form and where it would come from).</li>
-      <li><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/report/PLAN.md">The plan</a>, <a href="https://github.com/gchickering21/direct-file-virginia/blob/main/report/NOTES.md">the dated working notes</a> and <a href="https://github.com/gchickering21/direct-file-virginia/blob/main/report/SOURCES.md">the sources</a>: the course material.</li>
-      <li><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/docs/hosting.md">How this site is hosted</a>, for free, and what the hosted copy has and lacks.</li>
+    <p><span class="va-src va-src--ours">Built for this project</span> The write-up. Every link opens on GitHub.</p>
+
+    <h3>If you have five minutes</h3>
+    <ul class="va-items">
+      <li>
+        <p class="va-item__name"><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/handoff/BRIEF.md">The brief</a></p>
+        <p>One page for the Commonwealth: the question, what was built, what it proves, and what it leaves out.</p>
+      </li>
     </ul>
 
-    <h2>How it works, in three sentences</h2>
-    <p>The rules are XML facts in the IRS's Fact Graph, compiled to JavaScript and run entirely in this browser: no server holds your answers, and nothing leaves the page. The screens are the IRS's Form Builder turning Flow XML into static HTML, one question per page. Virginia is ten small rule modules and fourteen screens beside the federal ones, reading only the facts the federal return already exports to states, with every rule naming its section of the Virginia Code.</p>
+    <h3>How it works, and how to run it</h3>
+    <ul class="va-items">
+      <li>
+        <p class="va-item__name"><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/docs/architecture.md">How the pieces fit</a></p>
+        <p>Two diagrams: the layers, and the path from an edit to a screen.</p>
+      </li>
+      <li>
+        <p class="va-item__name">Running it and changing it</p>
+        <p class="va-item__go"><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/README.md">The README</a><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/GETTING_STARTED.md">Getting started</a><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/CONTRIBUTING.md">Contributing</a></p>
+      </li>
+      <li>
+        <p class="va-item__name"><a href="https://github.com/gchickering21/direct-file-virginia/tree/main/virginia/direct-file/docs/adr">The decision records</a></p>
+        <p>Why it is built this way, one decision to a record.</p>
+      </li>
+      <li>
+        <p class="va-item__name"><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/docs/hosting.md">How this site is hosted</a></p>
+        <p>For free, as plain files. What the hosted copy has, and what it lacks.</p>
+      </li>
+    </ul>
+
+    <h3>If you are a state</h3>
+    <ul class="va-items">
+      <li>
+        <p class="va-item__name"><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/handoff/README.md">The handoff</a></p>
+        <p>What a state team would pick up, and how to apply it to the IRS's code.</p>
+      </li>
+      <li>
+        <p class="va-item__name"><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/handoff/POLICY_MAP.md">The policy map</a></p>
+        <p>One row per rule: the Form 760 line, the Code section, the facts, and values to check by hand.</p>
+      </li>
+      <li>
+        <p class="va-item__name"><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/handoff/FORM_760_FIELD_MAP.md">The Form 760 field map</a></p>
+        <p>Every field on the form, and where it would come from.</p>
+      </li>
+    </ul>
+
+    <h3>The course material</h3>
+    <ul class="va-items">
+      <li>
+        <p class="va-item__go"><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/report/PLAN.md">The plan</a><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/report/NOTES.md">The dated working notes</a><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/report/SOURCES.md">The sources</a></p>
+      </li>
+    </ul>
+    </section>
+
+    <section class="va-panel" id="how-it-works">
+    <h2>How it works</h2>
+    <ol class="va-steps">
+      <li>
+        <p class="va-step__name">The rules run in your browser</p>
+        <p>They are XML facts in the IRS's Fact Graph, compiled to JavaScript.</p>
+        <p>No server holds your answers, and nothing leaves the page.</p>
+      </li>
+      <li>
+        <p class="va-step__name">The screens are plain web pages</p>
+        <p>The IRS's Form Builder turns Flow XML into static HTML, one question per page.</p>
+      </li>
+      <li>
+        <p class="va-step__name">Virginia sits beside the federal return</p>
+        <p>It is ten small rule modules and fourteen screens.</p>
+        <p>They read only the facts the federal return already exports to states, and every rule names its section of the Virginia Code.</p>
+      </li>
+    </ol>
+    </section>
 
     <footer class="va-start__footer">
       <p>A Georgetown University class project (Digital Public Infrastructure, fall 2026). Public domain, CC0. Not branded as, or endorsed by, the IRS or Virginia Tax. The households are invented.</p>
@@ -129,6 +342,52 @@
   </main>
 
   <script>
+    // The tabs. Each row of links (.va-tabs) becomes a tablist and each section it names a tabpanel,
+    // one shown at a time; a row inside a panel is a second level and works the same way. Left,
+    // Right, Home and End move between tabs, as the ARIA tabs pattern has it. The address follows
+    // the open tab, and an address naming a tab, or anything inside one, opens every tab around it.
+    (() => {
+      const sets = [...document.querySelectorAll('.va-tabs')].map(list => {
+        const tabs = [...list.querySelectorAll('a')];
+        const panels = tabs.map(t => document.getElementById(t.hash.slice(1)));
+        const show = i => tabs.forEach((t, n) => {
+          t.setAttribute('aria-selected', n === i); t.tabIndex = n === i ? 0 : -1; panels[n].hidden = n !== i;
+        });
+        return { list, tabs, panels, show };
+      });
+      const fromAddress = () => {
+        const el = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+        if (!el) return;
+        let isPanel = false, inside = false;
+        for (const s of sets) {
+          const i = s.panels.findIndex(p => p.contains(el));
+          if (i < 0) continue;
+          s.show(i); inside = true; if (s.panels[i] === el) isPanel = true;
+        }
+        if (inside && !isPanel) el.scrollIntoView();
+      };
+      for (const { list, tabs, panels, show } of sets) {
+        const open = (i, focus) => {
+          show(i); history.replaceState(null, '', tabs[i].hash);
+          if (focus) { tabs[i].focus(); tabs[i].scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+        };
+        list.setAttribute('role', 'tablist'); list.setAttribute('aria-label', list.dataset.label || 'Sections of this page');
+        tabs.forEach((t, i) => {
+          t.id = 'va-tab-' + panels[i].id; t.setAttribute('role', 'tab'); t.setAttribute('aria-controls', panels[i].id);
+          panels[i].setAttribute('role', 'tabpanel'); panels[i].setAttribute('aria-labelledby', t.id); panels[i].tabIndex = 0;
+          t.addEventListener('click', e => { e.preventDefault(); open(i); });
+          t.addEventListener('keydown', e => {
+            const to = { ArrowRight: (i + 1) % tabs.length, ArrowLeft: (i - 1 + tabs.length) % tabs.length, Home: 0, End: tabs.length - 1, ' ': i }[e.key];
+            if (to === undefined) return;
+            e.preventDefault(); open(to, true);
+          });
+        });
+        show(0);
+      }
+      document.querySelector('.va-start').classList.add('va-start--tabs');
+      fromAddress();
+      window.addEventListener('hashchange', fromAddress);
+    })();
     // The cards, from the manifest. On any failure the hand-written list above stays.
     (async () => {
       try {
@@ -143,7 +402,7 @@
             <p class="va-card__n">Household ${esc(d.n)}</p>
             <p class="va-card__name">${esc(d.name)}</p>
             <p class="va-card__who">${esc(d.place)}, ${esc(d.household)}</p>
-            <p class="va-card__shows">${esc(d.shows)}</p>
+            <p class="va-card__shows">${esc(d.shows.charAt(0).toUpperCase() + d.shows.slice(1))}</p>
             <p class="va-card__result">${d.result.kind === 'owes' ? 'Owes' : 'Refund'} ${money(d.result.amount)}</p>
             <p class="va-card__actions">
               <a class="usa-button" href="../../your-taxes/virginia/virginia-intro/?demo=${esc(d.n)}">Open the return</a>
@@ -160,7 +419,8 @@
     // The live Workbench is a local Node server, so it is linked only where it can be running; the
     // read-only copy is built into the hosted site (make site-demo), not into make dev or make demo.
     if (['localhost', '127.0.0.1'].includes(location.hostname)) {
-      document.getElementById('va-workbench-where').innerHTML = '<a href="http://localhost:3011">Open the Workbench</a> (start it first: <code>make workbench</code>).';
+      document.getElementById('va-workbench-where').innerHTML = '<a href="http://localhost:3011">Open the Workbench</a>';
+      document.getElementById('va-workbench-note').innerHTML = 'Start it first: <code>make workbench</code>.';
     }
   </script>
 </body>
