@@ -2,7 +2,7 @@
 # `make handoff-verify`: prove that the Virginia change set still lands on the IRS's repository.
 #
 # Clones IRS-Public/form-builder-examples at the commit IRS_PINS.md pins (a shallow fetch of that
-# one commit, into a temporary directory), refreshes handoff/patches/ with export.sh, applies
+# one commit, into a temporary directory), refreshes handoff/change-set/ with export.sh, applies
 # virginia.patch to the clone's direct-file application, and then runs the checks that need no JVM
 # inside it: the Virginia XML modules against the IRS schemas, the export rule, and the Spanish keys.
 # One line of verdict at the end; exit 1 on any failure.
@@ -24,10 +24,10 @@ for t in git xmllint python3 curl; do command -v $t >/dev/null || die "$t is not
 python3 -c 'import yaml' 2>/dev/null || die "python3 has no PyYAML (python3 -m pip install pyyaml)"
 
 # The pin: the 12-character hash in IRS_PINS.md. Fetching one commit by hash needs all 40, so look
-# for a full hash with that prefix in IRS_PINS.md or handoff/README.md, and failing that ask GitHub.
+# for a full hash with that prefix in IRS_PINS.md or the handoff guide, and failing that ask GitHub.
 PIN=$(awk -F'|' -v f="\`$REPO/\`" '$2 ~ f {gsub(/ /,"",$4); print $4}' IRS_PINS.md)
 [ -n "$PIN" ] || die "no row for $REPO in IRS_PINS.md"
-SHA=${PIN_SHA:-$(grep -ohE "\b$PIN[0-9a-f]*\b" IRS_PINS.md handoff/README.md | awk 'length == 40' | head -1)}
+SHA=${PIN_SHA:-$(grep -ohE "\b$PIN[0-9a-f]*\b" IRS_PINS.md handoff/README.md handoff/guide/*.md | awk 'length == 40' | head -1)}
 if [ -z "$SHA" ]; then
   SHA=$(curl -fsS --max-time 20 -H 'Accept: application/vnd.github.sha' \
         "https://api.github.com/repos/IRS-Public/$REPO/commits/$PIN" 2>/dev/null || true)
@@ -41,7 +41,7 @@ git ls-remote --exit-code -h "$URL" >/dev/null 2>&1 || die "cannot reach $URL: n
 
 # 1. The patch, refreshed from the commits (export.sh is commit-based, so uncommitted edits are not in
 #    it; commit first if that is what you mean to verify).
-PATCHES=$ROOT/handoff/patches
+PATCHES=$ROOT/handoff/change-set
 handoff/export.sh "$PATCHES"
 [ -s "$PATCHES/virginia.patch" ] || die "export.sh wrote no patch"
 

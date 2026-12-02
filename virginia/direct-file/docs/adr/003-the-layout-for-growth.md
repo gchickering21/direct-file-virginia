@@ -86,7 +86,9 @@ was deliberately not generalised.
 9. **The 2025 archive is fetched, not vendored.** `direct-file/` was 570 MB nothing in the
    Virginia work reads; `make fetch-archive` (`stack/fetch-archive.sh`) clones it at the pin in
    `IRS_PINS.md` when someone wants the "before" or the port's `make transpile`, and git ignores
-   the folder. `make bump-pin` moves its row without a subtree pull.
+   the folder. `make bump-pin` moves its row without a subtree pull. (Amended 2026-12-01:
+   `make fetch-archive` and the targets that ran the archive were removed as unused;
+   `IRS_PINS.md` gives the one `git clone` for anyone who needs it for `make transpile`.)
 
 10. **A reorder of the engine bundle is never copied.** `make copy-fg` compares the sorted lines
     of the fresh Scala.js build with the vendored copy and keeps the vendored one when only the

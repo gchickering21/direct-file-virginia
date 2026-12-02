@@ -57,7 +57,7 @@ def links(base):
     for d in manifest():
         print(f"  {d['n']}  {d['line']:<64} {base}/your-taxes/virginia/virginia-intro/?demo={d['n']}")
     print("Any file in resources/scenarios/ loads the same way: ?scenario=<name without .json>")
-    print("The admin pages (Scenario, Browse All, Author Mode, the Workbench): docs/surfaces.md")
+    print("The admin pages (Scenario, Browse All, Author Mode, the Workbench): docs/under-the-hood.md")
 
 
 if __name__ == "__main__":

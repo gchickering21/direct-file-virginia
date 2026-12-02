@@ -123,4 +123,4 @@ In words:
 - The decisions behind the Virginia layer: `virginia/direct-file/docs/adr/`.
 - What each Virginia file is: the "What is here" section of
   `virginia/direct-file/docs/virginia/README.md`.
-- To change X, go here: `docs/changing-the-return.md`. The admin pages: `docs/surfaces.md`.
+- To change X, go here: `docs/changing-the-return.md`. The admin pages: the last section of `docs/under-the-hood.md`.

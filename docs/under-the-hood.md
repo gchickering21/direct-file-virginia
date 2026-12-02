@@ -2,8 +2,8 @@
 
 This page is for anyone who scanned the poster and opened the start page. Each section below is
 one link on that page, in the same order: what you are looking at, what builds it, and where it
-lives in this repository. The diagrams are in [architecture.md](architecture.md); this page is
-the walk-through.
+lives in this repository. The last section says how to open each page on your own machine. The
+diagrams are in [architecture.md](architecture.md); this page is the walk-through.
 
 **The one idea.** The IRS published the code behind Direct File, and then three
 smaller pieces of it as libraries anyone can build on: **Fact Graph**, the rules engine; **Form
@@ -17,8 +17,8 @@ computes runs in your browser.
 
 **What you see.** A start page with four invented Virginia filers, and behind each one the
 federal screens followed by the Virginia ones, one question per page, in English or Spanish.
-Riley Rappahannock, single, Richmond, owes $698; Jordan Elizabeth, head of household, Norfolk,
-gets a $505 refund.
+Riley Rappahannock, single, Richmond, owes $698.
+Jordan Elizabeth, head of household, Norfolk, gets a $505 refund.
 
 **What builds it.**
 
@@ -143,6 +143,39 @@ The repository holds the IRS's four published trees at pinned commits, never edi
 applications. The Virginia work is the one application copied out and changed beside them, the
 Makefile and the scripts that build and check it, and the write-up. The [README](../README.md)
 says where to start by who you are; [handoff/BRIEF.md](../handoff/BRIEF.md) is the one-page
-argument for a state; [surfaces.md](surfaces.md) is the admin pages for someone running it
+argument for a state; section 8 below is the admin pages for someone running it
 locally. Everything written for this project is dedicated to the public domain under CC0. The
 IRS's code is a work of the United States government: public domain in the US and CC0 worldwide.
+
+## 8. The same pages on your own machine
+
+There are eight ways to look at or change the Virginia return. The start page, the proof page
+and the Workbench were built for this project. Scenario, Browse All, Author Mode and Fact
+Explorer are the IRS's developer workspace, shipped with the site. All eight run from this
+repository, and the last column says how to open each one.
+
+| Surface | What it shows | Who it is for | How to open it |
+|---|---|---|---|
+| **The start page** | The front door, section 1 above. | everyone; the link to give someone | `make demo` prints it: http://localhost:3008/app/direct-file/resources/start/ (and the hosted site, `docs/hosting.md`) |
+| **The proof page** | What the checks found, section 3 above. | reviewers, the class | the start page, "The proof"; on the hosted site at `/resources/proof/` |
+| **The site** | The interview itself: the federal screens, then the fourteen Virginia screens for a Virginia resident. One question per page. | everyone; the filer's view | `make demo` or `make dev`, then http://localhost:3008/app/direct-file/ |
+| **Scenario** (top bar) | Load a saved household into the browser's Fact Graph, or copy the current one out. The four Virginia demos are under Existing scenarios. | anyone who wants a filled-in return | the Scenario button; or a `?demo=1` to `?demo=4` link, which loads the household without the menu |
+| **Browse All** (top bar) | Every screen in the flow, federal and Virginia, grouped by section, with its conditions. The place to see where the Virginia screens sit and what gates them. | engineers, reviewers | the Browse All button; also `/all-screens/` |
+| **Author Mode** | Edit the flow XML in place from the browser: the words, the order, the conditions on a screen. Saves to disk through its own API on port 3009. Works on the un-split pages, so it is off in the one-question-per-page builds. | engineers changing screens | `make author` (native toolchain), then the pencil in the top bar |
+| **Fact Explorer** | The whole dictionary as one graph, section 4 above. | engineers, the report | the Fact Explorer entry in the top bar, or the start page. Built beside the site by `make site-demo` and `make publish` (`stack/fact-explorer.sh`), so the hosted copy has it at `/fact-explorer/direct-file`; under `make dev` or `make up` it is the IRS's `taxpert/` stack on port 5180, which `make register-explorer` inside the Virginia site sets up |
+| **The Workbench** | Form 760 line by line with the statute beside each, section 2 above. | policy staff, with an engineer and a translator | `make workbench`, then http://localhost:3011. A read-only copy (no drafts, no approvals) is built into the hosted site at `/workbench/` (`docs/hosting.md`) |
+
+**Which one when**
+
+- **"Show me the Virginia return."** The start page, then a household; or a demo link.
+- **"Where does this screen appear, and why not for me?"** Browse All, then the conditions on
+  the screen.
+- **"Change the words on a screen."** The Workbench (Screens filers see), which also keeps the
+  Spanish in step; or Author Mode for the raw XML.
+- **"A figure changed for next year."** The Workbench (Values), which writes the new figure as
+  a rule on the tax year with its source.
+- **"Add a question the return does not ask."** The Workbench (Questions asked).
+- **"What does this fact depend on?"** Fact Explorer, on the hosted site or a `make site-demo`
+  build; otherwise the Workbench's rule editor shows one line's inputs.
+- **"Does the change still compute right?"** The Workbench's worked examples as you edit, then
+  `make check`, then `make cases` once at the end.

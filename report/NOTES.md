@@ -94,7 +94,7 @@ What this means:
   Act as the primary legal source; question 5's "future developments" is now documented by
   the IRS itself. The repositories disclose that "artificial intelligence was used in
   generating portions of this codebase". The stack is labelled draft, not for production.
-- **For the build, a decision (see PLAN):** keep the Virginia return inside the archived
+- **For the build, a decision (see the plan of that date, in git history):** keep the Virginia return inside the archived
   app as planned, move it onto the maintained stack (the ported Direct File plus a Virginia
   fact module and flow module), or do the fact module once and run it in both.
 
@@ -413,3 +413,38 @@ record; this is the working note.
   schemas, the export rule, the constants and the Spanish keys passing inside it. ADR-004 is the
   record; the patch series of the earlier rounds is retired because the move changes every path.
   `make bump-pin`'s drift report is empty by construction now.
+
+## 2026-12-01 the handoff folder restructured
+
+- **The handoff is three folders by reader**, not six files side by side: `guide/` (five pages in
+  order, for an engineer), `policy/` (for an analyst: the policy map, the hand checks, what is not
+  modelled, the field map, local taxes, the sources) and `change-set/` (the diff). The policy map
+  and the field map were split, rows word for word; the policy map's table is now grouped under the
+  rule module that computes each row. `handoff/README.md` and `handoff/BRIEF.md` kept their paths,
+  because the poster's page and the hosted start page link to them.
+- **The patch is no longer in git.** It is the difference between two folders already in the
+  repository, four megabytes that GitHub will not display, and four commits existed only to
+  refresh it. `make handoff` writes it in a second into `handoff/change-set/`, where `.gitignore`
+  holds it; the changelog stays committed beside it. Nothing read the committed copy:
+  `handoff-verify` regenerates the patch before it applies it.
+- **Whose work is what, as numbers.** The IRS's application has 324 files at the pin. The Virginia
+  site leaves 304 of them exactly as published, changes 20, and adds 152. `export.sh` now writes
+  that as `change-set/FILES.md` from `git diff --name-status` of the two trees, so it cannot
+  drift; `guide/2-whose-work-is-what.md` says it in prose, with the caveats (four templates and
+  two demo households start from the IRS's; the figures are Virginia's law, the ZIP table the
+  Census Bureau's). For the report: the state's layer is 152 files on 324, and 20 edits.
+- **Three targets added**, in a "Hand it off" group: `handoff-files` (prints the file list),
+  `handoff-check` (no network: the links in `handoff/` resolve, the generated files are current)
+  and `handoff-workspace DIR=…` (clones the four IRS repositories at their pins and applies the
+  patch). The workspace took nine seconds against GitHub, and the tree it produced has the same
+  git hash as `virginia/direct-file` at HEAD, which is the claim "a state never needs our
+  repository" checked exactly.
+- **Removed as unused the same day:** the support for running the 2025 archive (`stack/archive.mk`,
+  `stack/fetch-archive.sh`, `stack/overrides.yaml`, `docs/archive-2025.md`, and the targets
+  `fetch-archive`, `stack-up`, `stack-build`, `stack-down`, `stack-logs`, `stack-ps`, `client`);
+  the eleven older target names (`port-dev`, `ci-local`, `virginia-cases` and the rest); and an
+  unlinked screenshot. The archive's pin stays in `IRS_PINS.md` with the one `git clone` the
+  port's `make transpile` would need. The earlier entries here that describe running the archive
+  are a record of what was done, not of what the repository can still do.
+- **Still to do after this commit:** `make publish`, since the hosted start page's links to the
+  policy map and the field map point at the old paths until then.

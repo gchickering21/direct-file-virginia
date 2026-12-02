@@ -60,9 +60,3 @@ cd taxpert && npm install --no-save sass && rm -rf node_modules/sass-embedded no
 ```
 
 `npm install` in `taxpert/` puts `sass-embedded` back; repeat after one.
-
-## The 2025 archive on 13
-
-Node 18 for its client installs through nvm without trouble. The Docker build wants 10 GB free
-inside the Docker VM; `docker system df` shows it and `docker builder prune -af` reclaims the
-build cache. Never `docker volume prune`.

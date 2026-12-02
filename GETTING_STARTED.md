@@ -10,8 +10,7 @@ ways in, and both serve the same site at the same address:
 Do not run both at once; they share port 3008.
 
 Everything here was first done on a 2017 Intel MacBook Pro on macOS 13. A newer Mac has it
-easier; the macOS 13 detours are in `docs/macos-13.md`. The 2025 archive, the real federal
-application, is optional and has its own guide, `docs/archive-2025.md`.
+easier; the macOS 13 detours are in `docs/macos-13.md`.
 
 ## 1. Clone and check the machine
 
@@ -22,8 +21,7 @@ make doctor
 ```
 
 The clone is about 150 MB. The IRS's libraries are vendored in at pinned commits, so the build
-fetches nothing else from GitHub. (The 2025 archive is the one exception, and it is optional:
-`make fetch-archive`.)
+fetches nothing else from GitHub.
 
 `make doctor` prints one line per tool, OK or MISSING, with the fix beside anything missing.
 Run it first, and again after every install below. `make` alone lists every target.
@@ -59,7 +57,7 @@ the source and regenerates the site on every edit, so you can change a Virginia 
 
 This path gives you the screens, Browse All, the Scenario menu and Author Mode. It does not give
 you Fact Explorer, which is built only into the demo build and the hosted site
-(`docs/surfaces.md` says how to get it).
+(section 8 of `docs/under-the-hood.md` says how to get it).
 
 ## 3. The native path
 
@@ -135,7 +133,7 @@ a Playwright and axe-core pinned in `stack/browser-tools/`, with Playwright's Ch
 `virginia/direct-file/target/va-cases`, which git ignores; `CASES_DIR=…` moves them.
 
 One more command is a tool and not a check: `make workbench` starts the Rules Workbench at
-http://localhost:3011 (`docs/surfaces.md`).
+http://localhost:3011 (`docs/under-the-hood.md`, section 8).
 
 ## 6. When something is wrong
 

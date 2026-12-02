@@ -1,13 +1,18 @@
 .DS_Store
 node_modules/
 stack/.bootstrapped
-# The 2025 archive at the root, fetched by `make fetch-archive` (stack/archive.mk), not vendored.
+# The IRS's 2025 archive (IRS-Public/direct-file), if someone clones it here for the port's `make transpile`.
+# Not vendored and not needed for the Virginia work (IRS_PINS.md).
 # Anchored: virginia/direct-file/ is the Virginia site and is tracked.
 /direct-file/
 # The engine's Scala.js sourcemap, vendored by `make copy-fg` beside the committed bundle (the IRS's own
 # .gitignore has the same rule, and the Virginia site no longer sits under it).
 virginia/direct-file/src/main/resources/direct-file/website-static/vendor/fact-graph/*.map
 __pycache__/
+
+# The change set as one patch: four megabytes that `make handoff` writes in a second from the two trees
+# (handoff/change-set/README.md).
+handoff/change-set/virginia.patch
 
 # The poster (slides, previews, build scripts and the QR landing page) stays local
 poster/

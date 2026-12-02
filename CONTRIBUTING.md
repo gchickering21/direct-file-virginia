@@ -8,8 +8,6 @@ This guide covers how to change the Virginia return. Get the site running first 
 Everything Virginia lives in the Virginia site, `virginia/direct-file/`: the IRS's `direct-file`
 application, copied out of `form-builder-examples/` and changed here. Nothing under
 `form-builder-examples/`, `fact-graph/`, `form-builder/` or `taxpert/` is ever edited (ADR-004).
-The 2025 archive (`direct-file/`) is never modified either; it is the "before", and
-`docs/archive-2025.md` says how to run it.
 
 Paths in this guide are inside the Virginia site, relative to its
 `src/main/resources/direct-file/` unless they start with `scripts/`, `workbench/` or `docs/`.
@@ -25,14 +23,15 @@ Paths in this guide are inside the Virginia site, relative to its
 | The independent model of the rules | `scripts/lib/virginia-model.cjs`, written from the Code and deliberately not on that library |
 | The tests | `VirginiaSpec.scala` and the browser checks |
 | The decisions | `docs/adr/` |
-| The maps a state reads | `handoff/POLICY_MAP.md` and `handoff/FORM_760_FIELD_MAP.md`, at the repository root |
+| The maps a state reads | `handoff/policy/policy-map.md` and `handoff/policy/form-760-field-map.md`, at the repository root |
 
 The full inventory, one entry per file, is the "What is here" section of the Virginia README,
 `docs/virginia/README.md`. That README ships in the handoff, so it is the only copy.
 
 Two more guides go with this one. `docs/changing-the-return.md` is a table of "to change X, go
-here, then run Y". `docs/surfaces.md` says what each page and tool is for: the Scenario menu,
-Browse All, Author Mode, Fact Explorer and the Workbench.
+here, then run Y". The last section of `docs/under-the-hood.md` says what each page and tool is
+for and how to open it: the Scenario menu, Browse All, Author Mode, Fact Explorer and the
+Workbench.
 
 ## Three rules the code keeps
 
@@ -56,9 +55,8 @@ Browse All, Author Mode, Fact Explorer and the Workbench.
 - The commit subject names the rule. The body cites the law, the form line, the figure and its
   source, and says what the test proves. The commit log becomes the handoff's changelog, which a
   state engineer reads to follow how the return was built, so it has to read as a narrative.
-  `report/PLAN.md` §9 is the full statement of what "done" means.
 - A new fact gets a `<Name>`, a `<Description>` with its citation, and a row in
-  `handoff/POLICY_MAP.md`. A changed figure gets a source. A changed sentence on a screen gets
+  `handoff/policy/policy-map.md`. A changed figure gets a source. A changed sentence on a screen gets
   its Spanish re-keyed (the merge script names the stale key).
 - The federal screens stay what they were. The one federal touch on the rules is `va` in the
   residence question; ADR-002 lists every other IRS file the change set touches, and a change
@@ -72,8 +70,9 @@ make check                          # the no-JVM checks, about a minute
 - Once at the end of a round, not after every edit: `make test`, and with the site running,
   `make cases` and `make a11y`. Then `make stats STATS=--check` if a count in the prose may
   have moved.
-- Before sharing the handoff package: `make handoff` rewrites the patch and its changelog from
-  what is committed, and `make handoff-verify` proves the patch still applies to a fresh clone
+- Before sharing the handoff package: `make handoff` rewrites the patch, its changelog and the file list
+  from what is committed, `make handoff-check` says whether the committed copies are current, and
+  `make handoff-verify` proves the patch still applies to a fresh clone
   of the IRS repository at the pin.
 - `make bump-pin` moves one IRS pin. Without `APPLY=1` it is a dry run that prints a drift
   report: the IRS files this repository's commits touched, and what moved in them upstream.

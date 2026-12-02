@@ -1,14 +1,14 @@
-# Run from this repository's root. `make` lists the targets in three groups: run it, check it, maintain it.
+# Run from this repository's root. `make` lists the targets in four groups: run it, check it, hand it off, maintain it.
 #
 #   make demo     Docker only: build and serve the Virginia site, then print the links that open a demo household
 #   make dev      native toolchain (JDK 21, sbt, Node 22): the same site, rebuilt in about 20 seconds on every
 #                 edit; bootstraps the two IRS libraries itself the first time
 #   make check    every check that needs no built site, about a minute
 #   make publish  build the demo site and push it to GitHub Pages, so nobody has to install anything (docs/hosting.md)
+#   make handoff  write the change set a state team takes: one patch on the IRS's application, its changelog, the file list
 #
 # Every target drives the Virginia site: virginia/direct-file/, the IRS's port of Direct File on Form
-# Builder, copied out of form-builder-examples/ and changed here (the IRS trees are never edited). The 2025 archive's targets are in stack/archive.mk.
-# The older names (port-dev, port-up, ci-local, virginia-cases, …) still work; they are aliases at the end.
+# Builder, copied out of form-builder-examples/ and changed here (the IRS trees are never edited).
 PORT      := virginia/direct-file
 TOOLCHAIN := . stack/toolchain.sh &&
 TOOLS     := stack/browser-tools/node_modules
@@ -27,15 +27,11 @@ REQUIRE_SITE := @curl -sfo /dev/null $(SITE) || { echo "==> nothing at $(SITE): 
 PORT_COMPOSE := docker compose --project-directory $(PORT) -f $(PORT)/docker-compose.yml -f $(PORT)/docker-compose.override.yml -f $(CURDIR)/stack/port-override.yaml
 
 .PHONY: help demo demo-links dev up down logs author workbench bootstrap \
-        check test cases a11y workbench-check doctor \
-        stats handoff handoff-verify bump-pin browser-tools site-demo proof publish \
-        port-dev port-up port-down port-logs port-author port-bootstrap port-test ci-local virginia-check virginia-cases virginia-a11y
+        check test cases a11y doctor \
+        stats handoff handoff-files handoff-check handoff-verify handoff-workspace bump-pin browser-tools site-demo proof publish
 
 help:
-	@awk 'BEGIN { FS = ":.*## " } /^##@/ { printf "\n%s\n", substr($$0, 5) } /^[a-z0-9-]+:.*## / { printf "  %-15s %s\n", $$1, $$2 }' Makefile
-	@echo
-	@echo "The 2025 archive, optional and not vendored: make fetch-archive, then stack-up, stack-build, stack-down, stack-logs, stack-ps, client (docs/archive-2025.md)."
-	@echo "Older names still work: port-dev port-up port-down port-logs port-author port-bootstrap port-test ci-local virginia-cases virginia-a11y."
+	@awk 'BEGIN { FS = ":.*## " } /^##@/ { printf "\n%s\n", substr($$0, 5) } /^[a-z0-9-]+:.*## / { printf "  %-18s %s\n", $$1, $$2 }' Makefile
 
 ##@ Run it
 demo: ## Docker only: check the machine, build and serve the Virginia site, wait for it, print the demo links
@@ -64,7 +60,7 @@ logs: ## Docker: follow the site's logs (the watcher's sbt output is the one to 
 author: $(STAMP) ## native: the site with Author Mode on, editing the flow XML from the browser (its API on port 3009)
 	$(TOOLCHAIN) $(MAKE) -C $(PORT) dev-author
 
-workbench: ## the Virginia Rules Workbench for policy staff at http://localhost:3011 (Node only; docs/surfaces.md)
+workbench: ## the Virginia Rules Workbench for policy staff at http://localhost:3011 (Node only; docs/under-the-hood.md)
 	$(TOOLCHAIN) $(MAKE) -C $(PORT) workbench
 
 site-demo: $(STAMP) ## native: build the demo site once into virginia/direct-file/out (the demo surfaces, no AI, the read-only Workbench, the Fact Explorer); SITE_BASE_PATH=… for a host, FACT_EXPLORER=0 to skip the Explorer
@@ -114,21 +110,29 @@ a11y: browser-tools ## axe over every Virginia screen, English and Spanish (site
 	$(REQUIRE_SITE)
 	$(TOOLCHAIN) BASE_URL=$(BASE_URL) PORT_DIR=$(PORT) AXE_PATH=$(CURDIR)/$(TOOLS)/axe-core/axe.min.js PLAYWRIGHT_MODULE=$(CURDIR)/$(TOOLS)/playwright-core node $(PORT)/scripts/virginia-a11y.cjs
 
-workbench-check: ## the workbench's worked examples against the Virginia fact modules, from the command line
-	$(TOOLCHAIN) $(MAKE) -C $(PORT) workbench-check
-
 doctor: ## is this machine ready? Docker or JDK 21 + sbt, Node 22, python3, xmllint, disk, ports
 	stack/doctor.sh
+
+##@ Hand it off
+handoff: ## write the change set from what is committed: one patch on the IRS's application, its changelog, the file list (handoff/change-set/)
+	handoff/export.sh
+
+handoff-files: ## whose file is whose: the files we added, the IRS files we changed, how many of the IRS's are untouched
+	@handoff/export.sh --files
+
+handoff-check: ## no network: every link in handoff/ resolves, and the generated files match what is committed
+	handoff/check.sh
+
+handoff-verify: ## clone the IRS repo at the pin, apply the patch there, run the schema, export and Spanish checks (needs network)
+	handoff/verify.sh
+
+handoff-workspace: ## a state team's starting point: make handoff-workspace DIR=~/virginia-return clones the four IRS repos at their pins and applies the patch (needs network)
+	@[ -n "$(DIR)" ] || { echo "usage: make handoff-workspace DIR=<a new folder, outside this repository>"; exit 1; }
+	handoff/workspace.sh "$(DIR)"
 
 ##@ Maintain it
 stats: ## the true counts (facts, screens, questions, demos, households, a11y routes, workbench examples); STATS=--check against the docs
 	python3 $(PORT)/scripts/virginia-stats.py $(STATS)
-
-handoff: ## write the Virginia change set as one patch on IRS-Public/form-builder-examples, with its changelog (handoff/patches/)
-	handoff/export.sh
-
-handoff-verify: ## clone the IRS repo at the pin, apply the patch there, run the schema, export and Spanish checks (needs network)
-	handoff/verify.sh
 
 bump-pin: ## move one IRS pin: make bump-pin REPO=form-builder-examples SHA=<40 chars> [APPLY=1]; a dry run with a drift report otherwise
 	stack/bump-pin.sh $(REPO) $(SHA) $(if $(APPLY),--apply)
@@ -142,18 +146,3 @@ $(TOOLS)/.installed: stack/browser-tools/package.json
 	$(TOOLCHAIN) npm --prefix stack/browser-tools install --no-audit --no-fund
 	$(TOOLCHAIN) node $(TOOLS)/playwright-core/cli.js install chromium
 	@touch $@
-
-# The older names, kept so the notes, the handoff package and muscle memory still work.
-port-dev: dev
-port-up: up
-port-down: down
-port-logs: logs
-port-author: author
-port-bootstrap: bootstrap
-port-test: test
-ci-local: check
-virginia-check: check
-virginia-cases: cases
-virginia-a11y: a11y
-
-include stack/archive.mk

@@ -6,13 +6,13 @@
                                                               # (repeatable; a path relative to the repository root)
 
 Scans the documents that cite fact paths (the policy map, the field map, the ADRs, the Virginia
-README, the handoff README and brief) for every `/va…` path: `/vaX`, `/formW2s/*/vaX`,
+README, the handoff's guide and policy pages and its brief) for every `/va…` path: `/vaX`, `/formW2s/*/vaX`,
 `/filers/*/vaX` (a capital after `va`). Each must be the path of a <Fact> in one of the Virginia modules,
 facts/virginia*.xml. A path written as a prefix, `/vaWithCredit…` (or `/vaWithCredit...`),
 passes when some fact path starts with it: that is how the docs name a family of facts.
 
 Then, as a warning only: every Form 760 line a fact's <Name> claims ("Form 760 Line 19a", "Lines
-20 to 22", "Line 8 if the return …") must have a row in handoff/POLICY_MAP.md whose first cell
+20 to 22", "Line 8 if the return …") must have a row in handoff/policy/policy-map.md whose first cell
 names that line. Schedule ADJ lines are the schedule's own numbering and are not checked.
 """
 import argparse, glob, pathlib, re, sys
@@ -20,10 +20,9 @@ import argparse, glob, pathlib, re, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "lib"))
 from vafacts import PORT, ROOT, all_facts  # noqa: E402
 
-POLICY_MAP = ROOT / "handoff/POLICY_MAP.md"
-DOCS = [
-    ROOT / "handoff/POLICY_MAP.md",
-    ROOT / "handoff/FORM_760_FIELD_MAP.md",
+POLICY_MAP = ROOT / "handoff/policy/policy-map.md"
+HANDOFF = [pathlib.Path(p) for pat in ("policy/*.md", "guide/*.md") for p in sorted(glob.glob(str(ROOT / "handoff" / pat)))]
+DOCS = HANDOFF + [
     ROOT / "handoff/README.md",
     ROOT / "handoff/BRIEF.md",
     PORT / "docs/virginia/README.md",
@@ -122,11 +121,11 @@ def main():
     rows = lines_in_policy_map()
     unmapped = sorted((l for l in claimed if l not in rows), key=lambda s: (int(NUM.match(s).group().rstrip("ab")), s))
     if unmapped:
-        print(f"\nwarning: {len(unmapped)} Form 760 line(s) named by a fact have no row in handoff/POLICY_MAP.md:")
+        print(f"\nwarning: {len(unmapped)} Form 760 line(s) named by a fact have no row in handoff/policy/policy-map.md:")
         for line in unmapped:
             print(f"  Line {line}: " + ", ".join(sorted(claimed[line])))
     else:
-        print(f"\nevery Form 760 line a fact names ({len(claimed)}) has a row in handoff/POLICY_MAP.md")
+        print(f"\nevery Form 760 line a fact names ({len(claimed)}) has a row in handoff/policy/policy-map.md")
 
     if failed:
         print("\nFAIL: the docs cite fact paths the XML does not have")

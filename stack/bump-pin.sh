@@ -32,10 +32,10 @@ echo "$OLD" | grep -qE '^[0-9a-f]{7,40}$' || die "could not read the pin for $FO
 URL=https://github.com/IRS-Public/$REPO.git
 case "$NEW" in "$OLD"*) die "$NEW is the current pin";; esac
 
-# The archive (direct-file/) is fetched, not vendored (stack/fetch-archive.sh): nothing of ours is in
-# it, so moving its pin is this table row and a fresh fetch.
+# The archive (direct-file/) is not vendored and not in the repository: nothing of ours is in it, so
+# moving its pin is this table row.
 if ! git ls-files --error-unmatch "$FOLDER" >/dev/null 2>&1; then
-  echo "$FOLDER/ is not vendored; the pin is the row in IRS_PINS.md, and make fetch-archive fetches it."
+  echo "$FOLDER/ is not vendored; the pin is the row in IRS_PINS.md."
   if [ $APPLY -eq 0 ]; then echo "Dry run. To do it: $0 $REPO $NEW --apply"; exit 0; fi
   TMP=$(mktemp -d "${TMPDIR:-/tmp}/bump-pin.XXXXXX"); trap 'rm -rf "$TMP"' EXIT
   git -C "$TMP" init -q
@@ -50,7 +50,7 @@ s, n = pat.subn(r"\g<1>%s | %s |" % (new, date), s)
 assert n == 1, "IRS_PINS.md row not rewritten"
 open(p, "w").write(s)
 PY
-  echo "==> IRS_PINS.md: $FOLDER/ now ${NEW:0:12} ($DATE). Next: git commit IRS_PINS.md; rm -rf $FOLDER && make fetch-archive"
+  echo "==> IRS_PINS.md: $FOLDER/ now ${NEW:0:12} ($DATE). Next: git commit IRS_PINS.md"
   exit 0
 fi
 
