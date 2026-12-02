@@ -45,8 +45,6 @@ export function render () {
 
 function renderWho () {
   const sel = $('#who-select')
-  // The read-only copy has nothing to approve or publish, so who you are changes nothing there.
-  if (STATIC) sel.closest('.who').style.display = 'none'
   sel.innerHTML = S.data.people.map(p => `<option value="${p.id}" ${p.id === S.me ? 'selected' : ''}>${esc(p.name)}</option>`).join('')
   const p = me()
   $('#who-role').textContent = ROLE[p.role]
@@ -66,7 +64,8 @@ function renderStaticStrip () {
   if (!strip) return
   if (!STATIC) { strip.hidden = true; return }
   strip.hidden = false
-  strip.innerHTML = `<span><b>Read-only copy</b>, built ${esc(STATIC.built || '?')}. To change anything, run the Workbench on your own machine: <code>make workbench</code>.</span>`
+  const mine = S.data.changes.some(c => c.published?.local) || localStorage.getItem('wb-try')
+  strip.innerHTML = `<span><b>Try it.</b> Change anything here: it is kept in this browser only, and nobody else sees it.</span>${mine ? '<span class="acts"><button class="btn quiet sm" data-act="local-reset">Start over</button></span>' : ''}`
 }
 
 export function renderStrip () {
@@ -95,7 +94,7 @@ function renderNav () {
   const stems = Object.keys(S.data.paths.facts)
   const first = S.data.paths.facts[stems[0]] || ''
   $('#file-info').innerHTML = STATIC
-    ? `A read-only copy of the ${stems.length} Virginia modules in <code title="${esc(stems.map(k => S.data.paths.facts[k]).join('\n'))}">${esc(first.replace(/\/[^/]*$/, '').split('/').pop() || 'facts')}/</code>, as they were at commit ${esc(STATIC.commit || '?')}. Nothing here is live.`
+    ? `The ${stems.length} Virginia rule modules as they were at commit ${esc(STATIC.commit || '?')}. What you change here stays in this browser.`
     : `Reading the ${stems.length} Virginia modules in <code title="${esc(stems.map(k => S.data.paths.facts[k]).join('\n'))}">${esc(first.replace(/\/[^/]*$/, '').split('/').pop() || 'facts')}/</code>${first.startsWith('/') ? ' (a copy: WORKBENCH_FACTS_DIR)' : ''} live. Edits here touch them only when a change is published.`
 }
 

@@ -32,13 +32,16 @@ export function viewStart (tab) {
     ['#/coverage', 'Read the reports', 'Which lines are modelled and tested, which federal facts Virginia reads, what still needs Spanish, and what has been published.']
   ]
 
-  const local = STATIC ? '<span class="pill warn">Needs your own copy</span>' : edit ? '' : '<span class="pill">For a policy author or an engineer</span>'
+  const local = edit ? '' : '<span class="pill">For a policy author or an engineer</span>'
+  // A sample change waiting for its engineering approval: the shortest way to see a publish.
+  const waiting = S.data.changes.find(c => c.status === 'review' && /^Example:/.test(c.title) && c.approvals.some(a => a.kind === 'policy') && !c.approvals.some(a => a.kind === 'engineering'))
+  const engineer = S.data.people.find(p => p.role === 'engineer' && p.id !== waiting?.author)
 
   const panels = {
     about: `
       <p class="start-p">A tax return is computed from rules: figures such as the standard deduction, the arithmetic of each line, the questions a filer answers, and the words on each screen. Those usually live in code that only engineers read, so a change in the law passes through several hands before it reaches the form, and policy staff cannot easily confirm that it arrived intact.</p>
       <p class="start-p">Here the same rules that run the Virginia return are laid out line by line. A change is drafted in plain language, tested against worked examples as it is typed, approved by a policy reviewer and an engineer (and a translator when words change), and only then written into the files the site is built from.</p>
-      ${STATIC ? '<p class="start-note"><b>This is a read-only copy.</b> You can browse every page and rerun the worked examples, but nothing can be saved. Drafting, approving and publishing work when the Workbench runs on your own machine: <code>make workbench</code>.</p>' : '<p class="start-note"><b>It is a prototype.</b> There is no sign-in: pick who you are in the top right to see the Workbench as a policy author, a policy reviewer, an engineer or a translator.</p>'}`,
+      ${STATIC ? '<p class="start-note"><b>You can try it here.</b> Pick who you are in the top right, then change a value, a rule or a screen, send it for review, approve it and publish it. Everything you do is kept in this browser only: nobody else sees it, and “Start over” in the bar above undoes it.</p>' : '<p class="start-note"><b>It is a prototype.</b> There is no sign-in: pick who you are in the top right to see the Workbench as a policy author, a policy reviewer, an engineer or a translator.</p>'}`,
     do: `
       <div class="start-does">${does.map(([href, t, d]) => `<a href="${href}"><b>${esc(t)}</b><span>${esc(d)}</span></a>`).join('')}</div>`,
     try: `
@@ -70,6 +73,15 @@ export function viewStart (tab) {
           </ol>
           <a class="btn sec sm" href="#/values">Open values by year →</a>
         </section>
+        ${waiting && engineer ? `<section>
+          <h3>Publish a change that is waiting</h3>
+          <ol>
+            <li>Open <a href="#/change/${waiting.id}">change #${waiting.id}</a>. The policy reviewer has approved it.</li>
+            <li>In the top right, pick ${esc(engineer.name)}, an engineer. Approve it, then publish it.</li>
+            <li>Open <a href="#/values">Values by year</a>: the new figures are in their year's column.</li>
+          </ol>
+          <a class="btn sec sm" href="#/change/${waiting.id}">Open change #${waiting.id} →</a>
+        </section>` : ''}
         <section class="${edit ? '' : 'later'}">
           <h3>Raise the standard deduction for next year ${local}</h3>
           <ol>
@@ -94,7 +106,7 @@ export function viewStart (tab) {
       <p class="start-p">The Virginia return is built on three open-source IRS libraries: Fact Graph, Form Builder and the Taxpert developer workspace. The Workbench was written for this project and sits beside them. It already shares their files and their engine. “Could be” is what has not been built.</p>
       <div class="start-tools">${TOOLS.map(([t, what, now, next]) => `<section><h3>${t}</h3><p class="cite">${what}</p><p><b>Today.</b> ${now}</p><p><b>Could be.</b> ${next}</p></section>`).join('')}</div>`,
     roles: `
-      <p class="start-p">A change needs more than one person. ${STATIC ? 'On your own copy, pick who you are in the top right to see the Workbench as each of them.' : 'Pick who you are in the top right to see the Workbench as each of them.'}</p>
+      <p class="start-p">A change needs more than one person. Pick who you are in the top right to see the Workbench as each of them.</p>
       <dl class="start-roles">
         <dt>Policy author</dt><dd>Drafts the change: sets values, edits rules, adds questions, edits the words, writes worked examples.</dd>
         <dt>Policy reviewer</dt><dd>Reads the plain summary and confirms it says what the law says.</dd>

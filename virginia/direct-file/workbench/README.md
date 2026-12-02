@@ -19,13 +19,16 @@ make workbench          # http://localhost:3011   (or: node workbench/server.mjs
 make workbench-check    # every worked example against the fact modules, from the command line
 ```
 
-A **read-only copy** of the whole page is built into the hosted site (`make site-demo`,
+A **try-it copy** of the whole page is built into the hosted site (`make site-demo`,
 `docs/hosting.md`): `node workbench/snapshot.mjs <dir>` writes the page, its scripts, the engine
-and every answer the server gives to a read as files, and the page then runs from those with
-every save refused. It shows the lines, the values by year, the questions, the screens, the
-worked examples (still run in the browser), the changes and requests in `data/` at build time,
-and the reports; it cannot start a draft, approve or publish. The same `ui/` and `lib/*.js`
-serve both, so a change to a view reaches the copy on the next build.
+and every answer the server gives to a read as files. A static host has no server to save to, so
+on that copy `ui/local.js` answers every call in the browser: a visitor picks who they are, drafts
+a change, sends it for review, approves and publishes it, and the lines, values and screens show
+it. What they do is kept in that browser's `localStorage` only and is applied over the rules as
+built each time the page loads; "Start over" removes it, and a rebuild from a newer commit drops
+it. The workflow rules there are the server's (`lib/workflow.mjs`) restated; the schema check and
+the independent model do not run in a browser, and the Checks panel leaves them out. The same
+`ui/` and `lib/*.js` serve both, so a change to a view reaches the copy on the next build.
 
 It needs Node 18 or later and nothing else: no build step, no `npm install`, no JVM. It uses the
 same Fact Graph engine the site uses (`website-static/vendor/fact-graph/factgraph-3.1.0.js`). With
@@ -190,12 +193,12 @@ the file, or if it throws, verify goes on as before. `WORKBENCH_MODEL=…` point
 | `lib/flow.js` | The Virginia flow file: its pages, screens, texts and questions, each with the locale key form-builder gives it; inserting a screen, replacing a text, renumbering eyebrows |
 | `lib/locale.js` | `locales/virginia_es.yaml` read and edited as text: set, rename and remove a key, keep the translator's formatting |
 | `lib/md5.js` | MD5, because the locale keys are `tag-` plus six hex digits of the MD5 of the element's inner markup |
-| `lib/law.mjs` | What a pasted law seems to touch: values by citation and figure, screens by figure |
+| `lib/law.js` | What a pasted law seems to touch: values by citation and figure, screens by figure |
 | `lib/validate.mjs` | What the server accepts: the shape of a change, each literal type, a rule's XML (one `<Derived>`, known operators only), the schema through xmllint |
 | `lib/reports.mjs` | Coverage, the export contract, the Spanish status, and the small YAML key reader they use |
 | `lib/oracle.mjs` | The hook for `scripts/lib/virginia-model.cjs` |
 | `lib/node.mjs` | Where the files are (every `facts/virginia*.xml` is a module); loading the engine in Node |
-| `ui/` | The page: `app.js` (the entry point), `state.js` (`S` and the shared helpers), `shell.js` (the router and chrome), `draft.js` (the active draft), `runner.js` (the examples in a worker, the impact of a draft), `chips.js`, `dialogs.js`, `events.js` (the click, change and input handlers), `model.js` (rules as trees, plain language ⇄ XML; values by year), `worker.js`; and one module per view under `ui/views/`: start, home, values, rule, examples, changes, requests, lists, reports, questions, screens, law |
+| `ui/` | The page: `app.js` (the entry point), `state.js` (`S` and the shared helpers), `shell.js` (the router and chrome), `draft.js` (the active draft), `runner.js` (the examples in a worker, the impact of a draft), `local.js` (the hosted copy's stand-in for the server), `chips.js`, `dialogs.js`, `events.js` (the click, change and input handlers), `model.js` (rules as trees, plain language ⇄ XML; values by year), `worker.js`; and one module per view under `ui/views/`: start, home, values, rule, examples, changes, requests, lists, reports, questions, screens, law |
 | `federal-inputs.json` | The federal facts Virginia reads, and how the sandbox stands each one in |
 | `examples/virginia.json` | The worked examples. Authored here, not in `scenarios/`, which `make export-scenarios` regenerates |
 | `data/people.json` | Who can act, and in which role |

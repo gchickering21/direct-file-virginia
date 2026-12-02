@@ -8,7 +8,7 @@ import { chipName, lineName, statusPill } from '../chips.js'
 import { activeChange, published } from '../draft.js'
 import { computeImpact, differences, run } from '../runner.js'
 import { refresh, render } from '../shell.js'
-import { $, ROLE, S, STATIC, api, canEdit, cite, esc, explain, me, personName, toast } from '../state.js'
+import { $, ROLE, S, api, canEdit, cite, esc, explain, me, personName, toast } from '../state.js'
 import { proposalsPanel } from './law.js'
 import { ANSWERS, renderPagePreview } from './questions.js'
 import { at, renderRoot } from './rule.js'
@@ -21,7 +21,7 @@ export function viewChanges () {
     <td class="cite">${new Date(c.updated).toLocaleString()}</td></tr>`).join('')
   return `<div class="toolbar"><div><h1>Changes</h1><p class="sub" style="margin:0">A change goes through four steps: draft, checks, approvals, published.</p></div>${canEdit() ? '<div class="acts"><button class="btn" data-act="new-change">+ Start a change from the law</button></div>' : ''}</div>
     ${explain('Raising the standard deduction. The author types the new figure and where it comes from. The worked examples rerun. A policy reviewer and an engineer approve, and an engineer publishes. Words on a screen also need the translator.' + (S.data.changes.some(c => /^Example:/.test(c.title)) ? ' The changes below marked “Example” are samples to open and read.' : ''))}
-    ${rows ? `<table class="grid"><thead><tr><th>#</th><th>Change</th><th>Author</th><th>Status</th><th>Approvals</th><th>Updated</th></tr></thead><tbody>${rows}</tbody></table>` : `<div class="empty-state">${STATIC ? 'No changes in this copy. On your own copy, editing a value, a rule or a screen starts one.' : 'No changes yet. Edit a value, a rule or a screen to start one.'}</div>`}`
+    ${rows ? `<table class="grid"><thead><tr><th>#</th><th>Change</th><th>Author</th><th>Status</th><th>Approvals</th><th>Updated</th></tr></thead><tbody>${rows}</tbody></table>` : '<div class="empty-state">No changes yet. Edit a value, a rule or a screen to start one.</div>'}`
 }
 
 export function viewChange (id) {
@@ -94,11 +94,11 @@ export async function loadVerify (id) {
   const c0 = S.data.changes.find(x => x.id === Number(id))
   if (c0?.status === 'published' || c0?.status === 'discarded') {
     // The files have moved on (this change is in them), so re-verifying would only report a conflict.
-    $('#verify').innerHTML = c0.status === 'published' ? `<ul class="checks"><li><span class="dot ok">✓</span><span>Ran at publish, ${new Date(c0.published.at).toLocaleString()}: ${c0.published.examples} worked examples passed, and the files were written.</span></li></ul>` : '<p class="muted">Discarded.</p>'
+    $('#verify').innerHTML = c0.status === 'published' ? `<ul class="checks"><li><span class="dot ok">✓</span><span>Ran at publish, ${new Date(c0.published.at).toLocaleString()}: ${c0.published.examples} worked examples passed, ${c0.published.local ? 'and the change was applied in this browser only' : 'and the files were written'}.</span></li></ul>` : '<p class="muted">Discarded.</p>'
     $('#verify-pill').innerHTML = ''
     const r = $('#rail'); if (r) r.innerHTML = railFor(c0, null)
     const sp = $('#spanish-panel'); if (sp) sp.innerHTML = ''
-    $('#code-diff').innerHTML = '<p class="muted">Published. The change is in the files now.</p>'
+    $('#code-diff').innerHTML = c0.published?.local ? '<p class="muted">Published in this browser. The lines, values and screens here now show it.</p>' : '<p class="muted">Published. The change is in the files now.</p>'
     return
   }
   let v
@@ -112,8 +112,8 @@ export async function loadVerify (id) {
     rows.push(li('ok', '✓', 'Only Virginia files change; federal modules untouched'))
     if (v.blocked?.length) rows.push(li('req', '#', `Waits on request #${v.blocked.join(', #')}; the examples run once it is built`))
     if (!v.error) rows.push(v.failing.length ? li('bad', '!', `${v.count - v.failing.length} of ${v.count} worked examples pass:<br>${v.failing.map(f => `${esc(f.title)}${f.failures.map(x => `<br><span class="cite">${esc(lineName(x.path))}: law says ${esc(formatResult(x.expected))}, rules give ${esc(formatResult(x.actual))}</span>`).join('')}`).join('<br>')}`) : li('ok', '✓', `All ${v.count} worked examples pass`))
-    if (!v.error) rows.push(v.schema ? li('ok', '✓', `The changed file fits <code>${esc(v.schema.split('/').pop())}</code> (xmllint)`) : li('wait', '?', 'Schema not checked: xmllint is not installed here'))
-    if (!v.error && v.translations?.length) rows.push(v.flowSchema ? li('ok', '✓', `The flow fits <code>${esc(v.flowSchema.split('/').pop())}</code>; the Spanish file reads back`) : li('wait', '?', 'Flow schema not checked: xmllint is not installed here'))
+    if (!v.error && !v.local) rows.push(v.schema ? li('ok', '✓', `The changed file fits <code>${esc(v.schema.split('/').pop())}</code> (xmllint)`) : li('wait', '?', 'Schema not checked: xmllint is not installed here'))
+    if (!v.error && !v.local && v.translations?.length) rows.push(v.flowSchema ? li('ok', '✓', `The flow fits <code>${esc(v.flowSchema.split('/').pop())}</code>; the Spanish file reads back`) : li('wait', '?', 'Flow schema not checked: xmllint is not installed here'))
     if (v.translations?.length) rows.push(v.untranslated?.length ? li('warn', '!', `${v.untranslated.length} of ${v.translations.length} string${v.translations.length === 1 ? '' : 's'} ha${v.untranslated.length === 1 ? 's' : 've'} no Spanish yet. Publishing waits for it.`) : li('ok', '✓', `Spanish in for all ${v.translations.length} string${v.translations.length === 1 ? '' : 's'}`))
     if (v.season) rows.push(li('ok', '→', v.season.effectiveYear && v.season.effectiveYear > v.season.siteYear ? `For the ${v.season.effectiveYear} season: the live ${v.season.siteYear} site is not rebuilt` : `For the live ${v.season.siteYear} season`))
     if (v.oracle?.available) {
@@ -124,7 +124,7 @@ export async function loadVerify (id) {
     }
     if (v.overlaps?.length) rows.push(li('bad', '!', `Change${v.overlaps.length > 1 ? 's' : ''} ${v.overlaps.map(o => `<a href="#/change/${o.id}">#${o.id}</a> (${esc(o.status)})`).join(', ')} already edit${v.overlaps.length > 1 ? '' : 's'} a fact this draft edits. It cannot go to review until that is published or dropped.`))
   }
-  $('#verify').innerHTML = `<ul class="checks">${rows.join('')}</ul><p class="cite" style="margin:8px 0 0">These run again at publish. Nothing is written unless they pass.</p>`
+  $('#verify').innerHTML = `<ul class="checks">${rows.join('')}</ul><p class="cite" style="margin:8px 0 0">${v.local ? 'Checked in your browser. These run again at publish.' : 'These run again at publish. Nothing is written unless they pass.'}</p>`
   $('#verify-pill').innerHTML = v.ok ? '<span class="pill ok">pass</span>' : '<span class="pill bad">not yet</span>'
   if (c0) { const r = $('#rail'); if (r) r.innerHTML = railFor(c0, v); const sp = $('#spanish-panel'); if (sp) sp.innerHTML = spanishPanel(c0, v) }
   const d = []

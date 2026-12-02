@@ -12,7 +12,7 @@
 import http from 'node:http'
 import fs from 'node:fs'
 import path from 'node:path'
-import { proposeParts } from './lib/law.mjs'
+import { proposeParts } from './lib/law.js'
 import { DATA_DIR, ENGINE, EXAMPLES_FILE, FACTS_DIR, FACT_FILES, FILES, SCHEMA, WORKBENCH, readSources, shown, siteYear } from './lib/node.mjs'
 import { MODEL_FILE, oracleAvailable } from './lib/oracle.mjs'
 import { HttpError, audit, load } from './lib/store.mjs'

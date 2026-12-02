@@ -60,7 +60,7 @@ workbench: ## the Virginia Rules Workbench for policy staff at http://localhost:
 	$(REQUIRE_NODE)
 	$(MAKE) -C $(PORT) workbench
 
-site-demo: $(STAMP) ## native: build the demo site once into virginia/direct-file/out (the demo surfaces, no AI, the read-only Workbench, the Fact Explorer); SITE_BASE_PATH=… for a host, FACT_EXPLORER=0 to skip the Explorer
+site-demo: $(STAMP) ## native: build the demo site once into virginia/direct-file/out (the demo surfaces, no AI, the try-it Workbench, the Fact Explorer); SITE_BASE_PATH=… for a host, FACT_EXPLORER=0 to skip the Explorer
 	$(REQUIRE_JVM)
 	$(REQUIRE_NODE)
 	$(MAKE) -C $(PORT) copy-fg copy-shared-ui copy-uswds

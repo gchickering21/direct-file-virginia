@@ -47,14 +47,14 @@ whole change set.
 
 **What you see.** Form 760 line by line with the statute beside each line, the values by tax
 year, the questions the return asks, the screens, fifteen worked examples, and four reports.
-On the hosted site it is read-only.
+On the hosted site a visitor can try a change; it stays in their browser.
 
 **What builds it.** The live Workbench is a small Node application with no build step and no
 database ([virginia/direct-file/workbench/](../virginia/direct-file/workbench/), port 3011).
 Policy staff change a figure, a rule in plain language, a question or the words on a screen;
 the worked examples rerun as they type; a policy reviewer, an engineer and, when words change, a
 translator approve; and only then is the change written into the XML. The hosted copy is a
-snapshot of the same tool with every save refused. The
+snapshot of the same tool that keeps a visitor's changes in their own browser and writes no file. The
 [Workbench README](../virginia/direct-file/workbench/README.md) has the full description.
 
 ## 3. Test results: the proof page
@@ -117,7 +117,7 @@ repository, and the last column says how to open each one.
 | **Browse All** (top bar) | Every screen in the flow, federal and Virginia, grouped by section, with its conditions. The place to see where the Virginia screens sit and what gates them. | engineers, reviewers | the Browse All button; also `/all-screens/` |
 | **Author Mode** | Edit the flow XML in place from the browser: the words, the order, the conditions on a screen. Saves to disk through its own API on port 3009. Works on the un-split pages, so it is off in the one-question-per-page builds. | engineers changing screens | `make -C virginia/direct-file dev-author` (JDK 21, sbt and Node on your PATH), then the pencil in the top bar |
 | **Fact Explorer** | The whole dictionary as one graph, section 4 above. | engineers, the report | the Fact Explorer entry in the top bar, or the start page. Built beside the site by `make site-demo` and `make publish` (`scripts/fact-explorer.sh`), so the hosted copy has it at `/fact-explorer/direct-file`; under `make dev` or `make demo` it is the IRS's `taxpert/` stack on port 5180, which `make register-explorer` inside the Virginia site sets up |
-| **The Workbench** | Form 760 line by line with the statute beside each, section 2 above. | policy staff, with an engineer and a translator | `make workbench`, then http://localhost:3011. A read-only copy (no drafts, no approvals) is built into the hosted site at `/workbench/` (`docs/hosting.md`) |
+| **The Workbench** | Form 760 line by line with the statute beside each, section 2 above. | policy staff, with an engineer and a translator | `make workbench`, then http://localhost:3011. A try-it copy (changes stay in the visitor's browser) is built into the hosted site at `/workbench/` (`docs/hosting.md`) |
 
 **Which one when**
 

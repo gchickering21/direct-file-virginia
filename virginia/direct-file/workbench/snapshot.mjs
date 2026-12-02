@@ -1,13 +1,14 @@
 #!/usr/bin/env node
-// The read-only copy of the Workbench, as files: the page, its scripts, the engine, and every answer
+// The hosted copy of the Workbench, as files: the page, its scripts, the engine, and every answer
 // the server would give to a GET, written once so a static host can serve them (docs/hosting.md).
 //
 //   node workbench/snapshot.mjs <target directory>       e.g. out/app/direct-file/workbench
 //
 // What is in it: the rules as they are on disk, the worked examples, the four reports, every change
-// and request in data/ with its verify report, and the people. What is not: a way to write. The
-// page it writes sets window.WB_STATIC, and ui/state.js then reads from these files and refuses
-// every save, so the same scripts serve both the live server and this copy.
+// and request in data/, and the people. What is not: a server. The page it writes sets
+// window.WB_STATIC, and ui/state.js then hands every call to ui/local.js, which answers it in the
+// browser from these files and keeps what a visitor changes in that browser's localStorage. The
+// same scripts serve both the live server and this copy.
 
 import { execSync } from 'node:child_process'
 import fs from 'node:fs'
@@ -50,4 +51,4 @@ for (const c of changes) {
 
 const n = dir => fs.readdirSync(dir, { recursive: true }).filter(f => fs.statSync(path.join(dir, f)).isFile()).length
 const where = path.relative(process.cwd(), out)
-console.log(`read-only workbench: ${where.startsWith('..') ? out : where}/ (${n(out)} files; ${changes.length} change${changes.length === 1 ? '' : 's'}; built from ${built.commit}${built.dirty ? ' with uncommitted changes' : ''})`)
+console.log(`hosted workbench: ${where.startsWith('..') ? out : where}/ (${n(out)} files; ${changes.length} change${changes.length === 1 ? '' : 's'}; built from ${built.commit}${built.dirty ? ' with uncommitted changes' : ''})`)

@@ -36,13 +36,13 @@ it" link.
 
 - **The site:** the four households and every screen in both languages, the Scenario menu and
   Browse All.
-- **A read-only Workbench** at `/workbench/`. `workbench/snapshot.mjs` writes it at build time,
-  and the page refuses every save.
+- **A try-it Workbench** at `/workbench/`. `workbench/snapshot.mjs` writes it at build time. A
+  visitor can draft, review and publish a change there; it is kept in their own browser only.
 - **The proof page** at `/resources/proof/`: what `make proof` found for that build.
 - **The Fact Explorer** at `/fact-explorer/direct-file`, built by `scripts/fact-explorer.sh`.
 
-It does not have the live Workbench (drafts, approvals, publishing) or Author Mode. Nothing on
-the hosted site can write anywhere.
+It does not have the live Workbench (the one that writes the rule files) or Author Mode. Nothing
+on the hosted site can write anywhere but the visitor's own browser.
 
 ## When something is wrong
 

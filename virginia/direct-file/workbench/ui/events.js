@@ -7,7 +7,7 @@ import { askText, pickerDialog } from './dialogs.js'
 import { activeChange, cancelPendingSave, ensureDraft, saveSoon, setActive } from './draft.js'
 import { paintImpact } from './runner.js'
 import { refresh, render } from './shell.js'
-import { $, S, api, me, setYear, toast } from './state.js'
+import { $, S, STATIC, api, me, setYear, toast } from './state.js'
 import { saveSpanish } from './views/changes.js'
 import { acceptExample, exampleDialog } from './views/examples.js'
 import { lawDialog } from './views/law.js'
@@ -110,6 +110,9 @@ document.addEventListener('click', async e => {
       if (!confirm('Draft a change that undoes this one? It goes through the same checks and approvals before anything is written.')) return
       const c = await api('POST', '/api/changes', { revertOf: Number(b.dataset.id) })
       setActive(c.id); await refresh(); location.hash = `#/change/${c.id}`
+    } else if (act === 'local-reset') {
+      if (!confirm('Remove every change made in this browser and go back to the copy as it was built?')) return
+      ;(await import('./local.js')).reset(); S.rule = {}; S.runs.clear(); await refresh(); toast('Back to the copy as it was built.')
     } else if (act === 'leave-draft') { setActive(null); S.rule = {}; render(); toast('Draft set aside. Find it under Changes.') } else if (act === 'resume') { setActive(Number(b.dataset.id)); S.rule = {}; render() } else if (act === 'rename') {
       const c = S.data.changes.find(x => x.id === Number(b.dataset.id))
       const t = await askText('Rename', 'Title', c.title)
@@ -120,14 +123,14 @@ document.addEventListener('click', async e => {
       if (act === 'approve') { note = await askText('Approve', 'Anything to say with your approval? (optional)', ''); if (note === null) return }
       if (act === 'comment') { note = $('#comment').value.trim(); if (!note) return }
       if (act === 'discard' && !confirm('Discard this draft? It stays in the list as discarded.')) return
-      if (act === 'publish' && !confirm('Publish? This writes the change into the fact files on disk, after rerunning every example.')) return
+      if (act === 'publish' && !confirm(STATIC ? 'Publish? Every example is rerun first. On this copy the change is applied in this browser only.' : 'Publish? This writes the change into the fact files on disk, after rerunning every example.')) return
       if (act === 'submit') { cancelPendingSave(); const c = activeChange(); if (c) await api('PUT', `/api/changes/${c.id}`, { change: { title: c.title, source: c.source, edits: c.edits, exampleEdits: c.exampleEdits, requestIds: c.requestIds } }) }
       b.disabled = true
       try {
         const c = await api('POST', `/api/changes/${b.dataset.id}/action`, { action: act === 'discard' ? 'withdraw' : act, discard: act === 'discard', note })
         if (act === 'submit' || act === 'discard') { setActive(null); S.rule = {} }
         if (act === 'withdraw') setActive(c.id)
-        toast({ submit: 'Sent for review.', approve: 'Approved.', 'request-changes': 'Sent back to the author.', withdraw: 'Back to draft.', discard: 'Discarded.', publish: 'Published. The fact files on disk now carry this change.', comment: 'Comment added.' }[act])
+        toast({ submit: 'Sent for review.', approve: 'Approved.', 'request-changes': 'Sent back to the author.', withdraw: 'Back to draft.', discard: 'Discarded.', publish: STATIC ? 'Published in this browser. The lines, values and screens here now show it.' : 'Published. The fact files on disk now carry this change.', comment: 'Comment added.' }[act])
         S.runs.clear()
         await refresh()
       } catch (x) {

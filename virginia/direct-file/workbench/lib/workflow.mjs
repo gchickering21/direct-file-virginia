@@ -15,7 +15,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { pages } from './flow.js'
 import { gitCommit, gitPullRequest } from './git.mjs'
-import { proposeParts } from './law.mjs'
+import { proposeParts } from './law.js'
 import { parseEs } from './locale.js'
 import { EXAMPLES_FILE, FACTS_DIR, FACT_FILES, FEDERAL_FACTS_DIR, FILES, FLOW_SCHEMA, LOCALES_DIR, SCHEMA, loadEngine, readSources, sandboxFor, schemaFor, shown, siteYear } from './node.mjs'
 import { MODEL_FILE, oracleAvailable, oracleWarnings } from './oracle.mjs'
@@ -383,7 +383,7 @@ export function actRequest (id, body) {
 }
 
 /** The verify response the page reads: verify() plus the diffs, the overlaps and what tools were there.
-  * One function, because the server answers it live and the read-only snapshot writes it to a file. */
+  * One function, because the server answers it live and the snapshot writes it to a file. */
 export async function verifyReport (c) {
   const v = await verify(c)
   const src = v.src || readSources()

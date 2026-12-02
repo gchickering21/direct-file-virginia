@@ -54,7 +54,7 @@ The commands you will use, all from the root of the repository (`make` alone lis
 |---|---|---|
 | **a classmate, the professor, or curious** | the start page above: the four households, the return, the Workbench | [docs/under-the-hood.md](docs/under-the-hood.md), a walk through each link on the start page and how to open each page locally; [docs/architecture.md](docs/architecture.md), one page with two diagrams; [handoff/BRIEF.md](handoff/BRIEF.md), the one-page argument |
 | **an engineer** who wants to read or change the rules | [GETTING_STARTED.md](GETTING_STARTED.md), then [docs/changing-the-return.md](docs/changing-the-return.md) (to change X, go here) | the decision records in [virginia/direct-file/docs/adr/](virginia/direct-file/docs/adr/) |
-| **policy staff**, or anyone who wants to change a figure without reading XML | the read-only Workbench on the hosted site, under "Look under the hood" on the start page; to change anything, `make workbench`, then http://localhost:3011 | [the Workbench README](virginia/direct-file/workbench/README.md) |
+| **policy staff**, or anyone who wants to change a figure without reading XML | the Workbench on the hosted site, under "Look under the hood" on the start page, where a change you try stays in your browser; to change the rule files, `make workbench`, then http://localhost:3011 | [the Workbench README](virginia/direct-file/workbench/README.md) |
 | **a state team** taking the change set | [handoff/README.md](handoff/README.md) | [the guide](handoff/guide/), six pages in order; [the policy pages](handoff/policy/README.md), with the policy map and the Form 760 field map |
 
 ## Two names

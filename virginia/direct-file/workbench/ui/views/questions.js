@@ -8,7 +8,7 @@ import { chipName } from '../chips.js'
 import { askText } from '../dialogs.js'
 import { activeChange, draftFiles, ensureDraft, saveSoon } from '../draft.js'
 import { render, route } from '../shell.js'
-import { $, S, STATIC, answerWord, canEdit, cite, esc, explain, forEveryone, me, plainText, toast } from '../state.js'
+import { $, S, answerWord, canEdit, cite, esc, explain, forEveryone, me, plainText, toast } from '../state.js'
 
 export const ANSWERS = [['boolean', 'Yes / No', 'a true-or-false fact the rule editor can test'], ['dollar', 'Dollar amount', 'an amount it can add or compare'], ['day', 'Date', 'a date'], ['int', 'Number', 'a whole number']]
 
@@ -27,7 +27,7 @@ export function viewQuestions () {
 
 const qState = {}
 export function viewQuestionBuilder (arg) {
-  if (!canEdit()) return STATIC ? '<p>Adding a question needs your own copy of the Workbench. <a href="#/questions">Back to the questions</a></p>' : '<p>A policy author or an engineer adds a question. Switch who you are in the top right.</p>'
+  if (!canEdit()) return '<p>A policy author or an engineer adds a question. Switch who you are in the top right.</p>'
   if (S.data.flow === undefined) return `<p class="err">The flow file is not beside the rules (${esc(S.data.paths.flow)}), so questions cannot be added here.</p>`
   const c = activeChange()
   const editing = arg && arg.startsWith('edit/') ? decodeURIComponent(arg.slice(5)) : null
