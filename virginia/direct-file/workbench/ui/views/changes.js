@@ -20,7 +20,7 @@ export function viewChanges () {
     <td>${['policy', 'engineering', ...(c.edits.some(e => e.type === 'question' || e.type === 'text') ? ['translation'] : [])].map(k => c.approvals.some(a => a.kind === k) ? `<span class="pill ok">${k} ✓</span>` : `<span class="pill">${k}</span>`).join(' ')}</td>
     <td class="cite">${new Date(c.updated).toLocaleString()}</td></tr>`).join('')
   return `<div class="toolbar"><div><h1>Changes</h1><p class="sub" style="margin:0">A change goes through four steps: draft, checks, approvals, published.</p></div>${canEdit() ? '<div class="acts"><button class="btn" data-act="new-change">+ Start a change from the law</button></div>' : ''}</div>
-    ${explain('Raising the standard deduction. The author types the new figure and where it comes from. The worked examples rerun. A policy reviewer and an engineer approve, and an engineer publishes. Words on a screen also need the translator.')}
+    ${explain('Raising the standard deduction. The author types the new figure and where it comes from. The worked examples rerun. A policy reviewer and an engineer approve, and an engineer publishes. Words on a screen also need the translator.' + (S.data.changes.some(c => /^Example:/.test(c.title)) ? ' The changes below marked “Example” are samples to open and read.' : ''))}
     ${rows ? `<table class="grid"><thead><tr><th>#</th><th>Change</th><th>Author</th><th>Status</th><th>Approvals</th><th>Updated</th></tr></thead><tbody>${rows}</tbody></table>` : `<div class="empty-state">${STATIC ? 'No changes in this copy. On your own copy, editing a value, a rule or a screen starts one.' : 'No changes yet. Edit a value, a rule or a screen to start one.'}</div>`}`
 }
 

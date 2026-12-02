@@ -1,0 +1,36 @@
+{
+  "id": 2,
+  "title": "Example: the $4,000 on the Commonwealth Savers screen follows the value",
+  "summary": "The screen types the cap as “$4,000”. Tied to the value, the sentence changes by itself the next time the cap does.",
+  "author": "mt",
+  "status": "draft",
+  "created": "2026-12-02T19:08:11.483Z",
+  "updated": "2026-12-02T19:08:11.489Z",
+  "source": {
+    "citation": "",
+    "effective": ""
+  },
+  "law": null,
+  "proposals": null,
+  "spanish": {},
+  "edits": [
+    {
+      "type": "text",
+      "route": "/your-taxes/virginia/virginia-savers",
+      "tag": "p",
+      "before": "Enter the total. The deduction is capped at $4,000 unless you have reached 70; anything above that would carry forward to later years in a real return.",
+      "after": "Enter the total. The deduction is capped at <fg-show path=\"/vaCommonwealthSaversCap\"/> unless you have reached 70; anything above that would carry forward to later years in a real return."
+    }
+  ],
+  "exampleEdits": [],
+  "requestIds": [],
+  "approvals": [],
+  "comments": [],
+  "history": [
+    {
+      "at": "2026-12-02T19:08:11.483Z",
+      "by": "mt",
+      "what": "started the draft"
+    }
+  ]
+}

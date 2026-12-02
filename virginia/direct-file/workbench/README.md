@@ -201,6 +201,7 @@ the file, or if it throws, verify goes on as before. `WORKBENCH_MODEL=…` point
 | `data/people.json` | Who can act, and in which role |
 | `data/audit.jsonl` | One line per publish. Committed |
 | `data/changes/`, `data/requests/` | The workflow state, one JSON file each. Not committed |
+| `data/samples/changes/` | Two example changes, committed: a value by year in review, and words on a screen still in draft. Copied into `data/changes/` the first time it is empty (`lib/store.mjs`), so a fresh copy and the hosted read-only copy show what a change looks like. Not copied when `WORKBENCH_DATA_DIR` is set |
 
 ## How it works
 

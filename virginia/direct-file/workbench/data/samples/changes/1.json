@@ -1,0 +1,160 @@
+{
+  "id": 1,
+  "title": "Example: the standard deduction rises to $8,750 and $17,500 for 2025",
+  "summary": "The 2025 budget raises the standard deduction by $250 for single filers and $500 for joint filers. 2024 returns are unchanged.",
+  "author": "mt",
+  "status": "review",
+  "created": "2026-12-02T19:07:55.505Z",
+  "updated": "2026-12-02T19:08:11.480Z",
+  "source": {
+    "citation": "2025 Appropriation Act (2025 Acts of Assembly, ch. 725), amending Va. Code § 58.1-322.03(1)",
+    "effective": "taxable years beginning on or after January 1, 2025"
+  },
+  "law": {
+    "kind": "an Act of the General Assembly",
+    "citation": "2025 Appropriation Act (2025 Acts of Assembly, ch. 725), amending Va. Code § 58.1-322.03(1)",
+    "text": "The standard deduction is $8,750 for single individuals and $17,500 for married persons filing jointly, for taxable years beginning on and after January 1, 2025.",
+    "effectiveYear": 2025,
+    "endsAfter": null
+  },
+  "proposals": {
+    "cites": [
+      "58.1-322.03(1)"
+    ],
+    "amounts": [
+      8750,
+      17500
+    ],
+    "pct": [],
+    "values": [
+      {
+        "file": "virginiaConstants",
+        "path": "/vaStandardDeductionSingle",
+        "name": "Virginia standard deduction, Filing Status 1 and 3",
+        "tag": "Dollar",
+        "current": "8500",
+        "year": 2025,
+        "candidates": [
+          "8750",
+          "17500"
+        ],
+        "byCite": true,
+        "why": "cites 58.1-322.03(1)(b)"
+      },
+      {
+        "file": "virginiaConstants",
+        "path": "/vaStandardDeductionMarried",
+        "name": "Virginia standard deduction, Filing Status 2",
+        "tag": "Dollar",
+        "current": "17000",
+        "year": 2025,
+        "candidates": [
+          "8750",
+          "17500"
+        ],
+        "byCite": true,
+        "why": "cites 58.1-322.03(1)(b)"
+      }
+    ],
+    "words": []
+  },
+  "spanish": {},
+  "edits": [
+    {
+      "type": "schedule",
+      "file": "virginiaConstants",
+      "path": "/vaStandardDeductionSingle",
+      "before": "<Derived><Dollar>8500</Dollar></Derived>",
+      "tag": "Dollar",
+      "base": "8500",
+      "steps": [
+        {
+          "year": 2025,
+          "value": "8750"
+        }
+      ],
+      "fromBase": "8500",
+      "fromSteps": []
+    },
+    {
+      "type": "schedule",
+      "file": "virginiaConstants",
+      "path": "/vaStandardDeductionMarried",
+      "before": "<Derived><Dollar>17000</Dollar></Derived>",
+      "tag": "Dollar",
+      "base": "17000",
+      "steps": [
+        {
+          "year": 2025,
+          "value": "17500"
+        }
+      ],
+      "fromBase": "17000",
+      "fromSteps": []
+    }
+  ],
+  "exampleEdits": [
+    {
+      "op": "add",
+      "example": {
+        "id": "single-40k-2025",
+        "title": "Single, $40k wages, tax year 2025",
+        "household": "The same household a year later: single, under 65, $40,000 in wages, $1,600 Virginia tax withheld, filing for 2025.",
+        "author": "Morgan T.",
+        "created": "2026-12-02",
+        "inputs": {
+          "/agi": 40000,
+          "/wages": 40000,
+          "/formW2s/*/stateWithholding": [
+            1600
+          ],
+          "/taxYear": 2025
+        },
+        "expect": {
+          "/vaStandardDeduction": 8750,
+          "/vaTaxableIncome": 30320,
+          "/vaTax": 1486,
+          "/vaRefund": 114
+        }
+      }
+    }
+  ],
+  "requestIds": [],
+  "approvals": [
+    {
+      "kind": "policy",
+      "by": "jr",
+      "at": "2026-12-02T19:08:11.476Z",
+      "note": "Matches the Act: $8,750 and $17,500 from tax year 2025. The 2025 example comes out as I worked it by hand."
+    }
+  ],
+  "comments": [
+    {
+      "at": "2026-12-02T19:08:11.476Z",
+      "by": "jr",
+      "text": "Matches the Act: $8,750 and $17,500 from tax year 2025. The 2025 example comes out as I worked it by hand."
+    },
+    {
+      "at": "2026-12-02T19:08:11.480Z",
+      "by": "ak",
+      "text": "Reading the diff now. Both values become a rule on the tax year, so the 2024 site is untouched. The warning under Checks is expected: the independent model only knows the 2024 figures, so it disagrees on the 2025 example."
+    }
+  ],
+  "history": [
+    {
+      "at": "2026-12-02T19:07:55.505Z",
+      "by": "mt",
+      "what": "started the draft from an Act of the General Assembly: 2025 Appropriation Act (2025 Acts of Assembly, ch. 725), amending Va. Code § 58.1-322.03(1)"
+    },
+    {
+      "at": "2026-12-02T19:08:11.465Z",
+      "by": "mt",
+      "what": "sent it for review"
+    },
+    {
+      "at": "2026-12-02T19:08:11.476Z",
+      "by": "jr",
+      "what": "approved it (policy)"
+    }
+  ]
+}

@@ -10,6 +10,17 @@ const dir = kind => path.join(DATA_DIR, kind)
 for (const k of ['changes', 'requests']) fs.mkdirSync(dir(k), { recursive: true })
 export const AUDIT_FILE = path.join(DATA_DIR, 'audit.jsonl')
 
+// A fresh copy has no changes, and an empty Changes page shows nobody what a change looks like. So the
+// first time the default data folder is used, the example changes in data/samples/ (committed, where
+// data/changes/ is not) are copied in: one in review, one still a draft. They are ordinary changes
+// from then on, and withdrawing one takes it out of the way. A data folder named by
+// WORKBENCH_DATA_DIR is left empty, so a trial against copies of the files starts clean.
+const SAMPLES = path.join(WORKBENCH, 'data/samples/changes')
+const isChange = f => /^\d+\.json$/.test(f)
+if (!process.env.WORKBENCH_DATA_DIR && fs.existsSync(SAMPLES) && !fs.readdirSync(dir('changes')).some(isChange)) {
+  for (const f of fs.readdirSync(SAMPLES).filter(isChange)) fs.copyFileSync(path.join(SAMPLES, f), path.join(dir('changes'), f))
+}
+
 export const people = () => readJson(path.join(WORKBENCH, 'data/people.json')).people
 export const person = id => people().find(p => p.id === id)
 export const list = kind => fs.readdirSync(dir(kind)).filter(f => /^\d+\.json$/.test(f)).map(f => readJson(path.join(dir(kind), f))).sort((a, b) => a.id - b.id)
