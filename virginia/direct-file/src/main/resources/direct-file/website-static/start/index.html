@@ -12,8 +12,8 @@
 
      The sections below the introduction are tabs. In the markup they are plain sections under a row
      of in-page links, which is what a browser with scripts off shows; the script at the foot turns
-     the row into a tablist and shows one section at a time. Each tab has an address (#households,
-     #look-for, #under-the-hood, #read, #how-it-works), and so does anything inside one: a link to
+     the row into a tablist and shows one section at a time. Each tab has an address (#how-it-works,
+     #look-for, #households, #read, #under-the-hood), and so does anything inside one: a link to
      #va-workbench-item opens the tab that holds it. "Under the hood" has a second row of tabs inside
      it, one per origin (#from-the-irs, #built-here, #both-together), made the same way.
 
@@ -132,29 +132,31 @@
     </div>
 
     <div class="va-tabs" id="va-tabs">
-      <a href="#households">Households</a>
-      <a href="#look-for">What to look for</a>
-      <a href="#under-the-hood">Under the hood</a>
-      <a href="#read">Read</a>
       <a href="#how-it-works">How it works</a>
+      <a href="#look-for">What to look for</a>
+      <a href="#households">Households</a>
+      <a href="#read">Read</a>
+      <a href="#under-the-hood">Under the hood</a>
     </div>
 
-    <section class="va-panel" id="households">
-    <h2>Pick a household</h2>
-    <p>Each one opens a Virginia return with the federal answers already filled in. Click <strong>Next</strong> to go through it screen by screen.</p>
-    <ul class="va-key">
-      <li><span class="va-src va-src--irs">From the IRS</span> The federal screens, and the engine that does the arithmetic.</li>
-      <li><span class="va-src va-src--ours">Built for this project</span> The fourteen Virginia screens, their rules and their Spanish.</li>
-    </ul>
-    <div id="va-households">
-      <ul class="va-start__fallback">
-        <li><a href="../../your-taxes/virginia/virginia-intro/?demo=1">Riley Rappahannock</a>, Richmond, single, $33k: the plain case. Owes $698.</li>
-        <li><a href="../../your-taxes/virginia/virginia-intro/?demo=2">Morgan Shenandoah</a>, Charlottesville, 65, $56k: the age deduction and its phase-out. Owes $1,522.</li>
-        <li><a href="../../your-taxes/virginia/virginia-intro/?demo=3">Jordan Elizabeth</a>, Norfolk, head of household, $20k: the refundable earned income credit, claimed without a question. Refund $505.</li>
-        <li><a href="../../your-taxes/virginia/virginia-intro/?demo=4">Taylor York</a>, Williamsburg, single, active duty, $27k: the military pay subtraction; a ZIP that crosses three localities. Refund $151.</li>
-      </ul>
-    </div>
-    <p class="va-start__small">The four households are invented: IRS sample returns with Virginia details added. Opening one replaces the household already open in this browser tab.</p>
+    <section class="va-panel" id="how-it-works">
+    <h2>How it works</h2>
+    <ol class="va-steps">
+      <li>
+        <p class="va-step__name">The rules run in your browser</p>
+        <p>They are XML facts in the IRS's Fact Graph, compiled to JavaScript.</p>
+        <p>No server holds your answers, and nothing leaves the page.</p>
+      </li>
+      <li>
+        <p class="va-step__name">The screens are plain web pages</p>
+        <p>The IRS's Form Builder turns Flow XML into static HTML, one question per page.</p>
+      </li>
+      <li>
+        <p class="va-step__name">Virginia sits beside the federal return</p>
+        <p>It is ten small rule modules and fourteen screens.</p>
+        <p>They read only the facts the federal return already exports to states, and every rule names its section of the Virginia Code.</p>
+      </li>
+    </ol>
     </section>
 
     <section class="va-panel" id="look-for">
@@ -181,6 +183,77 @@
         <p><a href="../../es/your-taxes/virginia/virginia-intro/?demo=1">Open Riley's return, <span lang="es">en español</span></a></p>
       </li>
     </ol>
+    </section>
+
+    <section class="va-panel" id="households">
+    <h2>Pick a household</h2>
+    <p>Each one opens a Virginia return with the federal answers already filled in. Click <strong>Next</strong> to go through it screen by screen.</p>
+    <ul class="va-key">
+      <li><span class="va-src va-src--irs">From the IRS</span> The federal screens, and the engine that does the arithmetic.</li>
+      <li><span class="va-src va-src--ours">Built for this project</span> The fourteen Virginia screens, their rules and their Spanish.</li>
+    </ul>
+    <div id="va-households">
+      <ul class="va-start__fallback">
+        <li><a href="../../your-taxes/virginia/virginia-intro/?demo=1">Riley Rappahannock</a>, Richmond, single, $33k: the plain case. Owes $698.</li>
+        <li><a href="../../your-taxes/virginia/virginia-intro/?demo=2">Morgan Shenandoah</a>, Charlottesville, 65, $56k: the age deduction and its phase-out. Owes $1,522.</li>
+        <li><a href="../../your-taxes/virginia/virginia-intro/?demo=3">Jordan Elizabeth</a>, Norfolk, head of household, $20k: the refundable earned income credit, claimed without a question. Refund $505.</li>
+        <li><a href="../../your-taxes/virginia/virginia-intro/?demo=4">Taylor York</a>, Williamsburg, single, active duty, $27k: the military pay subtraction; a ZIP that crosses three localities. Refund $151.</li>
+      </ul>
+    </div>
+    <p class="va-start__small">The four households are invented: IRS sample returns with Virginia details added. Opening one replaces the household already open in this browser tab.</p>
+    </section>
+
+    <section class="va-panel" id="read">
+    <h2>Read</h2>
+    <p><span class="va-src va-src--ours">Built for this project</span> The write-up. Every link opens on GitHub.</p>
+
+    <h3>If you have five minutes</h3>
+    <ul class="va-items">
+      <li>
+        <p class="va-item__name"><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/handoff/BRIEF.md">The brief</a></p>
+        <p>One page for the Commonwealth: the question, what was built, what it proves, and what it leaves out.</p>
+      </li>
+    </ul>
+
+    <h3>How it works, and how to run it</h3>
+    <ul class="va-items">
+      <li>
+        <p class="va-item__name"><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/docs/architecture.md">How the pieces fit</a></p>
+        <p>Two diagrams: the layers, and the path from an edit to a screen.</p>
+      </li>
+      <li>
+        <p class="va-item__name">Running it and changing it</p>
+        <p class="va-item__go"><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/README.md">The README</a><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/GETTING_STARTED.md">Getting started</a><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/docs/changing-the-return.md">Changing it</a></p>
+      </li>
+      <li>
+        <p class="va-item__name"><a href="https://github.com/gchickering21/direct-file-virginia/tree/main/virginia/direct-file/docs/adr">The decision records</a></p>
+        <p>Why it is built this way, one decision to a record.</p>
+      </li>
+      <li>
+        <p class="va-item__name"><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/docs/hosting.md">How this site is hosted</a></p>
+        <p>For free, as plain files. What the hosted copy has, and what it lacks.</p>
+      </li>
+    </ul>
+
+    <h3>If you are a state</h3>
+    <ul class="va-items">
+      <li>
+        <p class="va-item__name"><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/handoff/README.md">The handoff</a></p>
+        <p>What a state team would pick up, and how to apply it to the IRS's code.</p>
+      </li>
+      <li>
+        <p class="va-item__name"><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/handoff/policy/policy-map.md">The policy map</a></p>
+        <p>One row per rule: the Form 760 line, the Code section, the facts, and values to check by hand.</p>
+      </li>
+      <li>
+        <p class="va-item__name"><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/handoff/policy/form-760-field-map.md">The Form 760 field map</a></p>
+        <p>Every field on the form, and where it would come from.</p>
+      </li>
+      <li>
+        <p class="va-item__name"><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/handoff/policy/sources.md">The sources</a></p>
+        <p>Every figure's source in the Code of Virginia and the Form 760 instructions, with the date it was read.</p>
+      </li>
+    </ul>
     </section>
 
     <section class="va-panel" id="under-the-hood">
@@ -254,79 +327,6 @@
       </li>
     </ul>
     </section>
-    </section>
-
-    <section class="va-panel" id="read">
-    <h2>Read</h2>
-    <p><span class="va-src va-src--ours">Built for this project</span> The write-up. Every link opens on GitHub.</p>
-
-    <h3>If you have five minutes</h3>
-    <ul class="va-items">
-      <li>
-        <p class="va-item__name"><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/handoff/BRIEF.md">The brief</a></p>
-        <p>One page for the Commonwealth: the question, what was built, what it proves, and what it leaves out.</p>
-      </li>
-    </ul>
-
-    <h3>How it works, and how to run it</h3>
-    <ul class="va-items">
-      <li>
-        <p class="va-item__name"><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/docs/architecture.md">How the pieces fit</a></p>
-        <p>Two diagrams: the layers, and the path from an edit to a screen.</p>
-      </li>
-      <li>
-        <p class="va-item__name">Running it and changing it</p>
-        <p class="va-item__go"><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/README.md">The README</a><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/GETTING_STARTED.md">Getting started</a><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/docs/changing-the-return.md">Changing it</a></p>
-      </li>
-      <li>
-        <p class="va-item__name"><a href="https://github.com/gchickering21/direct-file-virginia/tree/main/virginia/direct-file/docs/adr">The decision records</a></p>
-        <p>Why it is built this way, one decision to a record.</p>
-      </li>
-      <li>
-        <p class="va-item__name"><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/docs/hosting.md">How this site is hosted</a></p>
-        <p>For free, as plain files. What the hosted copy has, and what it lacks.</p>
-      </li>
-    </ul>
-
-    <h3>If you are a state</h3>
-    <ul class="va-items">
-      <li>
-        <p class="va-item__name"><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/handoff/README.md">The handoff</a></p>
-        <p>What a state team would pick up, and how to apply it to the IRS's code.</p>
-      </li>
-      <li>
-        <p class="va-item__name"><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/handoff/policy/policy-map.md">The policy map</a></p>
-        <p>One row per rule: the Form 760 line, the Code section, the facts, and values to check by hand.</p>
-      </li>
-      <li>
-        <p class="va-item__name"><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/handoff/policy/form-760-field-map.md">The Form 760 field map</a></p>
-        <p>Every field on the form, and where it would come from.</p>
-      </li>
-      <li>
-        <p class="va-item__name"><a href="https://github.com/gchickering21/direct-file-virginia/blob/main/handoff/policy/sources.md">The sources</a></p>
-        <p>Every figure's source in the Code of Virginia and the Form 760 instructions, with the date it was read.</p>
-      </li>
-    </ul>
-    </section>
-
-    <section class="va-panel" id="how-it-works">
-    <h2>How it works</h2>
-    <ol class="va-steps">
-      <li>
-        <p class="va-step__name">The rules run in your browser</p>
-        <p>They are XML facts in the IRS's Fact Graph, compiled to JavaScript.</p>
-        <p>No server holds your answers, and nothing leaves the page.</p>
-      </li>
-      <li>
-        <p class="va-step__name">The screens are plain web pages</p>
-        <p>The IRS's Form Builder turns Flow XML into static HTML, one question per page.</p>
-      </li>
-      <li>
-        <p class="va-step__name">Virginia sits beside the federal return</p>
-        <p>It is ten small rule modules and fourteen screens.</p>
-        <p>They read only the facts the federal return already exports to states, and every rule names its section of the Virginia Code.</p>
-      </li>
-    </ol>
     </section>
 
     <footer class="va-start__footer">
