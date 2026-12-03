@@ -11,8 +11,8 @@ work is one thin layer on top, beside the federal rules and not inside them.
 flowchart TB
     subgraph VA["Virginia (ours): virginia/direct-file/, the diff from the IRS application"]
         direction LR
-        rules["facts/virginia*.xml<br/>10 rule modules, 180 facts<br/>every figure in virginiaConstants.xml"]
-        screens["flow/your-taxes-virginia.xml<br/>14 screens, English and Spanish"]
+        rules["facts/virginia*.xml<br/>10 rule modules, 184 facts<br/>every figure in virginiaConstants.xml"]
+        screens["flow/your-taxes-virginia.xml<br/>15 screens, English and Spanish"]
         js["website-static/js/virginia-*.js<br/>records stand-in, ZIP to locality,<br/>corrections, sign, demo links"]
         wb["workbench/<br/>the Rules Workbench, Node only, port 3011"]
         checks["scripts/, VirginiaSpec.scala<br/>export rule, constants rule, 50 households, axe"]
@@ -45,7 +45,7 @@ Bottom to top:
   Author Mode and Fact Explorer.
 - **The port** is the IRS's reference application: Direct File's federal rules and screens on
   Form Builder, untouched by the Virginia work.
-- **Virginia** is ten rule modules, fourteen screens, a handful of browser scripts, the
+- **Virginia** is ten rule modules, fifteen screens, a handful of browser scripts, the
   Workbench and the checks, all in the Virginia site.
 
 The dotted line is the one design rule: a Virginia fact may read a federal fact only if the

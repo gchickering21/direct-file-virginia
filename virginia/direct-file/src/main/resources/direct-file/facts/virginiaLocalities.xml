@@ -155,44 +155,59 @@
       <Name>City or county the filer lived in on January 1, 2025</Name>
       <Description>Form 760 header, "Locality Code"; 2024 instructions page 14: "the locality in which you
         lived on January 1, 2025 ... Local school funding is allocated based in part on this
-        information." Asked and confirmed by the filer: the federal address gives a city name and a
-        ZIP, but a ZIP can straddle localities and the date is the day after the tax year. When the
-        ZIP lies in one locality, website-static/js/virginia-locality.js fills this in from it, and
-        the filer confirms it.</Description>
+        information." Not asked cold: website-static/js/virginia-locality.js fills it in from the
+        locality Virginia places the filer's address in (/vaLocalityFromAddress), and the locality
+        screen asks the filer to confirm it (/vaLocalityIsRight). The filer chooses it from the list
+        only after answering No, or when the address could not be placed.</Description>
       <Writable>
         <Enum optionsPath="/vaLocalityOptions" />
       </Writable>
     </Fact>
 
-    <!-- The locality the federal address points to. Written by website-static/js/virginia-locality.js
-         from data/virginia-zip-localities.json (built by scripts/build-virginia-zip-localities.py from
-         the Census Bureau's 2020 ZCTA-to-county relationship file); a state would geocode the street
-         address instead. The ZIP is /address/postalCode, which the federal return exports to MeF. -->
+    <!-- The locality Virginia places the filer's address in. Written by
+         website-static/js/virginia-locality.js from data/virginia-zip-localities.json (built by
+         scripts/build-virginia-zip-localities.py from the Census Bureau's 2020 ZCTA-to-county
+         relationship file); a state would geocode the street address instead. The ZIP is
+         /address/postalCode, which the federal return exports to MeF. When the ZIP crosses a line,
+         the stand-in takes the independent city the address names, and otherwise the locality
+         holding most of the ZIP's land. The filer confirms it either way. -->
 
     <Fact path="/vaLocalityFromAddress">
-      <Name>The locality the filer's ZIP code lies in</Name>
-      <Description>Set only when the ZIP lies in a single city or county.</Description>
+      <Name>The locality Virginia places the filer's address in</Name>
+      <Description>Written by js/virginia-locality.js whenever the ZIP code on the address is a Virginia one. The locality screen shows it and asks the filer to confirm it. Screens only; /vaLocality is what reaches the return.</Description>
       <Writable>
         <Enum optionsPath="/vaLocalityOptions" />
       </Writable>
+    </Fact>
+
+    <Fact path="/vaLocalityIsKnown">
+      <Name>Virginia could place the filer's address in a city or county</Name>
+      <Description>Written by js/virginia-locality.js: true when /vaLocalityFromAddress was found, false when the ZIP code on the address is not a Virginia one (or is missing), in which case there is nothing to confirm, the confirmation screen is skipped and the filer chooses from the list. Incomplete until the script has looked. Screens only; no line of the return.</Description>
+      <Writable><Boolean /></Writable>
+    </Fact>
+
+    <Fact path="/vaLocalityIsRight">
+      <Name>The filer confirmed the locality Virginia has for them</Name>
+      <Description>The answer on the locality screen: yes, the filer lived in /vaLocalityFromAddress on January 1, 2025, or no, somewhere else. On yes, js/virginia-locality.js makes /vaLocality that locality; on no, the next screen asks which. Screens only; no line of the return.</Description>
+      <Writable><Boolean /></Writable>
     </Fact>
 
     <Fact path="/vaAddressZipIsSplit">
       <Name>The filer's ZIP code crosses a city or county line</Name>
-      <Description>Written by js/virginia-locality.js: the federal ZIP code (/address/postalCode) crosses a city or county line, so the locality screen names the localities and asks instead of filling the answer in. Screens only; no line of the return.</Description>
+      <Description>Written by js/virginia-locality.js: the federal ZIP code (/address/postalCode) crosses a city or county line, so the locality screen names the localities beside the one it asks the filer to confirm. Screens only; no line of the return.</Description>
       <Writable><Boolean /></Writable>
     </Fact>
 
     <Fact path="/vaAddressZipLocalityNames">
       <Name>The localities the filer's ZIP code crosses</Name>
-      <Description>Their names, largest share of the ZIP's land first, for the hint on the locality
-        screen. Proper nouns, the same in every language.</Description>
+      <Description>Their names, largest share of the ZIP's land first, for the note on the locality
+        screens. Proper nouns, the same in every language.</Description>
       <Writable><String /></Writable>
     </Fact>
 
     <Fact path="/vaLocalityMatchesAddress">
-      <Name>The locality chosen is the one the ZIP code lies in</Name>
-      <Description>For the locality screen's confirmation note: the locality chosen is the one the ZIP code lies in (/vaLocalityFromAddress). Screens only; no line of the return.</Description>
+      <Name>The locality on the return is the one Virginia has for the address</Name>
+      <Description>For the locality screen's callout: /vaLocality is /vaLocalityFromAddress, so the code and use-tax rate shown are the ones being confirmed. Screens only; no line of the return.</Description>
       <Derived>
         <Equal>
           <Left><Dependency path="/vaLocality" /></Left>
@@ -202,8 +217,8 @@
     </Fact>
 
     <Fact path="/vaLocalityDiffersFromAddress">
-      <Name>The locality chosen is not the one the ZIP code lies in</Name>
-      <Description>For the locality screen's note that the address now points elsewhere: the answer and the ZIP code's locality disagree. Screens only; no line of the return.</Description>
+      <Name>The locality on the return is not the one Virginia has for the address</Name>
+      <Description>For the locality screen's note when the filer has already chosen a different locality from the list: the answer and the address's locality disagree. Screens only; no line of the return.</Description>
       <Derived>
         <Not><Dependency path="/vaLocalityMatchesAddress" /></Not>
       </Derived>

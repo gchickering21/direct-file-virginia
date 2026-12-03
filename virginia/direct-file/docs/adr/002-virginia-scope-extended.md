@@ -85,9 +85,12 @@ answers them and fixes the scope as it now stands.
 
 8. **The locality is looked up from the federal ZIP code**
    (`website-static/js/virginia-locality.js` over a table built from the Census Bureau's
-   2020 ZCTA-to-county file). When the ZIP lies in one city or county the answer is filled
-   in and confirmed; when it crosses a line the screen names the localities and asks. A
-   state would geocode the street address.
+   2020 ZCTA-to-county file). The answer is filled in and the screen asks the filer to
+   confirm it, yes or no; the list of localities is a second screen, shown only on No.
+   When the ZIP crosses a line, the city the address names is taken (otherwise the
+   locality with most of the ZIP's land) and the others are named beside it. A state
+   would geocode the street address. (The confirmation replaced a list the filer
+   always saw, on 2026-12-03.)
 
 9. **Two rules of shape, enforced by `scripts/check-virginia-constants.py`.** Every
    tax-year figure, date and rate-schedule amount sits between the `constants:begin` and

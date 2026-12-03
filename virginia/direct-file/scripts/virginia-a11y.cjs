@@ -2,7 +2,7 @@
 // A11Y_REPORT=<file>: also write every scan's result as JSON (the proof page reads it).
 // Accessibility pass over the Virginia screens with axe-core (WCAG 2.0/2.1 A and AA), Demo 1 loaded:
 // every English route, every Spanish route (/es/ before the route), and an error-state pass on the
-// locality page (Continue with nothing chosen, then scan). The whole document is scanned, chrome
+// locality page (Continue with the confirmation unanswered, then scan). The whole document is scanned, chrome
 // included; the one exclusion list below names what is outside the Virginia chrome and belongs to the
 // IRS scaffold or the workspace, so a violation there is reported separately rather than failing.
 //
@@ -80,12 +80,14 @@ const OUTSIDE = ['taxpert-global-nav', 'taxpert-screens-toolbar', 'taxpert-audit
       // a gated block that renders hidden has the facts inside it deleted (fg-conditions.js), so flipping
       // the target after load would already have cost the page its answers (the records lines, say).
       const target = { 'virginia-correct-dob': 'dateOfBirth', 'virginia-correct-records': 'records' }[r] || 'w2';
-      await page.evaluate(t => { if (!window.factGraph) return; window.factGraph.set('/vaCorrectionTarget', t); sessionStorage.setItem('direct-file:factGraph', window.factGraph.toJSON()); }, target);
+      // The locality list is gated the same way, on the filer having said No to the locality Virginia has.
+      const sayNo = r === 'virginia-locality-change';
+      await page.evaluate(([t, no]) => { if (!window.factGraph) return; window.factGraph.set('/vaCorrectionTarget', t); if (no) window.factGraph.set('/vaLocalityIsRight', false); sessionStorage.setItem('direct-file:factGraph', window.factGraph.toJSON()); }, [target, sayNo]);
       await page.goto(url, { waitUntil: 'load' }); await page.waitForTimeout(1500);
       await page.addScriptTag({ path: AXE });
       report(`${lang ? lang + '/' : ''}${r}`, await scan());
-      if (r === 'virginia-locality') { // the error state: clear the answer, press Continue, scan with the error showing
-        await page.evaluate(() => { window.factGraph.delete('/vaLocality'); document.dispatchEvent(new CustomEvent('fg-update')); });
+      if (r === 'virginia-locality') { // the error state: clear the confirmation, press Continue, scan with the error showing
+        await page.evaluate(() => { window.factGraph.delete('/vaLocalityIsRight'); document.dispatchEvent(new CustomEvent('fg-update')); });
         await page.click('.form-actions a.usa-button:not(.usa-button--outline)'); await page.waitForTimeout(500);
         const focused = await page.evaluate(() => { const a = document.activeElement; return a ? `${a.tagName.toLowerCase()}${a.id ? '#' + a.id : ''}.${a.className}` : 'none'; });
         report(`${lang ? lang + '/' : ''}${r} (error state; focus on ${focused})`, await scan());

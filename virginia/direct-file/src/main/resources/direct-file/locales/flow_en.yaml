@@ -16809,14 +16809,44 @@
 /your-taxes/virginia/virginia-locality:
   title: Where did you live on January 1?
   p-c6665d: Question 1 of 4
+  h2-5b132e: Confirm the Virginia city or county you lived in on January 1, 2025
+  p-581f7b: You do not need to look this up. Virginia already has your address, and
+    places it in the city or county shown here. Form 760 asks where you lived on January
+    1, 2025, the day after the tax year, so please confirm it.
+  p-5d9810: 'Virginia has you in <strong><fg-show path="/vaLocalityFromAddressName"/></strong>,
+    from your address: <fg-show path="/address/streetAddress"/>, <fg-show path="/address/city"/>
+    <fg-show path="/address/postalCode"/>.'
+  p-00f233: 'Your ZIP code, <fg-show path="/address/postalCode"/>, crosses a city
+    or county line. It includes parts of: <fg-show path="/vaAddressZipLocalityNames"/>.
+    Check that the one shown is yours.'
+  p-c49d54: You chose <fg-show path="/vaLocalityName"/> instead. Keep No and continue
+    to keep it or choose another, or answer Yes to use <fg-show path="/vaLocalityFromAddressName"/>.
+  /vaLocalityIsRight:
+    question: Did you live in the city or county Virginia has for you on January 1,
+      2025?
+    options:
+      'true':
+        name: Yes, that is where I lived
+      'false':
+        name: No, I lived in a different city or county
+  p-0445ac: 'Virginia''s independent cities are separate from the counties around
+    them: Richmond City is not Henrico County or Richmond County, and Fairfax City
+    is not Fairfax County.'
+  p-5d2988: 'Form 760 locality code <strong><fg-show path="/vaLocalityCode"/></strong>.
+    Use tax rate there: <strong><fg-show path="/vaUseTaxRatePercent"/>%</strong>.
+    Virginia has no local income tax; where you live changes only that rate, which
+    applies to untaxed purchases, asked three screens on.'
+  p-167016: 'Your Virginia estimate so far: <strong>you owe <fg-show path="/vaAmountYouOwe"/></strong>'
+  p-b3021b: 'Your Virginia estimate so far: <strong>a refund of <fg-show path="/vaRefund"/></strong>'
+  p-ed1c54: 'Your Virginia estimate so far: <strong>nothing owed and no refund</strong>'
+/your-taxes/virginia/virginia-locality-change:
+  title: Choose your city or county
   h2-7336f9: Which Virginia city or county did you live in on January 1, 2025?
-  p-7ce7cf: Form 760 asks for your locality code. Virginia uses it, in part, to allocate
-    local school funding. Your address gives a city and a ZIP code, but a ZIP code
-    can cross a county line and this is about January 1, the day after the tax year,
-    so please confirm it.
-  p-906b6c: 'Virginia has no local income tax. Where you live changes one thing on
-    this return: the rate of consumer''s use tax on untaxed purchases, asked three
-    screens on.'
+  p-bfdf3a: Form 760 asks for your locality code. Virginia uses it, in part, to allocate
+    local school funding. Choose where you lived on January 1, 2025, the day after
+    the tax year, even if your mailing address names another place.
+  p-515245: Virginia could not place the ZIP code on your address, <fg-show path="/address/postalCode"/>,
+    in a Virginia city or county, so please choose where you lived.
   /vaLocality:
     question: City or county you lived in on January 1, 2025
     options:
@@ -17086,15 +17116,8 @@
         name: Wythe County
       york-county:
         name: York County
-  p-bd4921: Filled in from your ZIP code, <fg-show path="/address/postalCode"/>, which
-    lies in one city or county. Change it if you lived somewhere else on January 1,
-    2025.
-  p-779640: Your address now points to <fg-show path="/vaLocalityFromAddressName"/>.
-    Keep <fg-show path="/vaLocalityName"/> if that is where you lived on January 1,
-    2025, or change it above.
-  p-4da3d9: 'Your ZIP code, <fg-show path="/address/postalCode"/>, crosses a city
-    or county line. It includes parts of: <fg-show path="/vaAddressZipLocalityNames"/>.
-    Choose the one you lived in.'
+  p-6aaed5: 'Your ZIP code, <fg-show path="/address/postalCode"/>, crosses a city
+    or county line. It includes parts of: <fg-show path="/vaAddressZipLocalityNames"/>.'
   p-0445ac: 'Virginia''s independent cities are separate from the counties around
     them: Richmond City is not Henrico County or Richmond County, and Fairfax City
     is not Fairfax County.'

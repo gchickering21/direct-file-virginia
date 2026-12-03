@@ -4,8 +4,9 @@
      {category}-{subcategory}.xml like them, under the 'your-taxes' category, so the port's FlowSpec
      conventions hold: routes start /your-taxes/virginia/. The first screen is gated on /vaIsResident;
      every other screen on /vaReturnIsOffered (a resident who is not married filing separately) or on
-     an answer given behind it. The three correct-* screens start with the class 'hidden': the runtime
-     clears the answers inside a block it has to hide itself, and those answers are federal facts.
+     an answer given behind it (the two locality screens on whether Virginia could place the address). The three correct-* screens and the locality list start with the class
+     'hidden': the runtime clears the answers inside a block it has to hide itself, and those answers
+     are federal facts (or, for the list, the locality just confirmed).
      The order is the design: what is already known, grouped by where it came from; then the four
      things only the filer can answer; then the return. Figures come from the facts/virginia*.xml modules and
      facts/virginiaLocalities.xml; see docs/adr/001-virginia-state-return.md.
@@ -191,11 +192,34 @@
   </page>
   <page title="Where did you live on January 1?" route="/your-taxes/virginia/virginia-locality">
     <section>
-      <div class="df-screen" condition="/vaReturnIsOffered" operator="isTrue">
+      <div class="df-screen" condition="/vaLocalityCanBeConfirmed" operator="isTrue">
         <p class="va-eyebrow">Question 1 of 4</p>
+        <h2>Confirm the Virginia city or county you lived in on January 1, 2025</h2>
+        <p>You do not need to look this up. Virginia already has your address, and places it in the city or county shown here. Form 760 asks where you lived on January 1, 2025, the day after the tax year, so please confirm it.</p>
+        <p class="va-callout">Virginia has you in <strong><fg-show path="/vaLocalityFromAddressName"/></strong>, from your address: <fg-show path="/address/streetAddress"/>, <fg-show path="/address/city"/> <fg-show path="/address/postalCode"/>.</p>
+        <p class="va-zip-note" condition="/vaAddressZipIsSplit" operator="isTrue">Your ZIP code, <fg-show path="/address/postalCode"/>, crosses a city or county line. It includes parts of: <fg-show path="/vaAddressZipLocalityNames"/>. Check that the one shown is yours.</p>
+        <p class="va-zip-note" condition="/vaLocalityDiffersFromAddress" operator="isTrue">You chose <fg-show path="/vaLocalityName"/> instead. Keep No and continue to keep it or choose another, or answer Yes to use <fg-show path="/vaLocalityFromAddressName"/>.</p>
+        <fg-set path="/vaLocalityIsRight">
+          <question>Did you live in the city or county Virginia has for you on January 1, 2025?</question>
+          <input type="boolean">
+            <option value="true">Yes, that is where I lived</option>
+            <option value="false">No, I lived in a different city or county</option>
+          </input>
+        </fg-set>
+        <p class="va-hint">Virginia's independent cities are separate from the counties around them: Richmond City is not Henrico County or Richmond County, and Fairfax City is not Fairfax County.</p>
+        <p class="va-callout" condition="/vaLocalityMatchesAddress" operator="isTrue">Form 760 locality code <strong><fg-show path="/vaLocalityCode"/></strong>. Use tax rate there: <strong><fg-show path="/vaUseTaxRatePercent"/>%</strong>. Virginia has no local income tax; where you live changes only that rate, which applies to untaxed purchases, asked three screens on.</p>
+        <div class="va-estimate" condition="/vaOwesVirginia" operator="isTrue"><p class="va-estimate__text">Your Virginia estimate so far: <strong>you owe <fg-show path="/vaAmountYouOwe"/></strong></p></div>
+        <div class="va-estimate" condition="/vaIsOwedRefund" operator="isTrue"><p class="va-estimate__text">Your Virginia estimate so far: <strong>a refund of <fg-show path="/vaRefund"/></strong></p></div>
+        <div class="va-estimate" condition="/vaOwesNothing" operator="isTrue"><p class="va-estimate__text">Your Virginia estimate so far: <strong>nothing owed and no refund</strong></p></div>
+      </div>
+    </section>
+  </page>
+  <page title="Choose your city or county" route="/your-taxes/virginia/virginia-locality-change">
+    <section>
+      <div class="df-screen hidden" condition="/vaLocalityNeedsChoosing" operator="isTrue">
         <h2>Which Virginia city or county did you live in on January 1, 2025?</h2>
-        <p>Form 760 asks for your locality code. Virginia uses it, in part, to allocate local school funding. Your address gives a city and a ZIP code, but a ZIP code can cross a county line and this is about January 1, the day after the tax year, so please confirm it.</p>
-        <p>Virginia has no local income tax. Where you live changes one thing on this return: the rate of consumer's use tax on untaxed purchases, asked three screens on.</p>
+        <p>Form 760 asks for your locality code. Virginia uses it, in part, to allocate local school funding. Choose where you lived on January 1, 2025, the day after the tax year, even if your mailing address names another place.</p>
+        <p class="va-zip-note" condition="/vaLocalityIsKnown" operator="isFalse">Virginia could not place the ZIP code on your address, <fg-show path="/address/postalCode"/>, in a Virginia city or county, so please choose where you lived.</p>
         <fg-set path="/vaLocality">
           <question>City or county you lived in on January 1, 2025</question>
           <select options-path="/vaLocalityOptions">
@@ -334,9 +358,7 @@
             <option value="york-county">York County</option>
           </select>
         </fg-set>
-        <p class="va-zip-note" condition="/vaLocalityMatchesAddress" operator="isTrue">Filled in from your ZIP code, <fg-show path="/address/postalCode"/>, which lies in one city or county. Change it if you lived somewhere else on January 1, 2025.</p>
-        <p class="va-zip-note" condition="/vaLocalityDiffersFromAddress" operator="isTrue">Your address now points to <fg-show path="/vaLocalityFromAddressName"/>. Keep <fg-show path="/vaLocalityName"/> if that is where you lived on January 1, 2025, or change it above.</p>
-        <p class="va-zip-note" condition="/vaAddressZipIsSplit" operator="isTrue">Your ZIP code, <fg-show path="/address/postalCode"/>, crosses a city or county line. It includes parts of: <fg-show path="/vaAddressZipLocalityNames"/>. Choose the one you lived in.</p>
+        <p class="va-zip-note" condition="/vaAddressZipIsSplit" operator="isTrue">Your ZIP code, <fg-show path="/address/postalCode"/>, crosses a city or county line. It includes parts of: <fg-show path="/vaAddressZipLocalityNames"/>.</p>
         <p class="va-hint">Virginia's independent cities are separate from the counties around them: Richmond City is not Henrico County or Richmond County, and Fairfax City is not Fairfax County.</p>
         <p class="va-callout"><strong><fg-show path="/vaLocalityName"/></strong>, Form 760 locality code <strong><fg-show path="/vaLocalityCode"/></strong>. Use tax rate where you live: <strong><fg-show path="/vaUseTaxRatePercent"/>%</strong>.</p>
         <div class="va-estimate" condition="/vaOwesVirginia" operator="isTrue"><p class="va-estimate__text">Your Virginia estimate so far: <strong>you owe <fg-show path="/vaAmountYouOwe"/></strong></p></div>

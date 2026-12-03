@@ -35,7 +35,7 @@ Line 28 $505 → Line 36 **refund $505**.
 
 **Taylor York (Demo 4)**: single, born 1997-10-03, on extended active duty; wages $27,000,
 $650 withheld, federal AGI $28,000; $24,000 of basic pay; ZIP 23185, which crosses three
-localities, so the screen asks. Line 7: $15,000 − ($24,000 − $15,000) = $6,000 (code 38) →
+localities, so the screen names Williamsburg City, from the address, to confirm. Line 7: $15,000 − ($24,000 − $15,000) = $6,000 (code 38) →
 Line 9 $22,000 → Line 15 $12,570 → Line 16: $120 + 5% × $7,570 = $498.50, rounded $499 →
 less $650 withheld, Line 28 $151 → Line 36 **refund $151**.
 

@@ -250,7 +250,7 @@
       "place": "Norfolk",
       "line": "Jordan Elizabeth, Norfolk, head of household, 20k, refund $505",
       "household": "head of household, $20k",
-      "shows": "the refundable earned income credit and the unemployment subtraction, neither asked for; the locality filled in from the ZIP",
+      "shows": "the refundable earned income credit and the unemployment subtraction, neither asked for; the locality filled in from the address, to confirm",
       "result": {
         "kind": "refund",
         "amount": 505
@@ -360,7 +360,7 @@
       "place": "Williamsburg",
       "line": "Taylor York, Williamsburg, active duty, 27k, refund $151",
       "household": "single, on active duty, $27k",
-      "shows": "the military basic pay subtraction; a ZIP that crosses three localities, so the screen asks",
+      "shows": "the military basic pay subtraction; a ZIP that crosses three localities, so the screen names the one on the address",
       "result": {
         "kind": "refund",
         "amount": 151

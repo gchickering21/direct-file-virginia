@@ -97,8 +97,8 @@ household already loaded. Click Next through the screens, or jump to
 |---|---|---|---|
 | [`?demo=1`](http://localhost:3008/app/direct-file/your-taxes/virginia/virginia-intro/?demo=1) | Riley Rappahannock, Richmond, single, $33k | the plain case; $200 of estimated payments from Virginia's records on Lines 20 to 22 | owes $698 |
 | [`?demo=2`](http://localhost:3008/app/direct-file/your-taxes/virginia/virginia-intro/?demo=2) | Morgan Shenandoah, Charlottesville, 65, $56k | the age deduction and its phase-out; the Commonwealth Savers deduction | owes $1,522 |
-| [`?demo=3`](http://localhost:3008/app/direct-file/your-taxes/virginia/virginia-intro/?demo=3) | Jordan Elizabeth, Norfolk, head of household, $20k | the refundable earned income credit and the unemployment subtraction, neither asked for; the locality filled in from the ZIP | refund $505 |
-| [`?demo=4`](http://localhost:3008/app/direct-file/your-taxes/virginia/virginia-intro/?demo=4) | Taylor York, Williamsburg, single, on active duty, $27k | the military basic pay subtraction; a ZIP that crosses three localities, so the screen asks | refund $151 |
+| [`?demo=3`](http://localhost:3008/app/direct-file/your-taxes/virginia/virginia-intro/?demo=3) | Jordan Elizabeth, Norfolk, head of household, $20k | the refundable earned income credit and the unemployment subtraction, neither asked for; the locality filled in from the address, to confirm | refund $505 |
+| [`?demo=4`](http://localhost:3008/app/direct-file/your-taxes/virginia/virginia-intro/?demo=4) | Taylor York, Williamsburg, single, on active duty, $27k | the military basic pay subtraction; a ZIP that crosses three localities, so the screen names the one on the address | refund $151 |
 
 `?scenario=<file name>` loads any file in `resources/scenarios/` the same way. The other way
 in is the Scenario menu in the top bar: choose a Virginia Demo under Existing scenarios and

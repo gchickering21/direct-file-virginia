@@ -189,12 +189,39 @@
 /your-taxes/virginia/virginia-locality:
   title: ¿Dónde vivía el 1 de enero?
   p-c6665d: Pregunta 1 de 4
+  h2-5b132e: Confirme la ciudad o el condado de Virginia donde vivía el 1 de enero de 2025
+  p-581f7b: No necesita buscarlo. Virginia ya tiene su dirección y la ubica en la ciudad o el condado que se muestra aquí.
+    El Formulario 760 pregunta dónde vivía el 1 de enero de 2025, el día siguiente al año tributario, así que confírmelo.
+  p-5d9810: 'Virginia lo ubica en <strong><fg-show path="/vaLocalityFromAddressName"/></strong>, según su dirección: <fg-show
+    path="/address/streetAddress"/>, <fg-show path="/address/city"/> <fg-show path="/address/postalCode"/>.'
+  p-00f233: 'Su código postal, <fg-show path="/address/postalCode"/>, cruza el límite de una ciudad o condado. Incluye partes
+    de: <fg-show path="/vaAddressZipLocalityNames"/>. Compruebe que la que se muestra sea la suya.'
+  p-c49d54: Usted eligió <fg-show path="/vaLocalityName"/> en su lugar. Mantenga No y continúe para conservarla o elegir
+    otra, o responda Sí para usar <fg-show path="/vaLocalityFromAddressName"/>.
+  /vaLocalityIsRight:
+    question: ¿Vivía el 1 de enero de 2025 en la ciudad o el condado que Virginia tiene para usted?
+    options:
+      'true':
+        name: Sí, allí vivía
+      'false':
+        name: No, vivía en otra ciudad o condado
+  p-0445ac: 'Las ciudades independientes de Virginia son distintas de los condados que las rodean: Richmond City no es Henrico
+    County ni Richmond County, y Fairfax City no es Fairfax County.'
+  p-5d2988: 'Código de localidad del Formulario 760 <strong><fg-show path="/vaLocalityCode"/></strong>. Tasa del impuesto
+    sobre el uso allí: <strong><fg-show path="/vaUseTaxRatePercent"/>%</strong>. Virginia no tiene impuesto local sobre
+    la renta; su lugar de residencia cambia solo esa tasa, que se aplica a las compras sin impuesto, que se preguntan
+    tres pantallas más adelante.'
+  p-167016: 'Su estimación de Virginia hasta ahora: <strong>usted debe <fg-show path="/vaAmountYouOwe"/></strong>'
+  p-b3021b: 'Su estimación de Virginia hasta ahora: <strong>un reembolso de <fg-show path="/vaRefund"/></strong>'
+  p-ed1c54: 'Su estimación de Virginia hasta ahora: <strong>no debe nada y no hay reembolso</strong>'
+/your-taxes/virginia/virginia-locality-change:
+  title: Elija su ciudad o condado
   h2-7336f9: ¿En qué ciudad o condado de Virginia vivía el 1 de enero de 2025?
-  p-7ce7cf: El Formulario 760 pide su código de localidad. Virginia lo usa, en parte, para asignar fondos escolares locales.
-    Su dirección indica una ciudad y un código postal, pero un código postal puede cruzar el límite de un condado y aquí se
-    trata del 1 de enero, el día siguiente al año tributario, así que confírmelo.
-  p-906b6c: 'Virginia no tiene impuesto local sobre la renta. Su lugar de residencia cambia una sola cosa en esta declaración:
-    la tasa del impuesto sobre el uso en compras sin impuesto, que se pregunta tres pantallas más adelante.'
+  p-bfdf3a: El Formulario 760 pide su código de localidad. Virginia lo usa, en parte, para asignar fondos escolares locales.
+    Elija dónde vivía el 1 de enero de 2025, el día siguiente al año tributario, aunque su dirección postal nombre otro
+    lugar.
+  p-515245: Virginia no pudo ubicar el código postal de su dirección, <fg-show path="/address/postalCode"/>, en una ciudad
+    o condado de Virginia, así que elija dónde vivía.
   /vaLocality:
     question: Ciudad o condado donde vivía el 1 de enero de 2025
     options:
@@ -464,12 +491,8 @@
         name: Wythe County
       york-county:
         name: York County
-  p-bd4921: Lo completamos a partir de su código postal, <fg-show path="/address/postalCode"/>, que está en una sola ciudad
-    o condado. Cámbielo si el 1 de enero de 2025 vivía en otro lugar.
-  p-779640: Su dirección ahora apunta a <fg-show path="/vaLocalityFromAddressName"/>. Conserve <fg-show path="/vaLocalityName"/>
-    si allí vivía el 1 de enero de 2025, o cámbielo arriba.
-  p-4da3d9: 'Su código postal, <fg-show path="/address/postalCode"/>, cruza el límite de una ciudad o condado. Incluye partes
-    de: <fg-show path="/vaAddressZipLocalityNames"/>. Elija aquella en la que vivía.'
+  p-6aaed5: 'Su código postal, <fg-show path="/address/postalCode"/>, cruza el límite de una ciudad o condado. Incluye partes
+    de: <fg-show path="/vaAddressZipLocalityNames"/>.'
   p-0445ac: 'Las ciudades independientes de Virginia son distintas de los condados que las rodean: Richmond City no es Henrico
     County ni Richmond County, y Fairfax City no es Fairfax County.'
   p-ea0a15: '<strong><fg-show path="/vaLocalityName"/></strong>, código de localidad del Formulario 760 <strong><fg-show path="/vaLocalityCode"/></strong>.

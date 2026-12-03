@@ -152,10 +152,35 @@
     </Fact>
 
     <Fact path="/vaLocalityFromAddressName">
-      <Name>The name of the locality the filer's ZIP code lies in</Name>
+      <Name>The name of the locality Virginia places the filer's address in</Name>
       <Description>Written beside /vaLocalityFromAddress by js/virginia-locality.js, from the ZIP
-        table's names. A proper noun, the same in every language.</Description>
+        table's names, for the locality screen's question. A proper noun, the same in every language.</Description>
       <Writable><String /></Writable>
+    </Fact>
+
+    <Fact path="/vaLocalityCanBeConfirmed">
+      <Name>The locality screen has a locality to confirm</Name>
+      <Description>Gates the confirmation screen: the return is offered and Virginia could place the filer's address in a city or county (/vaLocalityIsKnown), so the screen shows that locality and asks whether it is right. Screens only; no line of the return.</Description>
+      <Derived>
+        <All>
+          <Dependency module="virginiaFiler" path="/vaReturnIsOffered" />
+          <Dependency module="virginiaLocalities" path="/vaLocalityIsKnown" />
+        </All>
+      </Derived>
+    </Fact>
+
+    <Fact path="/vaLocalityNeedsChoosing">
+      <Name>The filer has to choose their locality from the list</Name>
+      <Description>Gates the screen with the list of 133 cities and counties: the return is offered, and either the filer said the locality Virginia has is not where they lived (/vaLocalityIsRight is false) or Virginia could not place the address at all. Screens only; no line of the return.</Description>
+      <Derived>
+        <All>
+          <Dependency module="virginiaFiler" path="/vaReturnIsOffered" />
+          <Any>
+            <Not><Dependency module="virginiaLocalities" path="/vaLocalityIsKnown" /></Not>
+            <Not><Dependency module="virginiaLocalities" path="/vaLocalityIsRight" /></Not>
+          </Any>
+        </All>
+      </Derived>
     </Fact>
 
     <Fact path="/vaLocalityName">

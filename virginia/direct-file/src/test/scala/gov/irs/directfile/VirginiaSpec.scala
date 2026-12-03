@@ -199,6 +199,24 @@ class VirginiaSpec extends AnyFlatSpec with Matchers {
     violations shouldBe empty
   }
 
+  /** The two locality screens: the confirmation when Virginia could place the address, the list otherwise or on No. A
+    * condition shows a screen only when its fact is true, so "not shown" below is anything but Some(true).
+    */
+  "the locality screens" should "show the confirmation alone until the filer answers No" in {
+    def gates(known: Option[Boolean], right: Option[Boolean]): (Boolean, Boolean) = {
+      val g = demo(3)
+      known.foreach(g.set("/vaLocalityIsKnown", _))
+      right.foreach(g.set("/vaLocalityIsRight", _))
+      g.save()
+      (boolean(g, "/vaLocalityCanBeConfirmed").contains(true), boolean(g, "/vaLocalityNeedsChoosing").contains(true))
+    }
+    gates(known = None, right = None) shouldBe (false, false) // before the script has looked: neither
+    gates(known = Some(true), right = None) shouldBe (true, false) // placed, not yet answered: confirm
+    gates(known = Some(true), right = Some(true)) shouldBe (true, false) // confirmed: the list is skipped
+    gates(known = Some(true), right = Some(false)) shouldBe (true, true) // No: the list follows
+    gates(known = Some(false), right = None) shouldBe (false, true) // not placed: the list alone
+  }
+
   "a generated case" should "reach a Virginia screen or be a non-resident" in {
     val stuck = cases.flatMap { scenario =>
       val g = graphOf(scenario)

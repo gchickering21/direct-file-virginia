@@ -23,7 +23,7 @@ was in the design mockup only (design history, no longer in the repository); **g
 | Social Security numbers, you and spouse | F | exported to MeF and state systems | not displayed (prototype hides TINs) |
 | First four letters of last name | D | from the name | gap |
 | Street, city, state, ZIP; "address changed" oval | F | `/address`, exported | mockup only |
-| **Locality code** | Q, confirmed | Virginia's 3-digit code; the address alone cannot settle it (a ZIP can span localities; the date is January 1) | built: `virginiaLocalities.xml`, asked |
+| **Locality code** | Q, confirmed | Virginia's 3-digit code; the address alone cannot settle it (a ZIP can span localities; the date is January 1) | built: `virginiaLocalities.xml`, shown from the address and confirmed |
 | Birth dates, you and spouse | F | `/filers/*/dateOfBirth`, exported to state systems | built |
 | Deceased ovals; dates | F | Form 1040 carries a date of death | gap |
 | **Virginia driver's license number, issue date, customer ID** | V or Q | optional identity check; Virginia DMV already holds it | gap; a state could prefill from DMV with consent |

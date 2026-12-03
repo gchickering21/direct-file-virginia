@@ -21,8 +21,8 @@ under `src/main/resources/direct-file/` unless they start with `scripts/`, `src/
 
 ### `facts/virginia*.xml`: the rules
 
-Ten modules, 180 facts, one module per section of the return, loaded as one dictionary with the
-federal modules. Nine of them hold the return (171 facts):
+Ten modules, 184 facts, one module per section of the return, loaded as one dictionary with the
+federal modules. Nine of them hold the return (173 facts):
 
 | Module | Holds |
 |---|---|
@@ -68,7 +68,7 @@ rules of shape").
 
 ### `facts/virginiaLocalities.xml`: the localities
 
-9 facts: Virginia's 133 cities and counties, each with its 3-digit locality code and its
+11 facts: Virginia's 133 cities and counties, each with its 3-digit locality code and its
 consumer's use tax rate (5.3%, 6%, 6.3% or 7%) from the 2024 instructions. Each locality is
 listed explicitly in both switches, and there is no default case. An unlisted locality
 therefore leaves the code and the rate incomplete; it does not silently take `""` or 5.3%.
@@ -76,7 +76,7 @@ Virginia has no local income tax, so locality enters the return only here.
 
 ### `flow/your-taxes-virginia.xml`: the screens
 
-Fourteen screens, shown only to a filer who answered Virginia on the federal residence question.
+Fifteen screens, shown only to a filer who answered Virginia on the federal residence question.
 In order:
 
 1. **The handoff** from the federal answers to Virginia: the scope paragraph behind a
@@ -87,7 +87,8 @@ In order:
 3. **A correction round**: is everything right? → what needs correcting → correct the date of
    birth, a whole W-2, or a payment Virginia's records show on Lines 20 to 22 → what it changed.
 4. **The four questions no one reports**, counted 1 to 4:
-   - the locality on January 1, filled in from the ZIP code when it lies in one locality, with
+   - the locality on January 1, never asked cold: the screen shows the city or county Virginia
+     places the address in and asks whether it is right, and the list of 133 follows only on No, with
      its name, code and use-tax rate confirmed;
    - military basic pay and retirement;
    - Commonwealth Savers contributions;
@@ -133,7 +134,7 @@ select in sync and fires `change` on it, which is what the runtime listens for. 
 covers what USWDS and the runtime cannot see in each other:
 
 - it sets the visible text from the fact after USWDS enhances the select and on every
-  `fg-update`, so a value filled in from the ZIP code shows without a reload;
+  `fg-update`, so a value filled in from the address shows without a reload;
 - it mirrors the runtime's `aria-invalid` and `aria-describedby` from the hidden select onto
   the visible input, and moves focus there;
 - it marks the locality callout and the ZIP notes `aria-live="polite"`.
@@ -170,21 +171,35 @@ one drifts.
 
 They are fictional Virginians (names, addresses and employers invented), loadable from the
 Scenario menu as **Virginia Demo 1** to **Virginia Demo 4**. Demos 3 and 4 leave the locality
-unanswered, so the ZIP code fills it in (Demo 3) or the screen asks (Demo 4). Lines 20 to 22
+unanswered, so it is filled in from the address: Norfolk City for the third, and Williamsburg City for
+the fourth, whose ZIP crosses three localities and whose address names that city. Lines 20 to 22
 are $0 in the files; the records stand-in fills them on the page.
 
 ### ZIP code to locality: `website-static/js/virginia-locality.js`, `website-static/data/virginia-zip-localities.json`, `scripts/build-virginia-zip-localities.py`
 
-The locality comes from the federal ZIP code (`/address/postalCode`, exported to MeF). The table
-has 907 Virginia ZIPs from the Census Bureau's 2020 ZCTA-to-county relationship file. Form 760's
-locality codes are the FIPS codes, so the join is direct.
+A state knows where its residents' addresses are, so the locality screen does not ask the filer
+to find their city or county in a list. It shows the one Virginia has and asks "Did you live
+there on January 1, 2025?". The list of 133 is a second screen, reached only by answering No (or
+when the address could not be placed at all).
 
-- 619 ZIPs lie in one city or county and fill the answer in. They also supply its name, for the
-  "your address now points to…" note when a confirmed answer no longer matches.
-- 288 cross a line by at least 1% of their land, and the screen names the localities and asks.
+The stand-in for the state's lookup is the federal ZIP code (`/address/postalCode`, exported to
+MeF). The table has 907 Virginia ZIPs from the Census Bureau's 2020 ZCTA-to-county relationship
+file. Form 760's locality codes are the FIPS codes, so the join is direct.
 
-The filer confirms either way, and an answer already given is never overwritten. A state would
-geocode the street address instead.
+- 619 ZIPs lie in one city or county, and that is the locality shown.
+- 288 cross a line by at least 1% of their land. The screen shows the independent city the
+  address names when it is one of them ("Williamsburg" in 23185 is Williamsburg City), and
+  otherwise the locality holding most of the ZIP's land, and names the others beside it.
+- A ZIP that is not in the table leaves nothing to confirm (`/vaLocalityIsKnown` is false), and
+  the list is asked directly.
+
+The script writes what it found (`/vaLocalityFromAddress` and its name, `/vaLocalityIsKnown`,
+`/vaAddressZipIsSplit`, `/vaAddressZipLocalityNames`) and keeps the answer on the return,
+`/vaLocality`, in step with the confirmation, `/vaLocalityIsRight`: filled in from the address
+until the filer answers; set to the address's locality on Yes; emptied on No, so the list starts
+blank and must be answered. A locality chosen from the list is never overwritten, and a Yes that
+no longer matches because the address has since changed is withdrawn, so the screen asks again.
+`/vaLocalityCanBeConfirmed` gates the confirmation and `/vaLocalityNeedsChoosing` the list. A state would geocode the street address instead.
 
 ### The records stand-in: `website-static/data/virginia-records.json`, `website-static/js/virginia-records.js`
 
@@ -227,7 +242,7 @@ copies) as a file, and "Resume from a file" on the intro loads one back through 
 
 ### The Spanish: `locales/virginia_es.yaml`, `scripts/merge-virginia-es.py`, `locales/en.yaml` and `locales/es.yaml` (`virginia.*`)
 
-Spanish for the fourteen Virginia screens, hand-written. It is merged into the generated
+Spanish for the fifteen Virginia screens, hand-written. It is merged into the generated
 `flow_es.yaml`; `make transpile-es` reseeds that file from Direct File's Spanish and then
 re-merges this one as its last step. Keys are content-addressed on the English text: change the
 English, re-copy the key. The chrome's words and everything the Virginia scripts show
@@ -291,12 +306,12 @@ Run by `make test`. It checks three things:
 
 ### The axe pass: `scripts/virginia-a11y.cjs`
 
-axe-core, WCAG 2.0 and 2.1 A and AA, over the twenty Virginia screens in English and in Spanish
+axe-core, WCAG 2.0 and 2.1 A and AA, over the twenty-one Virginia screens in English and in Spanish
 (`/es/`). The routes are read from the flow and cut the way the one-question-per-page build cuts
 them, so a new screen is scanned without a list to edit.
 
 The scan runs with a correction round open and every amount question answered yes. It also
-covers the locality page in its error state (Continue with nothing chosen) and the sign page
+covers the locality page in its error state (Continue with the confirmation unanswered) and the sign page
 after an unsigned Send. The whole document is scanned; violations inside the IRS scaffold's or
 the workspace's own chrome (the `OUTSIDE` list in the script) are reported separately and do
 not count. Run it against `make dev`, which serves the split routes the script lists.
@@ -317,14 +332,15 @@ make dev         # http://localhost:3008/app/direct-file
    `scenarios/`). Or click **Scenario**, choose **Virginia Demo 1 Riley Rappahannock Single 33k**
    under Existing scenarios, **Load scenario**.
 2. Open `/your-taxes/virginia/virginia-summary/`, or step forward to the "Your Virginia
-   return" section. **Browse All** lists the fourteen Virginia screens with the federal ones.
+   return" section. **Browse All** lists the fifteen Virginia screens with the federal ones.
 3. Load **Virginia Demo 2 Morgan Shenandoah Age 65 56k** to see the age deduction and its
    phase-out.
 4. Load **Virginia Demo 3 Jordan Elizabeth Hoh 20k Eitc** to see the unemployment benefits
    subtracted and the Refundable Virginia Earned Income Credit claimed, neither asked for, and
-   the locality filled in from ZIP 23504.
+   the locality filled in from the address (ZIP 23504), to confirm.
 5. Load **Virginia Demo 4 Taylor York Single 27k Military** for the military basic pay
-   subtraction, and a ZIP (23185) that crosses three localities, so the screen asks.
+   subtraction, and a ZIP (23185) that crosses three localities, so the screen names the one
+   the address points to, Williamsburg City, and the other two beside it.
 
 The Virginia screens are gated on `/vaIsResident`. With no scenario loaded, or with a resident
 of another state, the flow runtime skips them and you land on the next federal page. The page
@@ -533,7 +549,7 @@ python3 scripts/check-virginia-docs.py     # the fact paths the docs cite exist
 make workbench-check                       # the workbench's worked examples
 make test                                  # the port's ScalaTest suite, including FlowSpec and VirginiaSpec
 make -C ../.. cases                        # 50 households against an independent model of the rules (site running)
-make -C ../.. a11y                         # axe over the twenty Virginia screens, English and Spanish (site running)
+make -C ../.. a11y                         # axe over the twenty-one Virginia screens, English and Spanish (site running)
 python3 scripts/build-virginia-zip-localities.py <tab20_zcta520_county20_natl.txt>   # rebuild the ZIP lookup
 ```
 
@@ -590,9 +606,9 @@ In rough order of size:
 5. **The federal data path.** If the federal service were running, the facts this module
    reads would arrive through the state API's export rather than from a shared graph; the
    module is written so that only the plumbing changes.
-6. **Spanish.** The fourteen Virginia screens carry Spanish (`locales/virginia_es.yaml`), written
+6. **Spanish.** The fifteen Virginia screens carry Spanish (`locales/virginia_es.yaml`), written
    by the project, not reviewed by a translator; Virginia Tax's own Spanish wording would replace it.
-7. **Accessibility verification by people.** axe covers the fourteen screens in both languages,
+7. **Accessibility verification by people.** axe covers the fifteen screens in both languages,
    the combo box, the correction view, the locality error state and the unsigned Send, and finds
    nothing. A screen-reader and keyboard review is still owed.
 8. **Virginia Tax's review** of every figure and citation against its own reading of the Code,

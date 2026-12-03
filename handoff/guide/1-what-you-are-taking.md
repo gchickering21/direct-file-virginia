@@ -11,10 +11,10 @@ application, and [the next page](2-whose-work-is-what.md) draws the line between
 
 | Piece | What it is | Where, under `virginia/direct-file/` |
 |---|---|---|
-| **The rules** | Ten fact modules of XML, one per section of the return, 180 facts in all. Each fact cites its section of Va. Code Title 58.1 and its line of the 2024 Form 760 instructions, and every tax-year figure is in one module, `virginiaConstants.xml`. | `src/main/resources/direct-file/facts/virginia*.xml` |
-| **The screens** | Fourteen screens in English and Spanish. | `flow/your-taxes-virginia.xml`, `locales/virginia_es.yaml` |
+| **The rules** | Ten fact modules of XML, one per section of the return, 184 facts in all. Each fact cites its section of Va. Code Title 58.1 and its line of the 2024 Form 760 instructions, and every tax-year figure is in one module, `virginiaConstants.xml`. | `src/main/resources/direct-file/facts/virginia*.xml` |
+| **The screens** | Fifteen screens in English and Spanish. | `flow/your-taxes-virginia.xml`, `locales/virginia_es.yaml` |
 | **The records stand-in** | A stand-in for Virginia Tax's own records (Lines 20 to 22), keyed by last name and date of birth. | `website-static/data/virginia-records.json`, `website-static/js/virginia-records.js` |
-| **The locality lookup** | A lookup from the federal ZIP code to the locality, so the filer confirms the locality instead of looking it up when the ZIP lies in one city or county. | `website-static/js/virginia-locality.js`, `website-static/data/virginia-zip-localities.json` |
+| **The locality lookup** | A lookup from the federal ZIP code to the locality, so the filer confirms the locality, yes or no, instead of looking it up; the list of 133 appears only on No. | `website-static/js/virginia-locality.js`, `website-static/data/virginia-zip-localities.json` |
 | **The Rules Workbench** | Policy staff change a figure or a rule in plain language, with a source for every number, watch fifteen worked examples rerun, and send the change for a policy approval and an engineering approval. Publishing writes the XML. It needs Node only, with no build step. | `workbench/` (`make workbench`, port 3011) |
 | **The checks** | Six layers, listed below. | `scripts/`, `src/test/` |
 | **The decisions** | Four decision records and the Virginia README, which has one entry per file. | `docs/adr/`, `docs/virginia/README.md` |

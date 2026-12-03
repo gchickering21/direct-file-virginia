@@ -14,7 +14,7 @@ onto that stack as a reference application. Could Virginia build its own return 
 
 **What we did.** We added a Virginia return to the IRS's port, as prototype rules and not a
 full form: Form 760 from Line 1 to Line 36 for a W-2 filer, single or joint, tax year 2024.
-It is ten small XML rule files, one per section of the return, and fourteen screens, in
+It is ten small XML rule files, one per section of the return, and fifteen screens, in
 English and Spanish. Every rule cites its section of Title 58.1 and its line of the
 instructions. Nothing in the IRS's engine or libraries was changed. The change set is one
 patch that applies to a fresh clone of the IRS repository.
@@ -25,13 +25,13 @@ W-2s the employer also filed with Virginia (only those whose box 15 names Virgin
 unemployment benefits subtracted, and the low-income credits claimed, with no question
 asked; estimated and carried-over payments from the state's own records. The resident
 corrects anything wrong, and sees exactly what the correction changed. Then four questions
-nobody reports for them: the locality they lived in on January 1 (proposed from their ZIP
-code), military service, Commonwealth Savers contributions, and untaxed purchases. Then
+nobody reports for them: the locality they lived in on January 1 (shown from their address,
+to confirm), military service, Commonwealth Savers contributions, and untaxed purchases. Then
 the return, signed under the usual declaration.
 
 **What it proves.**
 
-- The federal rules, engine and screens carry over untouched; Virginia is 180 facts beside
+- The federal rules, engine and screens carry over untouched; Virginia is 184 facts beside
   the IRS's 3,030, and every tax-year figure sits in one file a policy analyst can read.
 - Virginia reads only what the federal return already exports to states, enforced by a
   test, so the same module would be fed by the federal state API if it returned.
