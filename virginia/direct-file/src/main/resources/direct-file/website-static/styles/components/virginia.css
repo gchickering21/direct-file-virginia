@@ -385,6 +385,12 @@ body:has(.va-masthead) main a.usa-link {
   }
 }
 
+/* The values in all three tables are plain text even with the workspace on
+   (js/virginia-fact-links.js takes the link off the anchor); this takes off the audit tint and
+   whatever the anchor still draws. */
+.flow table.va-source fg-show { background-color: transparent; }
+.flow table.va-source fact-link a { color: inherit; cursor: inherit; text-decoration: none; }
+
 .flow table.va-source--employer caption::before { background: #4a5b78; content: "W-2"; }
 .flow table.va-source--federal caption::before { content: "IRS"; }
 

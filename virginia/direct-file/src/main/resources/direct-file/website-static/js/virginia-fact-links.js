@@ -20,6 +20,23 @@ function repair (root) {
     const a = link.querySelector('a')
     if (a) a.href = `#${path}`
   }
+  plain(root)
+}
+
+// The three tables on "What Virginia already has" (Virginia's records, the employer's, the federal
+// return's) read as plain text even with the workspace on: their values are records shown to the
+// taxpayer, not figures to inspect.
+// The <fact-link> and its anchor stay in place, because the panel's disable() unwraps every
+// <fg-show> by its parent and grandparent and would tear a row apart if they were gone; the anchor
+// only loses its href and its click handler, so it is neither a link nor a tab stop. The tint and
+// the pointer are taken off in styles/components/virginia.css.
+const PLAIN = '.va-source fact-link a'
+
+function plain (root) {
+  for (const a of root.querySelectorAll(PLAIN)) {
+    a.removeAttribute('href')
+    a.onclick = null
+  }
 }
 
 repair(document)
