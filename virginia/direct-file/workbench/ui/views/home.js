@@ -13,7 +13,7 @@ export function viewHome () {
     for (const c of open.filter(c => c.status === 'review' && !c.approvals.some(a => a.kind === 'policy'))) cards.push(`<a href="#/change/${c.id}"><b>Review change #${c.id}</b><span class="cite">“${esc(c.title)}” by ${esc(personName(c.author))} needs the policy approval</span></a>`)
   }
   if (p.role === 'engineer') {
-    for (const c of open.filter(c => c.status === 'review' && c.author !== p.id && !c.approvals.some(a => a.kind === 'engineering'))) cards.push(`<a href="#/change/${c.id}"><b>Review change #${c.id}</b><span class="cite">“${esc(c.title)}” needs the engineering approval</span></a>`)
+    for (const c of open.filter(c => c.status === 'review' && !c.approvals.some(a => a.kind === 'engineering'))) cards.push(`<a href="#/change/${c.id}"><b>Review change #${c.id}</b><span class="cite">“${esc(c.title)}” needs the engineering approval</span></a>`)
     for (const c of open.filter(c => c.status === 'approved')) cards.push(`<a class="ok" href="#/change/${c.id}"><b>Publish change #${c.id}</b><span class="cite">Both approvals are in.</span></a>`)
     for (const r of S.data.requests.filter(r => r.status === 'open')) cards.push(`<a class="wait" href="#/requests"><b>Request #${r.id}</b><span class="cite">${esc(r.question)}</span></a>`)
   }

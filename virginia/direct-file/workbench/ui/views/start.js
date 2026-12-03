@@ -35,7 +35,7 @@ export function viewStart (tab) {
   const local = edit ? '' : '<span class="pill">For a policy author or an engineer</span>'
   // A sample change waiting for its engineering approval: the shortest way to see a publish.
   const waiting = S.data.changes.find(c => c.status === 'review' && /^Example:/.test(c.title) && c.approvals.some(a => a.kind === 'policy') && !c.approvals.some(a => a.kind === 'engineering'))
-  const engineer = S.data.people.find(p => p.role === 'engineer' && p.id !== waiting?.author)
+  const engineer = S.data.people.find(p => p.role === 'engineer')
 
   const panels = {
     about: `

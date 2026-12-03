@@ -179,9 +179,8 @@ async function act (id, p, body) {
     }
     case 'approve': {
       if (c.status !== 'review') throw fail('Only a change in review can be approved.')
-      if (p.id === c.author) throw fail('You cannot approve your own change. The engineering approval comes from an engineer who did not write it.')
       const kind = p.role === 'engineer' ? 'engineering' : p.role === 'policy-reviewer' ? 'policy' : null
-      if (!kind) throw fail('Approvals come from a policy reviewer and an engineer who is not the author.')
+      if (!kind) throw fail('Approvals come from a policy reviewer and an engineer.')
       if (c.approvals.some(a => a.kind === kind)) throw fail(`This change already has its ${kind} approval.`)
       c.approvals.push({ kind, by: p.id, at: now(), note })
       if (note) c.comments.push({ at: now(), by: p.id, text: note })

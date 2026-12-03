@@ -523,7 +523,7 @@ and no JVM.
 - Rules change in plain language.
 - The worked examples (15, each also run through the independent model) rerun on every edit.
 - Publishing writes the module that holds each fact, the flow and the Spanish. It happens only
-  after a policy reviewer and an engineer who is not the author approve, with a translator's
+  after a policy reviewer and an engineer approve, with a translator's
   approval when words change.
 - What the return cannot model becomes a request to engineering.
 

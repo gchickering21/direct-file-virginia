@@ -3,8 +3,8 @@
 // cannot be clicked around:
 //   - only a draft can be edited, and only by its author (or an engineer helping);
 //   - the figures in the values table are set by a policy author: an engineer's save cannot change them;
-//   - the author cannot approve their own change: the policy approval comes from a reviewer, the
-//     engineering approval from an engineer who is not the author;
+//   - a change needs two approvals from two people: the policy approval from a reviewer, who never
+//     writes a change, and the engineering approval from the engineer;
 //   - a draft cannot go to review while another open change edits the same fact;
 //   - everything the page saves is checked here: a value must fit its type, a rule must be one
 //     well-formed <Derived> of known operators, and the spliced file must fit the schema;
@@ -236,9 +236,8 @@ export async function act (id, body) {
       }
       case 'approve': {
         if (c.status !== 'review') throw new HttpError(409, 'Only a change in review can be approved.')
-        if (p.id === c.author) throw new HttpError(403, 'You cannot approve your own change. The engineering approval comes from an engineer who did not write it.')
         const kind = p.role === 'engineer' ? 'engineering' : p.role === 'policy-reviewer' ? 'policy' : null
-        if (!kind) throw new HttpError(403, 'Approvals come from a policy reviewer and an engineer who is not the author.')
+        if (!kind) throw new HttpError(403, 'Approvals come from a policy reviewer and an engineer.')
         if (c.approvals.some(a => a.kind === kind)) throw new HttpError(409, `This change already has its ${kind} approval.`)
         c.approvals.push({ kind, by: p.id, at: now(), note })
         if (note) c.comments.push({ at: now(), by: p.id, text: note })

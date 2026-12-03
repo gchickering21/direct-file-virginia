@@ -50,9 +50,9 @@ export function viewChange (id) {
   const approvalBox = kind => {
     const a = c.approvals.find(x => x.kind === kind)
     const role = { policy: 'policy-reviewer', engineering: 'engineer' }[kind]
-    const canApprove = c.status === 'review' && p.role === role && !mine && !a
+    const canApprove = c.status === 'review' && p.role === role && !a
     return `<div class="appr ${a ? 'done' : ''}"><h4>${{ policy: 'Policy review', engineering: 'Engineering review' }[kind]} ${a ? '<span class="pill ok">Approved</span>' : canApprove ? '<span class="pill">Your turn</span>' : ''}</h4>
-      <p>${a ? `${esc(personName(a.by))}, ${new Date(a.at).toLocaleString()}${a.note ? `: “${esc(a.note)}”` : ''}` : kind === 'policy' ? 'Does it say what the law says?' : `Are the code, tests and screens sound?${mine && p.role === 'engineer' ? ' Another engineer gives this one: you wrote the change.' : ''}`}</p>
+      <p>${a ? `${esc(personName(a.by))}, ${new Date(a.at).toLocaleString()}${a.note ? `: “${esc(a.note)}”` : ''}` : kind === 'policy' ? 'Does it say what the law says?' : 'Are the code, tests and screens sound?'}</p>
       ${canApprove ? `<div class="add-row" style="margin-top:8px"><button class="btn ok sm" data-act="approve" data-id="${c.id}">Approve</button><button class="btn sec sm" data-act="request-changes" data-id="${c.id}">Ask for changes</button></div>` : ''}</div>`
   }
   const actions = []

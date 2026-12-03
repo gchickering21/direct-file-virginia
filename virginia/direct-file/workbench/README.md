@@ -40,17 +40,18 @@ The port is 3011 because 3008 is the site and 3009 is Author Mode (`AUTHOR_PORT`
 
 ## How it is used
 
-Pick who you are in the top right, and the tax year you are looking at beside the title. Four
+Pick who you are in the top right, and the tax year you are looking at beside the title. Three
 fictional people stand for the three roles ([data/people.json](data/people.json)):
 
 | Role | Can |
 |---|---|
 | Policy author (Morgan T.) | Start a change (from the law or by title), set values by year, edit rules, add questions, edit screen text, write worked examples, ask engineering for what the return cannot model, send a draft for review |
 | Policy reviewer (Jordan R.) | Give the policy approval: does it say what the law says? |
-| Engineer (Alex K., Sam P.) | Edit rules, questions and screen text too, but not the values by year, which a policy author sets; give the engineering approval, publish, and build what was requested |
+| Engineer (Alex K.) | Edit rules, questions and screen text too, but not the values by year, which a policy author sets; give the engineering approval, publish, and build what was requested |
 
-There are two engineers because the engineering approval must come from an engineer who is not the
-author. With one, a change an engineer started could never be published.
+Every change is seen by two people, the policy reviewer and the engineer, whoever wrote it. The
+engineer gives the engineering approval on a change they started too; the policy approval is the
+second pair of eyes.
 
 The work goes like this:
 
@@ -112,8 +113,8 @@ The work goes like this:
    changed file would not fit its schema (the facts' `FactDictionaryModule.rng`, the flow's
    `FlowConfig.rng`), a value has no source, a new question has no law, the draft waits on a request,
    or another open change already edits one of the same facts (one change per fact at a time).
-7. **Approvals.** The reviewer reads the plain summary; the engineer reads the code diff. The author cannot approve their own
-   change, whichever role they have. The rail across the top of the change shows where it is: draft,
+7. **Approvals.** The reviewer reads the plain summary; the engineer reads the code diff. Both approvals are
+   needed, from two people. The rail across the top of the change shows where it is: draft,
    checks, approvals, publish (or pull request), built into which season's site, live when.
 8. **Publish** (an engineer). The server applies the change to the files *as they are at that
    moment*, reruns every example, reads the files once more, and writes nothing unless all of that

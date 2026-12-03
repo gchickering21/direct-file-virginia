@@ -102,8 +102,8 @@ answers them and fixes the scope as it now stands.
 
 10. **The workbench is the policy-staff tool** (`workbench/`, `make workbench`, port 3011).
     Policy staff change a value or a rule in plain language, with a source for every
-    number; the worked examples rerun on every edit; a policy reviewer and an engineer who
-    is not the author approve; publishing splices the change into `virginia.xml` and
+    number; the worked examples rerun on every edit; a policy reviewer and an engineer
+    approve; publishing splices the change into `virginia.xml` and
     reruns everything. Engineering owns the screens, through the workbench's requests.
     `workbench/README.md` is its record.
 

@@ -1,5 +1,5 @@
 {
-  "$comment": "Who can act in the workbench. Fictional people for the prototype; roles are what matter. policy-author starts changes, policy-reviewer gives the policy approval, engineer gives the engineering approval, publishes, and builds requests. Two engineers, because the engineering approval must come from an engineer who is not the author: with one, a change an engineer starts could never be published.",
+  "$comment": "Who can act in the workbench. Fictional people for the prototype; roles are what matter. policy-author starts changes, policy-reviewer gives the policy approval, engineer gives the engineering approval, publishes, and builds requests. One person per role: every change is seen by two people, the policy reviewer and the engineer, whoever wrote it.",
   "people": [
     {
       "id": "mt",
@@ -17,12 +17,6 @@
       "id": "ak",
       "name": "Alex K.",
       "initials": "AK",
-      "role": "engineer"
-    },
-    {
-      "id": "sp",
-      "name": "Sam P.",
-      "initials": "SP",
       "role": "engineer"
     }
   ]
