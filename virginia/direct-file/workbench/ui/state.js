@@ -35,6 +35,9 @@ export const STATUS = { draft: ['Draft', 'warn'], review: ['In review', 'blue'],
 // call is answered in the browser by ui/local.js: a visitor can make changes, kept in that browser only.
 export const STATIC = typeof window !== 'undefined' && window.WB_STATIC ? window.WB_STATIC : null
 export const canEdit = () => ['policy-author', 'engineer'].includes(me().role)
+// The figures in the values table are policy: an author sets them. An engineer reads them, and still
+// edits rules, questions and words. The server holds the same line (lib/workflow.mjs, updateChange).
+export const canSetValues = () => me().role === 'policy-author'
 
 export async function api (method, url, body) {
   if (STATIC) return (await import('./local.js')).api(method, url, body, S.me)

@@ -47,7 +47,7 @@ fictional people stand for the three roles ([data/people.json](data/people.json)
 |---|---|
 | Policy author (Morgan T.) | Start a change (from the law or by title), set values by year, edit rules, add questions, edit screen text, write worked examples, ask engineering for what the return cannot model, send a draft for review |
 | Policy reviewer (Jordan R.) | Give the policy approval: does it say what the law says? |
-| Engineer (Alex K., Sam P.) | Edit too, give the engineering approval, publish, and build what was requested |
+| Engineer (Alex K., Sam P.) | Edit rules, questions and screen text too, but not the values by year, which a policy author sets; give the engineering approval, publish, and build what was requested |
 
 There are two engineers because the engineering approval must come from an engineer who is not the
 author. With one, a change an engineer started could never be published.

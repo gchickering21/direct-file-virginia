@@ -454,6 +454,17 @@ export function applyBaselineEdits (baseline, change) {
   return out
 }
 
+/**
+ * The figures a change sets in the values table, in a form two saves can be compared by: only a
+ * policy author sets them, so a save by anyone else must leave this unchanged.
+ */
+export function valueEditsKey (edits) {
+  const t = x => String(x ?? '').trim()
+  return JSON.stringify((edits || []).filter(e => e.type === 'value' || e.type === 'schedule')
+    .map(e => [e.path, e.type === 'value' ? t(e.to) : t(e.base), (e.type === 'schedule' ? e.steps || [] : []).map(x => `${x.year}=${t(x.value)}`).sort()])
+    .sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
+}
+
 /** The edits that undo a published change, as a new change's edits. */
 export function revertEdits (change) {
   const out = []

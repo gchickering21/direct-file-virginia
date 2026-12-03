@@ -3,7 +3,7 @@
 import { literalLabel, money } from '../model.js'
 import { activeChange } from '../draft.js'
 import { refresh } from '../shell.js'
-import { $, S, api, cite, esc, setYear, toast } from '../state.js'
+import { $, S, api, canSetValues, cite, esc, setYear, toast } from '../state.js'
 
 export function lawDialog () {
   const d = $('#dialog')
@@ -52,7 +52,7 @@ export function proposalsPanel (c) {
   const rows = []
   for (const v of p.values) {
     const done = c.edits.find(e => (e.type === 'schedule' || e.type === 'value') && e.path === v.path)
-    rows.push(`<div class="touch"><span class="box ${done ? 'on' : ''}">${done ? '✓' : ''}</span><div><b>Value: ${esc(v.name)}</b><span class="cite">now ${esc(literalLabel(v.tag, v.current))}${v.candidates.length ? ` · the text says ${v.candidates.map(x => esc(literalLabel(v.tag, x))).join(' or ')}` : ''} · ${esc(v.why)}</span>${mine ? `<span class="goes">${v.candidates.map(x => `<button class="btn quiet sm" data-act="propose-value" data-path="${esc(v.path)}" data-value="${esc(x)}" data-year="${year}">Set ${esc(literalLabel(v.tag, x))} from ${year}</button>`).join('')}<a href="#/values">Values table →</a></span>` : ''}</div><div class="tail"><span class="pill ok">Value</span><span class="who">You</span></div></div>`)
+    rows.push(`<div class="touch"><span class="box ${done ? 'on' : ''}">${done ? '✓' : ''}</span><div><b>Value: ${esc(v.name)}</b><span class="cite">now ${esc(literalLabel(v.tag, v.current))}${v.candidates.length ? ` · the text says ${v.candidates.map(x => esc(literalLabel(v.tag, x))).join(' or ')}` : ''} · ${esc(v.why)}</span>${mine ? `<span class="goes">${!canSetValues() ? '' : v.candidates.map(x => `<button class="btn quiet sm" data-act="propose-value" data-path="${esc(v.path)}" data-value="${esc(x)}" data-year="${year}">Set ${esc(literalLabel(v.tag, x))} from ${year}</button>`).join('')}<a href="#/values">Values table →</a></span>` : ''}</div><div class="tail"><span class="pill ok">Value</span><span class="who">You</span></div></div>`)
   }
   for (const w of p.words) {
     const done = c.edits.find(e => e.type === 'text' && e.route === w.route && e.before === w.inner)

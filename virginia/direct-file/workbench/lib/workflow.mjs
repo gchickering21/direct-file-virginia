@@ -2,6 +2,7 @@
 // goes to review and again before it is published. The rules live here, not in the browser, so they
 // cannot be clicked around:
 //   - only a draft can be edited, and only by its author (or an engineer helping);
+//   - the figures in the values table are set by a policy author: an engineer's save cannot change them;
 //   - the author cannot approve their own change: the policy approval comes from a reviewer, the
 //     engineering approval from an engineer who is not the author;
 //   - a draft cannot go to review while another open change edits the same fact;
@@ -23,7 +24,9 @@ import { coverage, exportContract, lineFacts } from './reports.mjs'
 import { runExamples, scanFacts } from './sandbox.js'
 import { AUDIT_FILE, HttpError, OPEN, audit, auditEntries, list, load, nextId, now, people, person, save, withLock } from './store.mjs'
 import { COMMON_TAGS, FACT_PATH_RE, ValidationError, checkChangeFields, checkDerived, haveXmllint, schemaError, tagsIn } from './validate.mjs'
-import { applyBaselineEdits, applyChange, applyExampleEdits, lineDiff, revertEdits, valueLiteral } from './xml-edit.js'
+import { applyBaselineEdits, applyChange, applyExampleEdits, lineDiff, revertEdits, valueEditsKey, valueLiteral } from './xml-edit.js'
+
+const VALUES_ARE_POLICY = 'A policy author sets the values. An engineer edits the rules, questions and words of a draft, not its figures.'
 
 export const GIT_COMMIT = process.env.WORKBENCH_GIT_COMMIT === '1'
 // WORKBENCH_GIT_PR=1: each publish goes on its own branch, is pushed, and opens a pull request with gh.
@@ -125,6 +128,7 @@ export function updateChange (id, body) {
     if (!body.change || typeof body.change !== 'object') throw new HttpError(400, 'Nothing to save.')
     const src = readSources()
     const fields = checkChangeFields(body.change, { literalTag: literalTagIn(src), allowedTags: allowedTagsIn(src) })
+    if ('edits' in fields && p.role !== 'policy-author' && valueEditsKey(fields.edits) !== valueEditsKey(c.edits)) throw new HttpError(403, VALUES_ARE_POLICY)
     Object.assign(c, fields)
     c.updated = now()
     save('changes', c)

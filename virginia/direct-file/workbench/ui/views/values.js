@@ -7,10 +7,11 @@ import { lineName } from '../chips.js'
 import { activeChange, draftFiles, ensureDraft, published, saveSoon } from '../draft.js'
 import { differences, run } from '../runner.js'
 import { render } from '../shell.js'
-import { S, canEdit, cite, esc, explain, normalizeAmount, toast, validAmount } from '../state.js'
+import { S, canSetValues, cite, esc, explain, normalizeAmount, toast, validAmount } from '../state.js'
 
 const YEARS = () => { const y0 = S.data.siteYear; const set = new Set([y0, y0 + 1, y0 + 2, y0 + 3]); for (const f of S.model.facts.values()) for (const s of f.schedule?.steps || []) set.add(s.year); if (S.year) set.add(S.year); return [...set].sort() }
 const yearLabel = y => `Tax year ${y}`
+export const VALUES_ARE_POLICY = 'A policy author sets the values; an engineer reads them here.'
 const seasonOf = y => `${y} season (opens Jan ${y + 1})`
 
 export function impactPanelBody () {
@@ -65,10 +66,10 @@ export function viewYears () {
       const prev = i > 0 ? valueAt(sched, years[i - 1]) : null
       const ends = prev !== null && Number(prev) !== 0 && Number(v) === 0 && set
       const label = literalLabel(sched.tag, v)
-      return `<td class="num yr ${changed ? 'edited' : ''}">${canEdit() ? `<input class="val ${changed ? 'edited' : ''} ${set ? 'set' : 'carry'}" data-act="year-cell" data-path="${esc(f.path)}" data-year="${y}" data-tag="${sched.tag}" value="${esc(set ? v : '')}" placeholder="${esc(set ? '' : '→ ' + label)}" aria-label="${esc(f.name)}, ${y}" title="${set ? 'Set for ' + y : 'Carried forward from the year before; type to set it'}">` : `<span class="${set ? 'set' : 'carry'}">${esc(label)}</span>`}${ends ? '<span class="ends">ends</span>' : ''}</td>`
+      return `<td class="num yr ${changed ? 'edited' : ''}">${canSetValues() ? `<input class="val ${changed ? 'edited' : ''} ${set ? 'set' : 'carry'}" data-act="year-cell" data-path="${esc(f.path)}" data-year="${y}" data-tag="${sched.tag}" value="${esc(set ? v : '')}" placeholder="${esc(set ? '' : '→ ' + label)}" aria-label="${esc(f.name)}, ${y}" title="${set ? 'Set for ' + y : 'Carried forward from the year before; type to set it'}">` : `<span class="${set ? 'set' : 'carry'}">${esc(label)}</span>`}${ends ? '<span class="ends">ends</span>' : ''}</td>`
     }).join('')
     return `${head}<tr class="${e ? 'changed' : ''}">
-      <td><b>${esc(f.name)}</b>${e ? `<br><button class="btn quiet sm" data-act="year-undo" data-path="${esc(f.path)}">undo</button>` : ''}<br><span class="cite">${[cite(f.citation), feedsLink(f)].filter(Boolean).join(' · ')}</span></td>
+      <td><b>${esc(f.name)}</b>${e && canSetValues() ? `<br><button class="btn quiet sm" data-act="year-undo" data-path="${esc(f.path)}">undo</button>` : ''}<br><span class="cite">${[cite(f.citation), feedsLink(f)].filter(Boolean).join(' · ')}</span></td>
       ${cells}
       <td class="cite">${esc(f.literal.tag === 'Rational' ? 'rate' : f.literal.tag === 'Dollar' ? 'dollars' : f.literal.tag.toLowerCase())}</td>
     </tr>`
@@ -76,16 +77,16 @@ export function viewYears () {
   const eff = c?.law?.effectiveYear
   return `
     <div class="toolbar"><div><h1>Values by tax year</h1>
-      <p class="sub" style="margin:0">The amounts, rates and limits the rules use, one column per tax year.${canEdit() ? ' Type into a year to change a figure from that year on.' : ''}</p></div>
+      <p class="sub" style="margin:0">The amounts, rates and limits the rules use, one column per tax year.${canSetValues() ? ' Type into a year to change a figure from that year on.' : ''}</p></div>
       <div class="acts">${eff ? `<span class="pill warn">This change: ${yearLabel(eff)} and after</span>` : ''}</div></div>
     ${valuesExample(values, years)}
     <div class="split">
       <div>
         <table class="grid years"><thead><tr><th>Value</th>${years.map(y => `<th class="num">${y}${y === S.data.siteYear ? '<br><span class="cite">live site</span>' : y === eff ? '<br><span class="cite">this change</span>' : ''}</th>`).join('')}<th>Kind</th></tr></thead><tbody>${rows}</tbody></table>
-        ${canEdit() ? '<p class="cite">Type a rate as a decimal (0.0575 for 5.75%) or a fraction. To end a value after a year, set the next year to 0.</p>' : ''}
+        ${canSetValues() ? '<p class="cite">Type a rate as a decimal (0.0575 for 5.75%) or a fraction. To end a value after a year, set the next year to 0.</p>' : ''}
       </div>
       <div class="stack">
-        ${c ? sourcePanelFor(c) : canEdit() ? '<div class="panel"><div class="panel-h">No draft open</div><div class="panel-b">Edit any value to start a change, or <button class="btn quiet sm" data-act="new-change">start one from the law</button>. Nothing is published until it is reviewed.</div></div>' : ''}
+        ${c ? sourcePanelFor(c) : canSetValues() ? '<div class="panel"><div class="panel-h">No draft open</div><div class="panel-b">Edit any value to start a change, or <button class="btn quiet sm" data-act="new-change">start one from the law</button>. Nothing is published until it is reviewed.</div></div>' : ''}
         ${seasonPanel(c)}
         <div class="panel" id="impact-panel">${impactPanelBody()}</div>
         ${c?.edits.some(e => e.type === 'schedule') ? `<div class="panel"><div class="panel-h">The same change as code <span class="pill">engineer's view</span></div><div class="panel-b">${c.edits.filter(e => e.type === 'schedule').slice(0, 1).map(e => `<p class="cite" style="margin:0 0 6px"><code>${esc(e.path)}</code></p><pre class="xml">${esc(scheduleDerived({ tag: e.tag, base: e.base, steps: e.steps }))}</pre>`).join('')}</div></div>` : ''}
@@ -109,7 +110,7 @@ function valuesExample (values, years) {
   const now = literalLabel(f.schedule.tag, valueAt(f.schedule, y0))
   const carried = !f.schedule.steps.some(s => s.year === y1)
   const name = `“${esc(shortName(f.name))}”`
-  const example = canEdit()
+  const example = canSetValues()
     ? `To change ${name} for ${y1}, type the new amount in the ${y1} column of its row. ${y0} keeps ${esc(now)}.`
     : `${name} is ${esc(now)} for ${y0}. ${carried ? `No law has changed it for ${y1}, so ${y1} shows the same figure in grey.` : `A law sets a new figure for ${y1}.`}`
   return explain(example, '<span class="set">Bold</span>: set by a law for that year. <span class="carry">Grey</span>: carried forward from the year before.')
@@ -117,6 +118,8 @@ function valuesExample (values, years) {
 
 function sourcePanelFor (c) {
   const needs = c.edits.some(e => e.type === 'value' || e.type === 'schedule')
+  // Read-only for whoever cannot set the figures: the source says where the figures come from.
+  if (!canSetValues()) return c.source?.citation || c.source?.effective ? `<div class="panel"><div class="panel-h">Source for this change</div><div class="panel-b">${c.source.citation ? `<p style="margin:0 0 6px">${cite(c.source.citation)}</p>` : ''}${c.source.effective ? `<p class="cite" style="margin:0">Effective for ${esc(c.source.effective)}</p>` : ''}</div></div>` : ''
   return `<div class="panel"><div class="panel-h">Source for this change ${needs && !c.source?.citation ? '<span class="pill warn">Required</span>' : ''}</div><div class="panel-b">
     <div class="field-row"><label for="src-cite" style="font-size:13px">Where do the new values come from?</label><input type="text" id="src-cite" data-act="source" data-key="citation" value="${esc(c.source?.citation)}" style="width:100%" placeholder="e.g. 2026 Acts of Assembly, ch. 412"></div>
     <div class="field-row" style="margin:0"><label for="src-eff" style="font-size:13px">Effective for</label><input type="text" id="src-eff" data-act="source" data-key="effective" value="${esc(c.source?.effective)}" style="width:100%" placeholder="e.g. taxable years beginning on or after January 1, 2026"></div>
@@ -143,6 +146,7 @@ function scheduleFromEdit (e, f) {
 }
 
 export async function yearCell (t) {
+  if (!canSetValues()) { toast(VALUES_ARE_POLICY, true); render(); return }
   const f = S.model.facts.get(t.dataset.path)
   const year = Number(t.dataset.year)
   let v = t.value.trim()

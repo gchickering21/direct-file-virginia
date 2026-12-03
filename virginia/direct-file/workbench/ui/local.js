@@ -15,7 +15,7 @@
 // copy; the live Workbench talks to its server.
 
 import { proposeParts } from '../lib/law.js'
-import { applyBaselineEdits, applyChange, applyExampleEdits, lineDiff, revertEdits } from '../lib/xml-edit.js'
+import { applyBaselineEdits, applyChange, applyExampleEdits, lineDiff, revertEdits, valueEditsKey } from '../lib/xml-edit.js'
 import { run } from './runner.js'
 
 const KEY = 'wb-try'
@@ -143,6 +143,7 @@ async function updateChange (id, p, body) {
   if (c.status !== 'draft') throw fail('Only a draft can be edited. Ask for changes to send it back.')
   if (p.id !== c.author && p.role !== 'engineer') throw fail('Only the author, or an engineer helping, can edit this draft.')
   if (!body.change || typeof body.change !== 'object') throw fail('Nothing to save.')
+  if ('edits' in body.change && p.role !== 'policy-author' && valueEditsKey(body.change.edits) !== valueEditsKey(c.edits)) throw fail('A policy author sets the values. An engineer edits the rules, questions and words of a draft, not its figures.')
   for (const k of ['title', 'summary', 'source', 'edits', 'exampleEdits', 'requestIds']) if (k in body.change) c[k] = copy(body.change[k])
   c.updated = now()
   return keep()

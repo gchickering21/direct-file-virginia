@@ -7,7 +7,7 @@ import { askText, pickerDialog } from './dialogs.js'
 import { activeChange, cancelPendingSave, ensureDraft, saveSoon, setActive } from './draft.js'
 import { paintImpact } from './runner.js'
 import { refresh, render } from './shell.js'
-import { $, S, STATIC, api, me, setYear, toast } from './state.js'
+import { $, S, STATIC, api, canSetValues, me, setYear, toast } from './state.js'
 import { acceptExample, exampleDialog } from './views/examples.js'
 import { lawDialog } from './views/law.js'
 import { questionAct, questionInput } from './views/questions.js'
@@ -93,7 +93,8 @@ document.addEventListener('click', async e => {
     else if (act === 'new-change') lawDialog()
     else if (act.startsWith('q-')) await questionAct(act, b)
     else if (act === 'bind') await bindFigure(b)
-    else if (act === 'year-undo') { const c = activeChange(); c.edits = c.edits.filter(x => !((x.type === 'value' || x.type === 'schedule') && x.path === b.dataset.path)); saveSoon(c); render() } else if (act === 'text-undo') { const c = activeChange(); c.edits = c.edits.filter(x => !(x.type === 'text' && x.route === b.dataset.route && x.before === b.dataset.before)); saveSoon(c); render() } else if (act === 'propose-value') {
+    else if (act === 'year-undo') { if (!canSetValues()) return; const c = activeChange(); c.edits = c.edits.filter(x => !((x.type === 'value' || x.type === 'schedule') && x.path === b.dataset.path)); saveSoon(c); render() } else if (act === 'text-undo') { const c = activeChange(); c.edits = c.edits.filter(x => !(x.type === 'text' && x.route === b.dataset.route && x.before === b.dataset.before)); saveSoon(c); render() } else if (act === 'propose-value') {
+      if (!canSetValues()) return
       const c = await ensureDraft()
       if (!c) return
       const f = S.model.facts.get(b.dataset.path)
