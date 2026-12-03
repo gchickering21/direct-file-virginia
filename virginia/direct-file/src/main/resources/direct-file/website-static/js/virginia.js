@@ -1,6 +1,6 @@
 // Everything Virginia that runs in the browser, imported once by fg-components.js so the IRS's file
 // carries one line for the state. Each script does one thing, on /your-taxes/virginia/ routes only
-// (the demo link and the start link are the two that act on every route), and none writes a fact except sign (the declaration) and save (resume from a file); their words
+// (the demo link and the start link are the two that act on every route), and none writes a fact except sign (the declaration); their words
 // come from the locale through virginia-strings.js (the <template id="va-strings"> in
 // fragments/js-templates.html), never from these files.
 
@@ -19,7 +19,7 @@ import './virginia-locality.js'
 import './virginia-combo-box.js'
 // The sign screen's Send button and declaration box.
 import './virginia-sign.js'
-// Download your answers on the summary; resume from a file on the intro.
+// Download your answers on the summary.
 import './virginia-save.js'
 // The page h1 on Virginia routes.
 import './virginia-chrome.js'

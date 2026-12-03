@@ -79,8 +79,7 @@ Virginia has no local income tax, so locality enters the return only here.
 Fifteen screens, shown only to a filer who answered Virginia on the federal residence question.
 In order:
 
-1. **The handoff** from the federal answers to Virginia: the scope paragraph behind a
-   disclosure, a "Start my Virginia return" lead, and "Resume from a file".
+1. **The handoff** from the federal answers to Virginia, with a "Start my Virginia return" lead.
 2. **What Virginia already has**, as cards by source: Virginia Tax's own records first (with a
    card saying whether the records stand-in found a match), then the W-2s the employer filed
    with Virginia and the IRS, then the federal return.
@@ -232,13 +231,12 @@ screen, federal and Virginia, carries a "Back to the start page" link at the top
 words come from `virginia.ui.back-to-start` through a template in `fragments/js-templates.html`.
 A page reached any other way has no such link. Presentation only; it writes no fact.
 
-### Sign, save, resume: `website-static/js/virginia-sign.js`, `website-static/js/virginia-save.js`
+### Sign, save: `website-static/js/virginia-sign.js`, `website-static/js/virginia-save.js`
 
 The sign screen's "Send to Virginia Tax" button refuses without the declaration box checked.
 Otherwise it sets `/vaDeclarationSigned`, the one fact it writes; nothing leaves the browser.
 "Download your answers" on the summary writes the serialized Fact Graph (what the Scenario modal
-copies) as a file, and "Resume from a file" on the intro loads one back through the runtime's
-`loadFactGraph()`.
+copies) as a file.
 
 ### The Spanish: `locales/virginia_es.yaml`, `scripts/merge-virginia-es.py`, `locales/en.yaml` and `locales/es.yaml` (`virginia.*`)
 

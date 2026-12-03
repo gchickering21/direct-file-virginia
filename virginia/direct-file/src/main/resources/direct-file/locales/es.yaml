@@ -268,4 +268,3 @@ virginia:
       need-declaration: Marque primero la casilla de la declaración. Virginia Tax no puede aceptar una declaración sin firmar.
     save:
       filename: respuestas-declaracion-virginia.json
-      resume-error: Ese archivo no es un archivo de respuestas de este prototipo. Descargue uno desde la pantalla de revisión y elíjalo aquí.

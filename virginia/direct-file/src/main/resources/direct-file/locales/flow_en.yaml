@@ -16640,23 +16640,6 @@
   p-45ca08: <strong>Demonstration only.</strong> This is a class project showing how
     a state return could be computed from the federal return on the IRS's published
     code. It is not an IRS or Virginia Tax service and files nothing.
-  fg-detail-32e52d:
-    summary: What this prototype covers, and what it leaves out
-    p-f8ba4d: 'What this prototype covers: the standard deduction, exemptions, the
-      age deduction, the filing threshold, the rate schedule, withholding, four Schedule
-      ADJ items (unemployment benefits, military basic pay, military benefits and
-      Commonwealth Savers contributions), the Credit for Low-Income Individuals and
-      both Virginia Earned Income Credits, the locality code and the consumer''s use
-      tax (Va. Code §§ 58.1-320, 58.1-321, 58.1-322.02, 58.1-322.03, 58.1-339.8).
-      What it leaves out: itemized deductions, the other additions and subtractions,
-      the other credits, part-year and nonresident returns, married filing separately,
-      the spouse tax adjustment, and a spouse''s own military pay or Commonwealth
-      Savers contributions.'
-  fg-detail-019666:
-    summary: Started on another device?
-    p-e48b80: Choose the answers file you downloaded from the review screen. It replaces
-      everything entered here with what is in the file.
-    button-4658a2: Resume from a file
 /your-taxes/virginia/virginia-known:
   title: What Virginia already has
   h2-a78825: Here is what Virginia already has
@@ -17499,9 +17482,8 @@
   p-d623bc: <strong>Virginia Tax</strong> answers questions about this return, not
     the IRS.
   h3-1c8ae7: Keep a copy
-  p-801bf8: Print this page as your record of the return, or download the answers
-    file this prototype keeps in your browser; the first Virginia screen can resume
-    from it on another device.
+  p-2167d6: Print this page as your record of the return, or download the answers
+    file this prototype keeps in your browser.
   button-59d4a6: Print this return
   button-04d9c6: Download your answers
 /your-taxes/virginia/virginia-sign:

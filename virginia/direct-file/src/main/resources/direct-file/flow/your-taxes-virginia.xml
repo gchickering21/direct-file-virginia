@@ -31,15 +31,6 @@
         </table>
         <p class="va-lead" condition="/vaReturnIsOffered" operator="isTrue"><a href="../virginia-known/" class="usa-button">Start my Virginia return</a></p>
         <p class="va-fineprint"><strong>Demonstration only.</strong> This is a class project showing how a state return could be computed from the federal return on the IRS's published code. It is not an IRS or Virginia Tax service and files nothing.</p>
-        <fg-detail heading-tag="h3" class="va-scope">
-          <summary>What this prototype covers, and what it leaves out</summary>
-          <p>What this prototype covers: the standard deduction, exemptions, the age deduction, the filing threshold, the rate schedule, withholding, four Schedule ADJ items (unemployment benefits, military basic pay, military benefits and Commonwealth Savers contributions), the Credit for Low-Income Individuals and both Virginia Earned Income Credits, the locality code and the consumer's use tax (Va. Code §§ 58.1-320, 58.1-321, 58.1-322.02, 58.1-322.03, 58.1-339.8). What it leaves out: itemized deductions, the other additions and subtractions, the other credits, part-year and nonresident returns, married filing separately, the spouse tax adjustment, and a spouse's own military pay or Commonwealth Savers contributions.</p>
-        </fg-detail>
-        <fg-detail heading-tag="h3" class="va-resume">
-          <summary>Started on another device?</summary>
-          <p>Choose the answers file you downloaded from the review screen. It replaces everything entered here with what is in the file.</p>
-          <button type="button" class="usa-button usa-button--outline" onclick="vaResumeFromFile()">Resume from a file</button>
-        </fg-detail>
       </div>
     </section>
   </page>
@@ -615,7 +606,7 @@
         <p class="va-fineprint">Each line names the law it comes from. Lines not shown are out of scope for this prototype and taken as $0. Nothing here is filed.</p>
         <p class="va-note"><strong>Virginia Tax</strong> answers questions about this return, not the IRS.</p>
         <h3 class="va-keep-heading">Keep a copy</h3>
-        <p class="va-fineprint">Print this page as your record of the return, or download the answers file this prototype keeps in your browser; the first Virginia screen can resume from it on another device.</p>
+        <p class="va-fineprint">Print this page as your record of the return, or download the answers file this prototype keeps in your browser.</p>
         <button type="button" class="usa-button usa-button--outline va-print-button" onclick="window.print()">Print this return</button>
         <button type="button" class="usa-button usa-button--outline va-download-button" onclick="vaDownloadAnswers()">Download your answers</button>
       </div>

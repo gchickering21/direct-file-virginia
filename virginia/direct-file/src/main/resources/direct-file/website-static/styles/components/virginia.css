@@ -583,17 +583,11 @@ body:has(.va-masthead) main a.usa-link {
   font-size: var(--font-size-2xs);
 }
 
-/* ---------- The intro: the lead, the scope disclosure, resume ---------- */
+/* ---------- The intro: the lead ---------- */
 
 .flow p.va-lead {
   margin: 1.5rem 0 1rem;
   a.usa-button { color: white; }
-}
-
-.flow details.fg-detail.va-scope,
-.flow details.fg-detail.va-resume {
-  font-size: var(--font-size-xs);
-  > summary h3 { font-size: var(--font-size-sm); }
 }
 
 /* ---------- What is known: the records card ---------- */

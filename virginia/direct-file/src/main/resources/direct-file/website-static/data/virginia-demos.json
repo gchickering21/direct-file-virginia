@@ -19,7 +19,7 @@
       "place": "Richmond",
       "line": "Riley Rappahannock, Richmond, single, 33k, owes $698",
       "household": "single, $33k",
-      "shows": "the plain case; $200 of estimated payments from Virginia's records on Lines 20 to 22",
+      "shows": "a wage earner who made estimated payments during the year",
       "result": {
         "kind": "owes",
         "amount": 698
@@ -131,7 +131,7 @@
       "place": "Charlottesville",
       "line": "Morgan Shenandoah, Charlottesville, 65, 56k, owes $1,522",
       "household": "65, $56k",
-      "shows": "the age deduction and its phase-out; the Commonwealth Savers deduction",
+      "shows": "a filer aged 65 who saves in a Commonwealth Savers account",
       "result": {
         "kind": "owes",
         "amount": 1522
@@ -250,7 +250,7 @@
       "place": "Norfolk",
       "line": "Jordan Elizabeth, Norfolk, head of household, 20k, refund $505",
       "household": "head of household, $20k",
-      "shows": "the refundable earned income credit and the unemployment subtraction, neither asked for; the locality filled in from the address, to confirm",
+      "shows": "a low-income foster parent who received unemployment benefits",
       "result": {
         "kind": "refund",
         "amount": 505
@@ -360,7 +360,7 @@
       "place": "Williamsburg",
       "line": "Taylor York, Williamsburg, active duty, 27k, refund $151",
       "household": "single, on active duty, $27k",
-      "shows": "the military basic pay subtraction; a ZIP that crosses three localities, so the screen names the one on the address",
+      "shows": "a service member on active duty",
       "result": {
         "kind": "refund",
         "amount": 151

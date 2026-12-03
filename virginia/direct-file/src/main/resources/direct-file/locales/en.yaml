@@ -298,4 +298,3 @@ virginia:
       need-declaration: Check the declaration box first. Virginia Tax cannot accept an unsigned return.
     save:
       filename: virginia-return-answers.json
-      resume-error: That file is not an answers file from this prototype. Download one from the review screen and choose it here.

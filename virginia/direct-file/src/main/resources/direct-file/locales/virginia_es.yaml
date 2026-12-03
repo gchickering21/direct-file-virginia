@@ -37,21 +37,6 @@
   p-45ca08: <strong>Solo demostración.</strong> Este es un proyecto de clase que muestra cómo una declaración estatal podría
     calcularse a partir de la declaración federal con el código publicado por el IRS. No es un servicio del IRS ni de Virginia
     Tax y no presenta nada.
-  fg-detail-32e52d:
-    summary: Lo que cubre este prototipo y lo que deja fuera
-    p-f8ba4d: 'Lo que cubre este prototipo: la deducción estándar, las exenciones, la deducción por edad, el umbral de presentación,
-      la tabla de tasas, la retención, cuatro partidas del Anexo ADJ (beneficios por desempleo, sueldo básico militar, beneficios
-      militares y aportes a Commonwealth Savers), el Crédito para Personas de Bajos Ingresos y los dos Créditos por Ingreso
-      del Trabajo de Virginia, el código de localidad y el impuesto sobre el uso (Código de Virginia §§ 58.1-320, 58.1-321,
-      58.1-322.02, 58.1-322.03, 58.1-339.8). Lo que deja fuera: deducciones detalladas, las demás adiciones y sustracciones,
-      los demás créditos, declaraciones de residente parcial y de no residente, casados que presentan por separado,
-      el ajuste tributario del cónyuge, y el sueldo
-      militar o los aportes a Commonwealth Savers propios de un cónyuge.'
-  fg-detail-019666:
-    summary: ¿Empezó en otro dispositivo?
-    p-e48b80: Elija el archivo de respuestas que descargó desde la pantalla de revisión. Reemplaza todo lo ingresado aquí
-      con lo que contiene el archivo.
-    button-4658a2: Reanudar desde un archivo
 /your-taxes/virginia/virginia-known:
   title: Lo que Virginia ya tiene
   h2-a78825: Esto es lo que Virginia ya tiene
@@ -829,8 +814,8 @@
     y se toman como $0. Aquí no se presenta nada.
   p-d623bc: <strong>Virginia Tax</strong> responde las preguntas sobre esta declaración, no el IRS.
   h3-1c8ae7: Guarde una copia
-  p-801bf8: Imprima esta página como constancia de la declaración, o descargue el archivo de respuestas que este prototipo
-    guarda en su navegador; la primera pantalla de Virginia puede reanudar desde él en otro dispositivo.
+  p-2167d6: Imprima esta página como constancia de la declaración, o descargue el archivo de respuestas que este prototipo
+    guarda en su navegador.
   button-59d4a6: Imprimir esta declaración
   button-04d9c6: Descargar sus respuestas
 /your-taxes/virginia/virginia-sign:
